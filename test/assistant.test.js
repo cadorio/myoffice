@@ -109,3 +109,5 @@ assert.ok(ask('como faço um gráfico de gantt?').startsWith('Planear um projeto
 assert.ok(ask('como vejo o caminho crítico').startsWith('Caminho crítico'));
 assert.ok(ask('como crio um gráfico').startsWith('Criar um gráfico'));
 console.log('Testes dos guias de Projetos passaram.');
+assert.ok(ask('como crio uma tabela no mysql?').startsWith('Trabalhar numa base MySQL'));
+console.log('Testes do guia de servidores passaram.');

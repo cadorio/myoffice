@@ -264,6 +264,117 @@ function createManager(app, safeStorage) {
     return { rows: data.length };
   }
 
+  // ---------- Estrutura: criar e alterar tabelas no servidor ----------
+
+  const TYPES = {
+    mysql: { text: 'VARCHAR(255)', longtext: 'TEXT', number: 'DOUBLE', integer: 'INT', money: 'DECIMAL(15,2)', date: 'DATE', datetime: 'DATETIME', bool: 'BOOLEAN' },
+    postgres: { text: 'varchar(255)', longtext: 'text', number: 'double precision', integer: 'integer', money: 'numeric(15,2)', date: 'date', datetime: 'timestamp', bool: 'boolean' },
+    mssql: { text: 'NVARCHAR(255)', longtext: 'NVARCHAR(MAX)', number: 'FLOAT', integer: 'INT', money: 'DECIMAL(15,2)', date: 'DATE', datetime: 'DATETIME2', bool: 'BIT' }
+  };
+  const KEY = { mysql: 'INT AUTO_INCREMENT PRIMARY KEY', postgres: 'serial PRIMARY KEY', mssql: 'INT IDENTITY(1,1) PRIMARY KEY' };
+  const NAME_RE = /^[\p{L}\p{N}_][\p{L}\p{N}_ \-]{0,59}$/u;
+  function cleanName(name, what) {
+    if (typeof name !== 'string' || !NAME_RE.test(name.trim())) throw new Error(`Nome de ${what} inválido (letras, números, espaço, _ ou -, até 60).`);
+    return name.trim();
+  }
+  const typeSql = (kind, type) => {
+    if (!Object.hasOwn(TYPES[kind], type)) throw new Error('Tipo de campo inválido.');
+    return TYPES[kind][type];
+  };
+
+  // Colunas com o tipo completo e se aceitam vazio (para o ecrã Estrutura).
+  async function structure(id, rawTable) {
+    const conn = get(id);
+    const t = cleanTable(rawTable);
+    const base = await columns(id, t);
+    let extra;
+    if (conn.kind === 'mysql') {
+      extra = (await exec(conn, 'SELECT column_name, column_type, is_nullable, column_default FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = ? ORDER BY ordinal_position', [t.name])).rows;
+    } else {
+      const schema = t.schema || (conn.kind === 'postgres' ? 'public' : 'dbo');
+      const p1 = param(conn.kind, 1), p2 = param(conn.kind, 2);
+      extra = (await exec(conn, `SELECT column_name, data_type, is_nullable, column_default FROM information_schema.columns WHERE table_schema = ${p1} AND table_name = ${p2} ORDER BY ordinal_position`, [schema, t.name])).rows;
+    }
+    return base.map((c) => {
+      const e = extra.find((r) => r[0] === c.name) || [];
+      return { ...c, fullType: String(e[1] || c.type), nullable: String(e[2]).toUpperCase() === 'YES', default: e[3] == null ? null : String(e[3]) };
+    });
+  }
+
+  // Cria uma tabela vazia com uma chave "id" automática e os campos pedidos.
+  async function createTable(id, rawName, fields) {
+    const conn = get(id);
+    const name = cleanName(rawName, 'tabela');
+    if (!Array.isArray(fields) || fields.length > 200) throw new Error('Campos inválidos.');
+    const list = fields.map((f) => ({ name: cleanName(f && f.name, 'campo'), type: typeSql(conn.kind, f.type), required: Boolean(f.required) }));
+    const lower = list.map((f) => f.name.toLowerCase());
+    if (new Set(lower).size !== lower.length) throw new Error('Há campos com o mesmo nome.');
+    const keyName = lower.includes('id') ? '_id' : 'id';
+    const cols = [`${quoteId(conn.kind, keyName)} ${KEY[conn.kind]}`, ...list.map((f) => `${quoteId(conn.kind, f.name)} ${f.type}${f.required ? ' NOT NULL' : ''}`)];
+    await exec(conn, `CREATE TABLE ${quoteId(conn.kind, name)} (${cols.join(', ')})`);
+    return { name };
+  }
+
+  // Altera um campo: acrescentar, mudar o nome, mudar o tipo ou eliminar.
+  async function alterTable(id, rawTable, op) {
+    const conn = get(id);
+    const t = cleanTable(rawTable);
+    const ref = tableRef(conn.kind, t);
+    const k = conn.kind;
+    if (!op || typeof op !== 'object') throw new Error('Alteração inválida.');
+    const cols = await columns(id, t);
+    const existing = (n) => { const c = cols.find((x) => x.name === n); if (!c) throw new Error(`O campo "${n}" não existe.`); return c; };
+    if (op.action === 'add') {
+      const n = cleanName(op.name, 'campo');
+      if (cols.some((c) => c.name.toLowerCase() === n.toLowerCase())) throw new Error('Já existe um campo com esse nome.');
+      await exec(conn, `ALTER TABLE ${ref} ADD ${k === 'mssql' ? '' : 'COLUMN '}${quoteId(k, n)} ${typeSql(k, op.type)}`);
+    } else if (op.action === 'drop') {
+      const c = existing(op.name);
+      if (c.pk) throw new Error('Não é possível eliminar a chave primária.');
+      await exec(conn, `ALTER TABLE ${ref} DROP COLUMN ${quoteId(k, c.name)}`);
+    } else if (op.action === 'rename') {
+      const c = existing(op.name);
+      const to = cleanName(op.to, 'campo');
+      if (cols.some((x) => x.name.toLowerCase() === to.toLowerCase() && x.name !== c.name)) throw new Error('Já existe um campo com esse nome.');
+      if (k === 'mysql') {
+        // CHANGE funciona em MySQL 5.7+ e em todas as versões do MariaDB; mantém o tipo e o resto da definição.
+        const st = (await structure(id, t)).find((x) => x.name === c.name);
+        await exec(conn, `ALTER TABLE ${ref} CHANGE ${quoteId(k, c.name)} ${quoteId(k, to)} ${st.fullType}${st.nullable ? '' : ' NOT NULL'}${c.auto ? ' AUTO_INCREMENT' : ''}`);
+      } else if (k === 'postgres') {
+        await exec(conn, `ALTER TABLE ${ref} RENAME COLUMN ${quoteId(k, c.name)} TO ${quoteId(k, to)}`);
+      } else {
+        await exec(conn, 'EXEC sp_rename @p1, @p2, \'COLUMN\'', [`${t.schema || 'dbo'}.${t.name}.${c.name}`, to]);
+      }
+    } else if (op.action === 'type') {
+      const c = existing(op.name);
+      if (c.pk) throw new Error('Não é possível mudar o tipo da chave primária.');
+      const ty = typeSql(k, op.type);
+      if (k === 'mysql') await exec(conn, `ALTER TABLE ${ref} MODIFY COLUMN ${quoteId(k, c.name)} ${ty}`);
+      else if (k === 'postgres') await exec(conn, `ALTER TABLE ${ref} ALTER COLUMN ${quoteId(k, c.name)} TYPE ${ty} USING ${quoteId(k, c.name)}::${ty}`);
+      else await exec(conn, `ALTER TABLE ${ref} ALTER COLUMN ${quoteId(k, c.name)} ${ty}`);
+    } else throw new Error('Alteração desconhecida.');
+    return structure(id, t);
+  }
+
+  async function dropTable(id, rawTable) {
+    const conn = get(id);
+    const t = cleanTable(rawTable);
+    await exec(conn, `DROP TABLE ${tableRef(conn.kind, t)}`);
+    return { ok: true };
+  }
+
+  // Valores diferentes de uma coluna de texto (para as perguntas em português perceberem "de Lisboa").
+  async function distinct(id, rawTable, column) {
+    const conn = get(id);
+    const t = cleanTable(rawTable);
+    if (typeof column !== 'string' || !column) throw new Error('Campo inválido.');
+    const c = quoteId(conn.kind, column);
+    const sql = conn.kind === 'mssql'
+      ? `SELECT DISTINCT TOP 300 ${c} FROM ${tableRef(conn.kind, t)} WHERE ${c} IS NOT NULL`
+      : `SELECT DISTINCT ${c} FROM ${tableRef(conn.kind, t)} WHERE ${c} IS NOT NULL LIMIT 300`;
+    return (await exec(conn, sql)).rows.map((r) => String(r[0])).filter((v) => v.length <= 120);
+  }
+
   async function disconnect(id) {
     const conn = live.get(id);
     live.delete(id);
@@ -325,7 +436,7 @@ function createManager(app, safeStorage) {
   };
 
   function register(ipcMain, isTrusted) {
-    const ops = { connect, tables, columns, rows, update, insert, remove, query, push, disconnect, saved, save, forget };
+    const ops = { connect, tables, columns, rows, update, insert, remove, query, push, disconnect, saved, save, forget, structure, createTable, alterTable, dropTable, distinct };
     for (const [name, fn] of Object.entries(ops)) {
       const run = wrap(fn);
       ipcMain.handle('dbs:' + name, (event, ...args) => (isTrusted(event) ? run(...args) : { ok: false, error: 'Pedido não autorizado.' }));
