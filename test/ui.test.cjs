@@ -141,7 +141,7 @@ const cellText = (page, a) =>
     await page.evaluate((text) => MO.modules.draw.load(text), JSON.stringify(hostile));
     const data = JSON.parse(await page.evaluate(() => MO.modules.draw.serialize()));
     assert.equal(data.nodes.length, 1, 'só o elemento válido fica');
-    assert.ok(data.nodes[0].w <= 900 && data.nodes[0].h >= 30, 'tamanhos limitados');
+    assert.ok(data.nodes[0].w <= 1400 && data.nodes[0].h >= 30, 'tamanhos limitados à área');
     assert.equal(data.nodes[0].fill, '#e8efe5', 'cor inválida substituída');
     assert.equal(data.links.length, 0, 'ligações para elementos inválidos descartadas');
     assert.equal(await page.locator('.draw-canvas img').count(), 0, 'texto não é interpretado como HTML');
@@ -498,6 +498,66 @@ const cellText = (page, a) =>
     assert.equal(await page.evaluate(() => MO.modules.draw._debug.strokes().length), 1, 'o traço sobrevive a guardar e abrir');
     assert.match(await page.evaluate(() => MO.modules.draw.exports[0].get()), /ink-stroke/);
     await page.keyboard.press('Escape');
+  });
+
+  await test('Desenho: Tab cria filhos ligados, arrumar em árvore, guias, estilo e área', page, async () => {
+    await page.evaluate(() => MO.modules.draw.newDoc('blank'));
+    await page.locator('#view-draw .ribbon-tab', { hasText: /^Inserir$/ }).click();
+    await page.click('#view-draw button[title="Acrescentar: Círculo"]');
+    // Tab: dois filhos ligados; Ctrl+Enter: um irmão.
+    for (const key of ['Tab', 'Escape', 'Tab', 'Escape']) {
+      if (key === 'Tab') { await page.evaluate(() => { const n = MO.modules.draw._debug.nodes()[0]; MO.modules.draw._debug.select([n.id]); }); await page.locator('#view-draw .draw-canvas').focus().catch(() => {}); await page.keyboard.press('Tab'); }
+      else { await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); }
+    }
+    let nodes = await page.evaluate(() => MO.modules.draw._debug.nodes().length);
+    assert.equal(nodes, 3, 'o círculo tem dois filhos');
+    assert.equal(await page.evaluate(() => MO.modules.draw._debug.links().length), 2);
+    await page.evaluate(() => { const ns = MO.modules.draw._debug.nodes(); MO.modules.draw._debug.select([ns[2].id]); });
+    await page.keyboard.press('Control+Enter');
+    await page.keyboard.press('Escape'); await page.keyboard.press('Escape');
+    assert.equal(await page.evaluate(() => MO.modules.draw._debug.links().filter((l) => l.from === 0).length), 3, 'irmão ligado ao mesmo pai');
+    // Arrumar em árvore para baixo: os filhos ficam todos à mesma altura, abaixo do pai.
+    await page.evaluate(() => MO.modules.draw._debug.layout('down'));
+    const pos = await page.evaluate(() => MO.modules.draw._debug.nodes().map((n) => [n.x, n.y, n.w, n.h]));
+    assert.ok(pos.slice(1).every((p) => p[1] === pos[1][1] && p[1] > pos[0][1] + pos[0][3]), 'filhos abaixo e alinhados');
+    // Estilo do contorno e sombra.
+    await page.evaluate(() => { const ns = MO.modules.draw._debug.nodes(); MO.modules.draw._debug.select([ns[1].id]); });
+    await page.locator('#view-draw .ribbon-tab', { hasText: /^Formatar$/ }).click();
+    await page.selectOption('#view-draw select[aria-label="Espessura do contorno"]', '5');
+    await page.check('#view-draw input[aria-label="Sombra"]');
+    const styled = await page.evaluate(() => MO.modules.draw._debug.nodes()[1]);
+    assert.equal(styled.lineWidth, 5);
+    assert.equal(styled.shadow, true);
+    assert.ok(await page.locator('#view-draw .draw-canvas > svg [filter="url(#draw-shadow)"]').count() >= 1);
+    // Área maior e guardada no ficheiro.
+    await page.locator('#view-draw .ribbon-tab', { hasText: /^Organizar$/ }).click();
+    await page.selectOption('#view-draw select[aria-label="Tamanho da área de desenho"]', 'large');
+    assert.deepEqual(await page.evaluate(() => MO.modules.draw._debug.size()), [2400, 1600, 'large']);
+    const saved = await page.evaluate(() => MO.modules.draw.serialize());
+    await page.evaluate(() => MO.modules.draw.newDoc('blank'));
+    await page.evaluate((t) => MO.modules.draw.load(t, 'modraw'), saved);
+    assert.deepEqual(await page.evaluate(() => MO.modules.draw._debug.size()), [2400, 1600, 'large']);
+    assert.equal(await page.evaluate(() => MO.modules.draw._debug.nodes()[1].lineWidth), 5);
+    // Guias: arrastar uma forma para perto do alinhamento de outra encaixa nela.
+    await page.evaluate(() => MO.modules.draw.newDoc('blank'));
+    await page.locator('#view-draw .ribbon-tab', { hasText: /^Inserir$/ }).click();
+    await page.click('#view-draw button[title="Acrescentar: Caixa"]');
+    await page.click('#view-draw button[title="Acrescentar: Caixa"]');
+    const [a, b] = await page.evaluate(() => MO.modules.draw._debug.nodes().map((n) => ({ id: n.id, x: n.x, y: n.y, w: n.w, h: n.h })));
+    const box = await page.locator('#view-draw .draw-canvas > svg').boundingBox();
+    const k = box.width / 1400;
+    const start = { x: box.x + (b.x + b.w / 2) * k, y: box.y + (b.y + b.h / 2) * k };
+    await page.mouse.move(start.x, start.y);
+    await page.mouse.down();
+    await page.mouse.move(start.x + 5, start.y + 5, { steps: 2 });
+    const targetY = box.y + (a.y + a.h / 2 + 4) * k;
+    await page.mouse.move(start.x + 10, targetY, { steps: 4 });
+    const guidesShown = await page.locator('#view-draw .draw-guide').count();
+    await page.mouse.up();
+    const moved = await page.evaluate(() => MO.modules.draw._debug.nodes()[1]);
+    assert.ok(guidesShown >= 1, 'aparece uma guia');
+    assert.equal(moved.y, a.y, 'encaixa no alinhamento da outra forma');
+    assert.equal(await page.locator('#view-draw .draw-guide').count(), 0, 'a guia desaparece ao largar');
   });
 
   // ---------------- Notas ----------------

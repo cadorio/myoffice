@@ -6,11 +6,11 @@ Nove programas independentes — **Texto, Folhas, Diapositivos, Desenho, Notas, 
 
 > **Versão beta.** As versões publicadas são de teste (pre-release): estão completas, mas ainda não foram usadas por muitas pessoas. Reporte o que encontrar em [Issues](https://github.com/cadorio/myoffice/issues).
 
-**[⬇ Descarregar MyOffice 1.21.0 para Windows (64 bits)](https://github.com/cadorio/myoffice/releases/download/v1.21.0/MyOffice-Setup-1.21.0.exe)**
+**[⬇ Descarregar MyOffice 1.22.0 para Windows (64 bits)](https://github.com/cadorio/myoffice/releases/download/v1.22.0/MyOffice-Setup-1.22.0.exe)**
 
-Também disponível como [MSI para empresas](https://github.com/cadorio/myoffice/releases/download/v1.21.0/MyOffice-1.21.0-x64.msi) e [ZIP portátil](https://github.com/cadorio/myoffice/releases/download/v1.21.0/MyOffice-1.21.0-x64-portatil.zip) · [Somas SHA-256](https://github.com/cadorio/myoffice/releases/download/v1.21.0/SHA256SUMS.txt)
+Também disponível como [MSI para empresas](https://github.com/cadorio/myoffice/releases/download/v1.22.0/MyOffice-1.22.0-x64.msi) e [ZIP portátil](https://github.com/cadorio/myoffice/releases/download/v1.22.0/MyOffice-1.22.0-x64-portatil.zip) · [Somas SHA-256](https://github.com/cadorio/myoffice/releases/download/v1.22.0/SHA256SUMS.txt)
 
-[Notas da versão](https://github.com/cadorio/myoffice/releases/tag/v1.21.0) · [Versões anteriores](https://github.com/cadorio/myoffice/releases) · [Reportar um problema](https://github.com/cadorio/myoffice/issues)
+[Notas da versão](https://github.com/cadorio/myoffice/releases/tag/v1.22.0) · [Versões anteriores](https://github.com/cadorio/myoffice/releases) · [Reportar um problema](https://github.com/cadorio/myoffice/issues)
 
 ![MyOffice Bases de dados](docs/screenshots/bases-de-dados.png)
 
@@ -169,7 +169,12 @@ A ligação ao MySQL/MariaDB e ao PostgreSQL foi testada com servidores reais; a
 - **Ligações**: arraste a partir de um ponto azul da forma até outra. Cada ligação pode ter texto, setas numa ou nas duas pontas, tracejado e traçado em cotovelo.
 - **Formatar**: cor de fundo, contorno e texto, tamanho da letra e negrito; mudar o tipo de forma sem perder o texto.
 - **Organizar**: selecionar várias (Shift+clique ou arrastar à volta), alinhar, distribuir, trazer para a frente, duplicar (Ctrl+D), copiar e colar, mover com as setas.
-- Grelha com encaixe, zoom, ajustar ao ecrã e anular/refazer (Ctrl+Z / Ctrl+Y).
+- **Mapas mentais e organogramas rápidos**: com uma forma selecionada, **Tab** cria uma forma filha já ligada e **Ctrl+Enter** uma irmã; escreve-se logo o texto. **Organizar › Em árvore →** ou **↓** arruma tudo automaticamente a partir das ligações.
+- **Guias inteligentes**: ao arrastar, a forma encaixa nas bordas e no centro das outras, com uma linha de guia.
+- **Aspeto**: espessura do contorno, contorno tracejado, sombra e texto centrado ou à esquerda.
+- **Área de desenho** à escolha: normal, A4 horizontal ou vertical, grande ou muito grande (guardada no ficheiro).
+- **Enviar para o Texto**: o diagrama entra como imagem num documento do MyOffice Texto.
+- Grelha com encaixe, zoom (também com Ctrl + roda do rato), ajustar ao ecrã e anular/refazer (Ctrl+Z / Ctrl+Y).
 - Modelos: fluxograma, mapa mental, organograma, linha temporal, SWOT ou em branco.
 - Exporta em **SVG**, **PNG** e PDF.
 
@@ -237,16 +242,16 @@ Cada versão traz três formatos. Escolha um:
 
 | Ficheiro | Para quem |
 | --- | --- |
-| [`MyOffice-Setup-1.21.0.exe`](https://github.com/cadorio/myoffice/releases/download/v1.21.0/MyOffice-Setup-1.21.0.exe) | Uso pessoal. Assistente em português, com escolha dos programas; instala só para o utilizador atual, sem pedir administrador. |
-| [`MyOffice-1.21.0-x64.msi`](https://github.com/cadorio/myoffice/releases/download/v1.21.0/MyOffice-1.21.0-x64.msi) | Empresas. Instala para todos os utilizadores e pode ser distribuído por GPO, Intune ou `msiexec /i MyOffice-1.21.0-x64.msi /qn`. Instala todos os programas. |
-| [`MyOffice-1.21.0-x64-portatil.zip`](https://github.com/cadorio/myoffice/releases/download/v1.21.0/MyOffice-1.21.0-x64-portatil.zip) | Sem instalação. Extraia e abra `MyOffice.exe` (por exemplo, numa pen USB). Não cria atalhos nem associações. |
+| [`MyOffice-Setup-1.22.0.exe`](https://github.com/cadorio/myoffice/releases/download/v1.22.0/MyOffice-Setup-1.22.0.exe) | Uso pessoal. Assistente em português, com escolha dos programas; instala só para o utilizador atual, sem pedir administrador. |
+| [`MyOffice-1.22.0-x64.msi`](https://github.com/cadorio/myoffice/releases/download/v1.22.0/MyOffice-1.22.0-x64.msi) | Empresas. Instala para todos os utilizadores e pode ser distribuído por GPO, Intune ou `msiexec /i MyOffice-1.22.0-x64.msi /qn`. Instala todos os programas. |
+| [`MyOffice-1.22.0-x64-portatil.zip`](https://github.com/cadorio/myoffice/releases/download/v1.22.0/MyOffice-1.22.0-x64-portatil.zip) | Sem instalação. Extraia e abra `MyOffice.exe` (por exemplo, numa pen USB). Não cria atalhos nem associações. |
 
 1. Descarregue o formato que quer na [página de versões](https://github.com/cadorio/myoffice/releases/latest).
 2. Abra o ficheiro e siga o assistente de instalação, em português; é mostrada a licença Apache 2.0 antes de instalar.
 3. **Escolha os programas**: o instalador mostra uma lista com os nove programas, todos marcados. Desmarque os que não quer; ficam sem atalho e não aparecem na aplicação. Para mudar a escolha, volte a executar o instalador (a escolha anterior vem preenchida).
 4. **Aviso do Windows:** enquanto não houver assinatura digital, o SmartScreen mostra "O Windows protegeu o computador". Clique em **Mais informações** e depois em **Executar mesmo assim**.
 
-**Antivírus:** cada versão traz `SHA256SUMS.txt`. Confirme que o ficheiro descarregado é o original com `Get-FileHash .\MyOffice-Setup-1.21.0.exe` no PowerShell e compare o valor. Se o antivírus bloquear o MyOffice, é um falso positivo comum em programas novos sem assinatura; veja [docs/assinatura-windows.md](docs/assinatura-windows.md) para saber como o reportar.
+**Antivírus:** cada versão traz `SHA256SUMS.txt`. Confirme que o ficheiro descarregado é o original com `Get-FileHash .\MyOffice-Setup-1.22.0.exe` no PowerShell e compare o valor. Se o antivírus bloquear o MyOffice, é um falso positivo comum em programas novos sem assinatura; veja [docs/assinatura-windows.md](docs/assinatura-windows.md) para saber como o reportar.
 
 O instalador cria, no menu Iniciar (sem pasta) e no ambiente de trabalho, um atalho com ícone próprio para cada programa (MyOffice Texto, Folhas, Diapositivos, Desenho, Notas, Projetos, PDF, Bases de dados e Assistente), cada um com a sua entrada na barra de tarefas. Não há menu inicial: abrir o `MyOffice.exe` diretamente (no ZIP portátil ou no MSI) abre o último programa usado. Os ficheiros `.modoc`, `.mosheet`, `.moslides`, `.modraw`, `.monotes`, `.moproj` e `.modb` passam a abrir com o MyOffice; `.docx`, `.pptx` e `.pdf` ficam disponíveis em "Abrir com".
 
@@ -348,7 +353,7 @@ npm start          # abre a aplicação
 npm test           # testes do motor de fórmulas, do assistente, da IA online e do servidor de créditos, das licenças e das ligações a servidores
 MO_TEST_MYSQL=utilizador:senha@127.0.0.1:3306/base MO_TEST_PG=utilizador:senha@127.0.0.1:5432/base node test/dbserver-live.test.js   # testes com servidores reais (opcional)
 npm run server     # servidor de IA (contas e créditos); ver docs/ia-online.md
-npm run test:ui    # 52 testes da interface no browser: Texto, Folhas, Desenho, Notas, Projetos, Bases de dados… (requer o Playwright)
+npm run test:ui    # 53 testes da interface no browser: Texto, Folhas, Desenho, Notas, Projetos, Bases de dados… (requer o Playwright)
 npm run dist:win   # cria o instalador Windows na pasta dist/
 npm run train:ai   # reconstrói o índice do Assistente depois de alterar este README
 npm run notices    # atualiza os avisos de licença de terceiros
