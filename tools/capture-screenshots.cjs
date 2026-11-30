@@ -116,6 +116,24 @@ const { pathToFileURL } = require('node:url');
     p.load(JSON.stringify(data));
   });
   await capture('projects', 'projetos.png');
+  // Imagem: paisagem desenhada aqui, com uma camada de texto e um ajuste.
+  await page.evaluate(async () => {
+    const c = document.createElement('canvas'); c.width = 1600; c.height = 1000;
+    const g = c.getContext('2d');
+    const sky = g.createLinearGradient(0, 0, 0, 640); sky.addColorStop(0, '#5b8fd6'); sky.addColorStop(1, '#f4c27a');
+    g.fillStyle = sky; g.fillRect(0, 0, 1600, 1000);
+    g.fillStyle = '#ffe7a3'; g.beginPath(); g.arc(1180, 420, 90, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#3f6b55'; g.beginPath(); g.moveTo(0, 700); g.lineTo(380, 360); g.lineTo(760, 700); g.closePath(); g.fill();
+    g.fillStyle = '#2f5545'; g.beginPath(); g.moveTo(520, 720); g.lineTo(980, 300); g.lineTo(1500, 720); g.closePath(); g.fill();
+    const sea = g.createLinearGradient(0, 640, 0, 1000); sea.addColorStop(0, '#2f7fa0'); sea.addColorStop(1, '#1b4f68');
+    g.fillStyle = sea; g.fillRect(0, 680, 1600, 320);
+    const bytes = new Uint8Array(await (await new Promise((r) => c.toBlob(r, 'image/png'))).arrayBuffer());
+    await MO.modules.image.load(bytes, 'png');
+    const doc = MO.modules.image._debug.doc();
+    doc.layers[0].adj.saturate = 125; doc.layers[0].adj.contrast = 108;
+    MO.modules.image._debug.addText('Férias 2026', 90, 90, { size: 110, color: '#ffffff', shadow: true });
+  });
+  await capture('image', 'imagem.png');
   // PDF de exemplo, com uma anotação e um realce.
   await page.evaluate(async () => {
     const { PDFDocument, StandardFonts, rgb } = PDFLib;

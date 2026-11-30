@@ -114,3 +114,5 @@ console.log('Testes do guia de servidores passaram.');
 assert.ok(ask('como preencho um formulário pdf?').startsWith('Preencher um formulário PDF'));
 assert.ok(ask('como ponho um carimbo de pago').startsWith('Números de página, marca de água e carimbos'));
 console.log('Testes dos guias do PDF passaram.');
+assert.ok(ask('como recorto uma fotografia?').startsWith('Editar imagens'));
+console.log('Testes do guia da Imagem passaram.');

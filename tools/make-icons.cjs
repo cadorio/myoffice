@@ -12,6 +12,7 @@ const APPS = {
   draw: ['icon-draw.svg', '#567c5e'],
   notes: ['icon-notes.svg', '#a8659b'],
   projects: ['icon-projects.svg', '#2f8fa8'],
+  image: ['icon-image.svg', '#d0783a'],
   pdf: ['icon-pdf.svg', '#c8463d'],
   db: ['icon-db.svg', '#a4373a'],
   assistant: ['icon-assistant.svg', '#6f5bd3']

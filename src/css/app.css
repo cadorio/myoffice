@@ -2495,3 +2495,25 @@ body[data-current="projects"] { --accent: #2f8fa8; }
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 -1px 0 rgba(0, 0, 0, 0.2);
 }
 .app-tile.assistant { background-color: #6f5bd3; color: #fff; }
+
+/* ---------- MyOffice Imagem ---------- */
+body[data-current="image"] { --accent: #d0783a; }
+.app-tile.imagem { background-color: #d0783a; }
+.img-view { flex: 1; min-height: 0; overflow: auto; display: grid; place-items: center; padding: 24px; background-color: #2b2f2d; background-image: linear-gradient(45deg, #333735 25%, transparent 25%), linear-gradient(-45deg, #333735 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #333735 75%), linear-gradient(-45deg, transparent 75%, #333735 75%); background-size: 20px 20px; background-position: 0 0, 0 10px, 10px -10px, -10px 0; }
+.img-stage { display: block; box-shadow: 0 8px 30px rgba(0, 0, 0, .45); background: repeating-conic-gradient(#d9dcd9 0 25%, #fff 0 50%) 0 0 / 16px 16px; touch-action: none; }
+.img-stage[data-tool="brush"], .img-stage[data-tool="eraser"], .img-stage[data-tool="crop"], .img-stage[data-tool="picker"] { cursor: crosshair; }
+.img-stage[data-tool="text"] { cursor: text; }
+.img-stage[data-tool="move"] { cursor: move; }
+.img-layers { display: grid; gap: 4px; max-height: 260px; overflow: auto; width: 100%; }
+.img-layer { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 6px; cursor: pointer; font-size: 12.5px; }
+.img-layer:hover { background: var(--hover); }
+.img-layer.on { background: color-mix(in srgb, var(--accent) 18%, transparent); font-weight: 600; }
+.img-layer canvas { border: 1px solid var(--line); border-radius: 3px; background: repeating-conic-gradient(#e3e5e3 0 25%, #fff 0 50%) 0 0 / 8px 8px; flex: none; }
+.img-layer span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.img-eye { border: 0; background: none; cursor: pointer; width: 22px; color: var(--muted); font-size: 13px; padding: 0; }
+.img-eye.on { color: var(--ink); }
+.img-adj { display: grid; gap: 8px; width: 100%; }
+.img-slider { display: grid; gap: 2px; font-size: 12px; color: var(--muted); }
+.img-slider input[type="range"] { width: 100%; }
+.img-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 10px; }
+.img-print img { max-width: 100%; max-height: 270mm; display: block; margin: 0 auto; }
