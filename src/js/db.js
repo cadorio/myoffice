@@ -231,7 +231,7 @@
     if (current.kind === 'table' && (!current.name || !tables().includes(current.name))) current = { kind: 'table', name: tables()[0] || null };
     if ((current.kind === 'remote' || current.kind === 'remote-sql') && !servers.some((sv) => sv.id === current.conn)) current = { kind: 'table', name: tables()[0] || null };
     contentBox.replaceChildren();
-    if (current.kind === 'remote') renderRemoteTable();
+    if (current.kind === 'remote') ({ form: renderRemoteForm, design: renderRemoteDesign, ask: renderRemoteAsk }[remoteMode] || renderRemoteTable)();
     else if (current.kind === 'remote-sql') renderRemoteSql();
     else if (mode === 'query') renderQuery();
     else if (mode === 'rel') renderRelations();
@@ -239,7 +239,7 @@
     else if (mode === 'form') renderForm();
     else if (mode === 'design') renderDesign();
     else renderSheet();
-    document.querySelectorAll('#view-db .db-mode').forEach((b) => b.classList.toggle('on', b.dataset.mode === mode));
+    document.querySelectorAll('#view-db .db-mode').forEach((b) => b.classList.toggle('on', b.dataset.mode === (current.kind === 'remote' ? remoteMode : mode)));
   }
 
   function renderEmpty() {
@@ -650,6 +650,20 @@
       const ok = await new Promise((resolve) => { dlg.addEventListener('close', () => { dlg.remove(); resolve(dlg.returnValue === 'ok'); }); document.body.append(dlg); dlg.showModal(); });
       if (!ok) return;
       reportCfg = { group: group.value, totals: totals.filter(([, b]) => b.checked).map(([n]) => n) };
+    } else if (current.kind === 'remote' && remoteData && remoteData.values.length) {
+      const d = remoteData;
+      const numericCols = d.columns.filter((c, i) => d.values.some((r) => typeof r[i] === 'number'));
+      const group = h('select', null, h('option', { value: '' }, 'Sem grupos'), d.columns.map((c) => h('option', { value: c }, c)));
+      const totals = numericCols.map((c) => [c, h('input', { type: 'checkbox' })]);
+      const dlg = h('dialog', { class: 'mo-dialog' }, h('form', { method: 'dialog' },
+        h('h2', null, `Relatório de ${d.title}`),
+        h('label', { class: 'db-conn-field' }, h('span', null, 'Agrupar por'), group),
+        totals.length ? h('div', { class: 'db-conn-field' }, h('span', null, 'Totais de'), ...totals.map(([n, box]) => h('label', { class: 'chart-check' }, box, n))) : null,
+        h('p', { class: 'db-hint' }, 'Usa os registos carregados (Folha de dados ou resultado da pergunta).'),
+        h('div', { class: 'mo-dialog-actions' }, h('button', { type: 'button', class: 'btn', onclick: () => dlg.close() }, 'Cancelar'), h('button', { type: 'submit', class: 'btn primary', value: 'ok' }, 'Pré-visualizar'))));
+      const ok = await new Promise((resolve) => { dlg.addEventListener('close', () => { dlg.remove(); resolve(dlg.returnValue === 'ok'); }); document.body.append(dlg); dlg.showModal(); });
+      if (!ok) return;
+      reportCfg = { group: group.value, totals: totals.filter(([, b]) => b.checked).map(([n]) => n) };
     } else reportCfg = null;
     document.querySelector('[data-action="printPreview"]')?.click();
   }
@@ -658,7 +672,7 @@
     const d = currentData();
     const node = h('div', { class: 'db-report' });
     if (!d) { node.append(h('p', null, 'Sem dados.')); return node; }
-    const cfg = current.kind === 'table' && mode !== 'query' ? reportCfg : null;
+    const cfg = (current.kind === 'table' && mode !== 'query') || current.kind === 'remote' ? reportCfg : null;
     const fmtv = (v) => (v == null ? '' : typeof v === 'number' ? number.format(v) : String(v));
     const fs = current.kind === 'table' && current.name ? fields(current.name) : [];
     const isMoney = (c) => (fs.find((f) => f.name === c) || {}).type === 'money';
@@ -1123,9 +1137,10 @@
         h('button', { type: 'button', class: 'db-nav-add', title: 'Desligar', 'aria-label': `Desligar ${sv.label}`, onclick: () => disconnect(sv) }, '⏏')));
       if (!sv.open) continue;
       out.push(h('button', { type: 'button', class: 'db-nav-item sub' + (current.kind === 'remote-sql' && current.conn === sv.id ? ' on' : ''), onclick: () => { current = { kind: 'remote-sql', conn: sv.id }; remoteData = null; renderAll(); } }, MO.icon('search'), h('span', null, 'Consulta SQL')));
+      out.push(h('button', { type: 'button', class: 'db-nav-item sub', title: 'Criar uma tabela nova neste servidor', onclick: () => newRemoteTable(sv) }, MO.icon('rowAdd'), h('span', null, 'Nova tabela')));
       for (const t of sv.tables) {
         const on = current.kind === 'remote' && current.conn === sv.id && tableLabel(current.table) === tableLabel(t);
-        out.push(h('button', { type: 'button', class: 'db-nav-item sub' + (on ? ' on' : ''), title: tableLabel(t), onclick: () => { current = { kind: 'remote', conn: sv.id, table: t }; sort = null; remoteLimit = 200; renderAll(); } }, MO.icon(t.view ? 'search' : 'table'), h('span', null, tableLabel(t))));
+        out.push(h('button', { type: 'button', class: 'db-nav-item sub' + (on ? ' on' : ''), title: tableLabel(t), onclick: () => { current = { kind: 'remote', conn: sv.id, table: t }; sort = null; remoteLimit = 200; remoteIndex = 0; renderAll(); } }, MO.icon(t.view ? 'search' : 'table'), h('span', null, tableLabel(t))));
       }
     }
     for (const sv of savedServers) {
@@ -1275,6 +1290,7 @@
       h('span', { class: 'db-hint' }, editable ? 'As alterações são gravadas logo no servidor.' : t.view ? 'Vista: só leitura.' : 'Sem chave primária: só leitura.'));
     contentBox.replaceChildren(h('div', { class: 'db-grid-wrap' },
       h('h2', { class: 'db-remote-title' }, `${sv.label} · ${tableLabel(t)}`),
+      remoteTabs(),
       actions,
       remoteGrid(editable ? [h('th', { class: 'db-rownum' }, ''), ...head] : head, body, editable),
       res.rows.length < res.total ? h('button', { type: 'button', class: 'btn db-more', onclick: () => { remoteLimit += 200; renderAll(); } }, `Mostrar mais (${res.total - res.rows.length} restantes)`) : null));
@@ -1316,6 +1332,292 @@
       h('div', { class: 'db-query-actions' }, h('button', { type: 'button', class: 'btn primary', onclick: execute, title: 'Executar (Ctrl+Enter)' }, '▶ Executar'), h('span', { class: 'db-hint' }, 'Exporte o resultado em Dados externos › Para Excel ou Para CSV.')),
       results));
     status(`${KIND_LABEL[sv.kind]} · consulta`);
+  }
+
+  // ---------- Servidor: formulário, estrutura, perguntas em português e tabelas novas ----------
+
+  let remoteMode = 'sheet';
+  let remoteIndex = 0;
+  const REMOTE_MODES = [['sheet', 'Folha de dados'], ['form', 'Formulário'], ['design', 'Estrutura'], ['ask', 'Perguntar']];
+  function remoteTabs() {
+    return h('div', { class: 'db-remote-tabs', role: 'tablist' }, REMOTE_MODES.map(([k, label]) =>
+      h('button', { type: 'button', role: 'tab', 'aria-selected': String(remoteMode === k), class: 'db-remote-tab' + (remoteMode === k ? ' on' : ''), onclick: () => { remoteMode = k; renderAll(); } }, label)));
+  }
+  const remoteHead = (sv, t) => [h('h2', { class: 'db-remote-title' }, `${sv.label} · ${tableLabel(t)}`), remoteTabs()];
+  const REMOTE_TYPES = [['text', 'Texto curto'], ['longtext', 'Texto longo'], ['integer', 'Número inteiro'], ['number', 'Número decimal'], ['money', 'Moeda'], ['date', 'Data'], ['datetime', 'Data e hora'], ['bool', 'Sim/Não']];
+  // Tipo do servidor → tipo do MyOffice (para perguntas, formulários e relatórios).
+  const kindOfType = (ty) => (/bool|bit|tinyint\(1\)/i.test(ty) ? 'bool' : /decimal|numeric|money/i.test(ty) ? 'money' : /int|serial|float|double|real/i.test(ty) ? 'number' : /date|time/i.test(ty) ? 'date' : 'text');
+
+  async function renderRemoteForm() {
+    const token = ++remoteToken;
+    const sv = servers.find((x) => x.id === current.conn);
+    const t = current.table;
+    contentBox.append(...remoteHead(sv, t), h('p', { class: 'db-hint' }, 'A carregar…'));
+    let cols, res;
+    try {
+      cols = await call('columns', sv.id, t);
+      const pk = cols.filter((c) => c.pk).map((c) => c.name);
+      res = await call('rows', sv.id, t, { limit: 1, offset: remoteIndex, orderBy: pk[0] || (cols[0] && cols[0].name) || '' });
+      if (!res.rows.length && res.total && remoteIndex >= res.total) { remoteIndex = res.total - 1; return renderAll(); }
+    } catch (e) {
+      if (token === remoteToken) contentBox.replaceChildren(...remoteHead(sv, t), h('p', { class: 'db-error' }, e.message));
+      return;
+    }
+    if (token !== remoteToken) return;
+    const pk = cols.filter((c) => c.pk).map((c) => c.name);
+    const editable = pk.length > 0 && !t.view;
+    const row = res.rows[0];
+    remoteData = { title: tableLabel(t), columns: res.columns, values: res.rows };
+    const go = (i) => { remoteIndex = Math.max(0, Math.min(res.total - 1, i)); renderAll(); };
+    const keyOf = () => Object.fromEntries(pk.map((k) => [k, row[res.columns.indexOf(k)]]));
+    const form = h('div', { class: 'db-form' }, row ? res.columns.map((name, i) => {
+      const col = cols.find((c) => c.name === name) || { type: '' };
+      const v = row[i];
+      const type = kindOfType(col.type);
+      const input = type === 'bool'
+        ? h('input', { type: 'checkbox', checked: v === true || v === 1 || v === '1' || undefined, 'aria-label': name })
+        : h('input', { type: type === 'date' && !/time/i.test(col.type) ? 'date' : 'text', value: v == null ? '' : String(v).slice(0, type === 'date' && !/time/i.test(col.type) ? 10 : undefined), 'aria-label': name });
+      if (!editable || col.auto) input.disabled = true;
+      input.addEventListener('change', async () => {
+        const value = type === 'bool' ? (input.checked ? 1 : 0) : input.value;
+        try { await call('update', sv.id, t, keyOf(), name, value); row[i] = value; MO.toast('Guardado no servidor.'); } catch (e) { MO.toast(e.message); }
+      });
+      return h('label', { class: 'db-form-field' }, h('span', null, (col.pk ? '🔑 ' : '') + name), input);
+    }) : h('p', { class: 'db-hint' }, 'A tabela não tem registos.'));
+    const nav = h('div', { class: 'db-query-actions' },
+      h('button', { type: 'button', class: 'btn', title: 'Primeiro', onclick: () => go(0) }, '⏮'),
+      h('button', { type: 'button', class: 'btn', title: 'Anterior', onclick: () => go(remoteIndex - 1) }, '◀'),
+      h('span', { class: 'db-hint' }, res.total ? `Registo ${remoteIndex + 1} de ${res.total}` : 'Sem registos'),
+      h('button', { type: 'button', class: 'btn', title: 'Seguinte', onclick: () => go(remoteIndex + 1) }, '▶'),
+      h('button', { type: 'button', class: 'btn', title: 'Último', onclick: () => go(res.total - 1) }, '⏭'),
+      editable ? h('button', { type: 'button', class: 'btn', onclick: async () => { try { await call('insert', sv.id, t); remoteIndex = res.total; renderAll(); } catch (e) { MO.toast(e.message); } } }, '＋ Novo registo') : null,
+      editable && row ? h('button', { type: 'button', class: 'btn', onclick: async () => { if (!window.confirm('Eliminar este registo no servidor? Esta operação não pode ser anulada.')) return; try { await call('remove', sv.id, t, keyOf()); renderAll(); } catch (e) { MO.toast(e.message); } } }, 'Eliminar registo') : null);
+    contentBox.replaceChildren(h('div', { class: 'db-grid-wrap' }, ...remoteHead(sv, t), nav, form,
+      h('p', { class: 'db-hint' }, editable ? 'As alterações são gravadas logo no servidor.' : 'Só leitura (vista ou tabela sem chave primária).')));
+    status(`${KIND_LABEL[sv.kind]} · ${tableLabel(t)} · formulário`);
+  }
+
+  async function renderRemoteDesign() {
+    const token = ++remoteToken;
+    const sv = servers.find((x) => x.id === current.conn);
+    const t = current.table;
+    contentBox.append(...remoteHead(sv, t), h('p', { class: 'db-hint' }, 'A carregar…'));
+    let st;
+    try { st = await call('structure', sv.id, t); } catch (e) { if (token === remoteToken) contentBox.replaceChildren(...remoteHead(sv, t), h('p', { class: 'db-error' }, e.message)); return; }
+    if (token !== remoteToken) return;
+    const ro = Boolean(t.view);
+    const alter = async (op, done) => {
+      try { await call('alterTable', sv.id, t, op); MO.toast(done); renderAll(); } catch (e) { MO.toast(e.message); renderAll(); }
+    };
+    const typeSelect = (value) => h('select', { 'aria-label': 'Tipo' }, h('option', { value: '' }, 'Mudar para…'), REMOTE_TYPES.map(([k, l]) => h('option', { value: k, selected: k === value || undefined }, l)));
+    const rowsEl = st.map((c) => {
+      const name = h('input', { type: 'text', value: c.name, 'aria-label': 'Nome do campo', disabled: ro || c.pk || undefined });
+      name.addEventListener('change', () => { if (name.value.trim() && name.value.trim() !== c.name) alter({ action: 'rename', name: c.name, to: name.value.trim() }, 'Nome do campo alterado.'); });
+      const ty = typeSelect('');
+      ty.disabled = ro || c.pk;
+      ty.addEventListener('change', () => {
+        if (!ty.value) return;
+        if (!window.confirm(`Mudar o tipo de "${c.name}"? O servidor converte os valores; os que não forem convertíveis podem dar erro ou perder-se.`)) { ty.value = ''; return; }
+        alter({ action: 'type', name: c.name, type: ty.value }, 'Tipo alterado.');
+      });
+      return h('tr', null,
+        h('td', null, c.pk ? '🔑' : ''),
+        h('td', null, name),
+        h('td', { class: 'db-hint' }, c.fullType + (c.auto ? ' · automático' : '')),
+        h('td', null, ty),
+        h('td', { class: 'db-hint' }, c.nullable ? '' : 'obrigatório'),
+        h('td', null, ro || c.pk ? '' : h('button', { type: 'button', class: 'db-row-del', title: `Eliminar o campo ${c.name}`, 'aria-label': `Eliminar o campo ${c.name}`, onclick: () => { if (window.confirm(`Eliminar o campo "${c.name}" e todos os seus valores no servidor? Não pode ser anulado.`)) alter({ action: 'drop', name: c.name }, 'Campo eliminado.'); } }, '×')));
+    });
+    const newName = h('input', { type: 'text', placeholder: 'Nome do novo campo', 'aria-label': 'Nome do novo campo' });
+    const newType = h('select', { 'aria-label': 'Tipo do novo campo' }, REMOTE_TYPES.map(([k, l]) => h('option', { value: k }, l)));
+    const add = h('button', { type: 'button', class: 'btn primary', onclick: () => { if (newName.value.trim()) alter({ action: 'add', name: newName.value.trim(), type: newType.value }, 'Campo acrescentado.'); } }, '＋ Acrescentar campo');
+    contentBox.replaceChildren(h('div', { class: 'db-grid-wrap' }, ...remoteHead(sv, t),
+      h('table', { class: 'db-grid readonly db-remote-design' },
+        h('thead', null, h('tr', null, ['', 'Campo', 'Tipo no servidor', 'Mudar tipo', '', ''].map((x) => h('th', null, x)))),
+        h('tbody', null, rowsEl)),
+      ro ? h('p', { class: 'db-hint' }, 'Vista: a estrutura não pode ser alterada aqui.') : h('div', { class: 'db-query-actions' }, newName, newType, add),
+      ro ? null : h('div', { class: 'db-danger' }, h('button', { type: 'button', class: 'btn', onclick: async () => {
+        const typed = window.prompt(`Para eliminar a tabela "${t.name}" e todos os registos no servidor, escreva o nome da tabela:`);
+        if (typed !== t.name) { if (typed != null) MO.toast('O nome não corresponde; nada foi eliminado.'); return; }
+        try { await call('dropTable', sv.id, t); sv.tables = await call('tables', sv.id); current = sv.tables.length ? { kind: 'remote', conn: sv.id, table: sv.tables[0] } : { kind: 'remote-sql', conn: sv.id }; remoteMode = 'sheet'; renderAll(); MO.toast('Tabela eliminada.'); } catch (e) { MO.toast(e.message); }
+      } }, 'Eliminar tabela…')),
+      h('p', { class: 'db-hint' }, 'As alterações à estrutura são feitas logo no servidor e não podem ser anuladas aqui.')));
+    status(`${KIND_LABEL[sv.kind]} · ${tableLabel(t)} · estrutura`);
+  }
+
+  function newRemoteTable(sv) {
+    const name = h('input', { type: 'text', placeholder: 'Ex.: Clientes', 'aria-label': 'Nome da tabela' });
+    const list = h('div', { class: 'db-newtable' });
+    const addRow = (n = '', ty = 'text') => {
+      const nm = h('input', { type: 'text', value: n, placeholder: 'Nome do campo', 'aria-label': 'Nome do campo' });
+      const tp = h('select', { 'aria-label': 'Tipo' }, REMOTE_TYPES.map(([k, l]) => h('option', { value: k, selected: k === ty || undefined }, l)));
+      const req = h('input', { type: 'checkbox', 'aria-label': 'Obrigatório' });
+      list.append(h('div', { class: 'db-newtable-row' }, nm, tp, h('label', { class: 'chart-check' }, req, 'Obrigatório')));
+    };
+    addRow('Nome', 'text'); addRow('', 'text'); addRow('', 'text');
+    const err = h('p', { class: 'db-error', hidden: true });
+    const dlg = h('dialog', { class: 'mo-dialog' }, h('form', { method: 'dialog' },
+      h('h2', null, `Nova tabela em ${sv.label}`),
+      h('label', { class: 'db-conn-field' }, h('span', null, 'Nome da tabela'), name),
+      h('p', { class: 'db-hint' }, 'É criado automaticamente um campo "id" (chave primária). Linhas sem nome são ignoradas.'),
+      list,
+      h('button', { type: 'button', class: 'btn', onclick: () => addRow() }, '＋ Mais um campo'),
+      err,
+      h('div', { class: 'mo-dialog-actions' }, h('button', { type: 'button', class: 'btn', onclick: () => dlg.close() }, 'Cancelar'), h('button', { type: 'submit', class: 'btn primary' }, 'Criar tabela'))));
+    dlg.querySelector('form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fields = [...list.children].map((r) => ({ name: r.querySelector('input[type=text]').value.trim(), type: r.querySelector('select').value, required: r.querySelector('input[type=checkbox]').checked })).filter((f) => f.name);
+      try {
+        const res = await call('createTable', sv.id, name.value.trim(), fields);
+        sv.tables = await call('tables', sv.id);
+        const made = sv.tables.find((x) => x.name === res.name) || { schema: '', name: res.name };
+        dlg.close();
+        current = { kind: 'remote', conn: sv.id, table: made };
+        remoteMode = 'sheet';
+        renderAll();
+        MO.toast(`Tabela "${res.name}" criada no servidor.`);
+      } catch (ex) { err.textContent = ex.message; err.hidden = false; }
+    });
+    dlg.addEventListener('close', () => dlg.remove());
+    document.body.append(dlg);
+    dlg.showModal();
+    name.focus();
+  }
+
+  // Perguntas em português sobre as tabelas do servidor, no SQL do próprio servidor.
+  function remoteNl(question, kind, tablesInfo, values, preferred) {
+    const text = ' ' + plainPt(question).replace(/[?!.,;:]/g, ' ').replace(/\s+/g, ' ') + ' ';
+    const Q = (n) => (kind === 'mysql' ? '`' + String(n).replace(/`/g, '``') + '`' : kind === 'mssql' ? '[' + String(n).replace(/]/g, ']]') + ']' : '"' + String(n).replace(/"/g, '""') + '"');
+    const ref = (t) => (t.schema ? Q(t.schema) + '.' : '') + Q(t.name);
+    const byPos = text.search(/ por /);
+    let best = null, bestScore = 0;
+    for (const info of tablesInfo) {
+      const m = new RegExp(`(^|[^a-z0-9])${stem(plainPt(info.t.name).split(/\s+/)[0]).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`).exec(text);
+      let score = m && (byPos < 0 || m.index < byPos) ? 3 : 0;
+      for (const c of info.cols) if (stem(c.name).length >= 4 && hasWord(text, stem(c.name))) score += 1;
+      if (score > bestScore) { bestScore = score; best = info; }
+    }
+    const info = best || tablesInfo.find((x) => preferred && tableLabel(x.t) === tableLabel(preferred)) || tablesInfo[0];
+    if (!info) return { error: 'O servidor não tem tabelas.' };
+    const fs = info.cols.map((c) => ({ name: c.name, type: kindOfType(c.type), pk: c.pk }));
+    const mention = (f) => hasWord(text, stem(f.name)) || plainPt(f.name).split(/\s+/).every((w) => w.length > 2 && hasWord(text, stem(w)));
+    const numeric = fs.filter((f) => (f.type === 'number' || f.type === 'money') && !f.pk);
+    const dates = fs.filter((f) => f.type === 'date');
+    const where = [], explain = [];
+    const lit = (v) => (typeof v === 'number' ? String(v) : `'${String(v).replace(/'/g, "''")}'`);
+    for (const f of fs.filter((x) => x.type === 'text')) {
+      const hit = (values[f.name] || []).filter((v) => plainPt(v).length >= 3 && (text.includes(' ' + plainPt(v) + ' ') || (!/\s/.test(v.trim()) && stem(v).length >= 4 && new RegExp(` ${stem(v)}[a-z]{0,3} `).test(text)))).sort((a, b) => b.length - a.length)[0];
+      if (hit) { where.push(`t.${Q(f.name)} = ${lit(hit)}`); explain.push(`${f.name} = ${hit}`); }
+    }
+    for (const f of fs.filter((x) => x.type === 'bool')) {
+      const st = stem(f.name);
+      const m = new RegExp(`(nao |sem |in)?${st}[a-z]*`).exec(text);
+      if (m && st.length >= 3) { const v = !m[1]; where.push(`t.${Q(f.name)} = ${kind === 'postgres' ? (v ? 'true' : 'false') : v ? 1 : 0}`); explain.push(`${f.name}: ${v ? 'sim' : 'não'}`); }
+    }
+    const numField = numeric.find(mention) || numeric[0];
+    const cmp = /(maior(?:es)? (?:que|do que|de)|acima de|mais de|superior(?:es)? a|menor(?:es)? (?:que|do que|de)|abaixo de|menos de|inferior(?:es)? a) (-?\d+(?:[.,]\d+)?)/.exec(text);
+    const btw = /entre (-?\d+(?:[.,]\d+)?) e (-?\d+(?:[.,]\d+)?)/.exec(text);
+    if (numField && btw) { where.push(`t.${Q(numField.name)} BETWEEN ${Number(btw[1].replace(',', '.'))} AND ${Number(btw[2].replace(',', '.'))}`); explain.push(`${numField.name} entre ${btw[1]} e ${btw[2]}`); }
+    else if (numField && cmp) { const op = /maior|acima|mais|superior/.test(cmp[1]) ? '>' : '<'; where.push(`t.${Q(numField.name)} ${op} ${Number(cmp[2].replace(',', '.'))}`); explain.push(`${numField.name} ${op} ${cmp[2]}`); }
+    const dateField = dates.find(mention) || dates[0];
+    if (dateField) {
+      const d = `t.${Q(dateField.name)}`;
+      const D = {
+        mysql: { month: `DATE_FORMAT(${d}, '%Y-%m') = DATE_FORMAT(CURDATE(), '%Y-%m')`, last: `DATE_FORMAT(${d}, '%Y-%m') = DATE_FORMAT(CURDATE() - INTERVAL 1 MONTH, '%Y-%m')`, year: `YEAR(${d}) = YEAR(CURDATE())`, today: `DATE(${d}) = CURDATE()`, days: (n) => `${d} >= CURDATE() - INTERVAL ${n} DAY`, inYear: (y, op) => `YEAR(${d}) ${op} ${y}` },
+        postgres: { month: `date_trunc('month', ${d}) = date_trunc('month', CURRENT_DATE)`, last: `date_trunc('month', ${d}) = date_trunc('month', CURRENT_DATE - INTERVAL '1 month')`, year: `EXTRACT(YEAR FROM ${d}) = EXTRACT(YEAR FROM CURRENT_DATE)`, today: `${d}::date = CURRENT_DATE`, days: (n) => `${d} >= CURRENT_DATE - INTERVAL '${n} days'`, inYear: (y, op) => `EXTRACT(YEAR FROM ${d}) ${op} ${y}` },
+        mssql: { month: `YEAR(${d}) = YEAR(GETDATE()) AND MONTH(${d}) = MONTH(GETDATE())`, last: `YEAR(${d}) = YEAR(DATEADD(month, -1, GETDATE())) AND MONTH(${d}) = MONTH(DATEADD(month, -1, GETDATE()))`, year: `YEAR(${d}) = YEAR(GETDATE())`, today: `CAST(${d} AS date) = CAST(GETDATE() AS date)`, days: (n) => `${d} >= DATEADD(day, -${n}, CAST(GETDATE() AS date))`, inYear: (y, op) => `YEAR(${d}) ${op} ${y}` }
+      }[kind];
+      let m;
+      if (/ (este|deste|neste) mes /.test(text)) { where.push(D.month); explain.push(`${dateField.name}: este mês`); }
+      else if (/ (o |do |no )?mes passado /.test(text)) { where.push(D.last); explain.push(`${dateField.name}: mês passado`); }
+      else if (/ (este|deste|neste) ano /.test(text)) { where.push(D.year); explain.push(`${dateField.name}: este ano`); }
+      else if (/ hoje /.test(text)) { where.push(D.today); explain.push(`${dateField.name}: hoje`); }
+      else if ((m = / ultimos (\d+) dias /.exec(text))) { where.push(D.days(Math.min(36500, Number(m[1])))); explain.push(`${dateField.name}: últimos ${m[1]} dias`); }
+      else if ((m = / (?:em|de|desde) (19\d\d|20\d\d) /.exec(text))) { where.push(D.inYear(m[1], /desde/.test(m[0]) ? '>=' : '=')); explain.push(`${dateField.name}: ${m[1]}`); }
+    }
+    const byMatch = / por ([a-z ]+?) (?:com|onde|que|de|em|ordenad|$)/.exec(text + ' ');
+    const groupField = byMatch ? fs.find((f) => hasWord(' ' + byMatch[1] + ' ', stem(f.name))) : null;
+    const totalOfTable = new RegExp(`(total|numero)( d[eoa]s?)? ${stem(plainPt(info.t.name).split(/\s+/)[0])}`).test(text);
+    const sumField = numeric.find((f) => new RegExp(`(total|soma|somar|valor total)( d[eoa]s?)? ${stem(f.name)}`).test(text)) || (!totalOfTable && / (total|soma|faturac|vendas totais) /.test(text) ? numField : null);
+    const avgField = numeric.find((f) => new RegExp(`media( d[eoa]s?)? ${stem(f.name)}`).test(text)) || (/ media /.test(text) ? numField : null);
+    const count = / (quantos|quantas|numero de|contar|conta) /.test(text) || totalOfTable;
+    const whereSql = where.length ? '\nWHERE ' + where.join('\n  AND ') : '';
+    let sql;
+    if (groupField || count || sumField || avgField) {
+      const aggs = [];
+      if (count || (!sumField && !avgField)) aggs.push(`COUNT(*) AS ${Q('Quantidade')}`);
+      if (sumField) aggs.push(`SUM(t.${Q(sumField.name)}) AS ${Q('Total de ' + sumField.name)}`);
+      if (avgField) aggs.push(`ROUND(AVG(t.${Q(avgField.name)}), 2) AS ${Q('Média de ' + avgField.name)}`);
+      if (groupField) { sql = `SELECT t.${Q(groupField.name)}, ${aggs.join(', ')}\nFROM ${ref(info.t)} t${whereSql}\nGROUP BY t.${Q(groupField.name)}\nORDER BY 2 DESC`; explain.push(`agrupado por ${groupField.name}`); }
+      else sql = `SELECT ${aggs.join(', ')}\nFROM ${ref(info.t)} t${whereSql}`;
+    } else {
+      const top = /(?:os|as)? ?(\d+)? ?(mais|menos) (caros?|caras?|baratos?|baratas?|recentes?|antig[oa]s?|altos?|altas?|baix[oa]s?|grandes?|pequen[oa]s?|vendid[oa]s?)/.exec(text);
+      let order = '', n = 0;
+      if (top) {
+        const recent = /recente|antig/.test(top[3]);
+        const f = recent ? dateField : numField;
+        const desc = (top[2] === 'mais') !== /barat|antig|baix|pequen/.test(top[3]);
+        if (f) { order = `\nORDER BY t.${Q(f.name)} ${desc ? 'DESC' : 'ASC'}`; explain.push(`ordenado por ${f.name} ${desc ? '(maior primeiro)' : '(menor primeiro)'}`); }
+        n = Math.min(1000, Number(top[1] || (/ (?:os|as|[ao]s?) (\d+) /.exec(text) || [])[1]) || (/s$/.test(top[3]) ? 10 : 1));
+      }
+      const cols = fs.map((f) => `t.${Q(f.name)}`).join(', ');
+      sql = kind === 'mssql'
+        ? `SELECT ${n ? `TOP ${n} ` : 'TOP 1000 '}${cols}\nFROM ${ref(info.t)} t${whereSql}${order}`
+        : `SELECT ${cols}\nFROM ${ref(info.t)} t${whereSql}${order}\nLIMIT ${n || 1000}`;
+    }
+    return { sql, table: info.t, explanation: `Tabela ${tableLabel(info.t)}` + (explain.length ? ': ' + explain.join(', ') : ' (todos os registos)') };
+  }
+
+  async function renderRemoteAsk() {
+    const sv = servers.find((x) => x.id === current.conn);
+    const t = current.table;
+    const ask = h('input', { type: 'text', class: 'db-nl-input', placeholder: 'Ex.: clientes de Lisboa ativos · total de vendas por cidade · os 5 produtos mais caros', 'aria-label': 'Pergunta em português', value: sv.lastAsk || '' });
+    const results = h('div', { class: 'db-results' });
+    const run = async () => {
+      const question = ask.value.trim();
+      sv.lastAsk = question;
+      if (!question) return;
+      results.replaceChildren(h('p', { class: 'db-hint' }, 'A pensar…'));
+      try {
+        // Campos de todas as tabelas (com cache) e valores das colunas de texto da tabela escolhida.
+        sv.colsCache = sv.colsCache || {};
+        const infos = [];
+        for (const tb of sv.tables.slice(0, 60)) {
+          const key = tableLabel(tb);
+          if (!sv.colsCache[key]) sv.colsCache[key] = await call('columns', sv.id, tb).catch(() => []);
+          infos.push({ t: tb, cols: sv.colsCache[key] });
+        }
+        const first = remoteNl(question, sv.kind, infos, {}, t);
+        if (first.error) throw new Error(first.error);
+        const chosen = infos.find((x) => tableLabel(x.t) === tableLabel(first.table));
+        const values = {};
+        for (const c of chosen.cols.filter((x) => kindOfType(x.type) === 'text' && !x.pk).slice(0, 10)) values[c.name] = await call('distinct', sv.id, chosen.t, c.name).catch(() => []);
+        const plan = remoteNl(question, sv.kind, infos, values, t);
+        const sqlBox = h('textarea', { class: 'db-sql', spellcheck: 'false', rows: 5, 'aria-label': 'SQL gerado' });
+        sqlBox.value = plan.sql;
+        const out = h('div');
+        const exec = async () => {
+          if (isWrite(sqlBox.value)) { out.replaceChildren(h('p', { class: 'db-error' }, 'Aqui só são executadas consultas de leitura. Use a Consulta SQL para alterar dados.')); return; }
+          out.replaceChildren(h('p', { class: 'db-hint' }, 'A executar…'));
+          try {
+            const res = await call('query', sv.id, sqlBox.value);
+            remoteData = { title: question, columns: res.columns, values: res.rows };
+            out.replaceChildren(remoteGrid(res.columns, res.rows.slice(0, 2000).map((r) => h('tr', null, r.map((v) => h('td', { class: typeof v === 'number' ? 'num' : null }, v == null ? '' : String(v)))))), h('p', { class: 'db-hint' }, `${res.rows.length} resultado(s). Exporte em Dados externos ou crie um relatório.`));
+            status(`${res.rows.length} resultado(s)`);
+          } catch (e) { out.replaceChildren(h('p', { class: 'db-error' }, e.message)); }
+        };
+        results.replaceChildren(h('p', { class: 'db-nl-explain' }, 'Entendi: ' + plan.explanation), sqlBox, h('div', { class: 'db-query-actions' }, h('button', { type: 'button', class: 'btn', onclick: exec }, '▶ Executar o SQL editado')), out);
+        await exec();
+      } catch (e) { results.replaceChildren(h('p', { class: 'db-error' }, e.message)); }
+    };
+    ask.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); run(); } });
+    contentBox.replaceChildren(h('div', { class: 'db-grid-wrap' }, ...remoteHead(sv, t),
+      h('p', { class: 'db-hint' }, `Pergunte em português sobre as tabelas de ${sv.label}. O MyOffice escreve o SQL do ${KIND_LABEL[sv.kind]}, mostra-o (pode editá-lo) e só executa consultas de leitura.`),
+      h('div', { class: 'db-query-actions' }, ask, h('button', { type: 'button', class: 'btn primary', onclick: run }, 'Perguntar')),
+      results));
+    status(`${KIND_LABEL[sv.kind]} · perguntas`);
+    ask.focus();
+    if (ask.value) run();
   }
 
   // Copia uma tabela do servidor (até 100 000 registos) para a base de dados local.
@@ -1380,7 +1682,7 @@
     const B = MO.bigButton;
     const I = MO.iconButton;
     const modeBtn = (key, icon, label, title) => {
-      const b = B(icon, label, title, () => { if (key === 'rel') { if (current.kind !== 'table') current = { kind: 'table', name: tables()[0] || null }; mode = 'rel'; renderAll(); return; } if (key !== 'query' && !current.name) return MO.toast('Crie ou abra primeiro uma tabela.'); if (key === 'query') { open('query', null); return; } if (current.kind === 'query') current = { kind: 'table', name: tables()[0] || null }; mode = key; formIndex = 0; renderAll(); });
+      const b = B(icon, label, title, () => { if (current.kind === 'remote' && ['sheet', 'form', 'design'].includes(key)) { remoteMode = key; renderAll(); return; } if (key === 'rel') { if (current.kind !== 'table') current = { kind: 'table', name: tables()[0] || null }; mode = 'rel'; renderAll(); return; } if (key !== 'query' && !current.name) return MO.toast('Crie ou abra primeiro uma tabela.'); if (key === 'query') { open('query', null); return; } if (current.kind === 'query') current = { kind: 'table', name: tables()[0] || null }; mode = key; formIndex = 0; renderAll(); });
       b.classList.add('db-mode');
       b.dataset.mode = key;
       return b;
