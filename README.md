@@ -6,11 +6,11 @@ Nove programas independentes — **Texto, Folhas, Diapositivos, Desenho, Notas, 
 
 > **Versão beta.** As versões publicadas são de teste (pre-release): estão completas, mas ainda não foram usadas por muitas pessoas. Reporte o que encontrar em [Issues](https://github.com/cadorio/myoffice/issues).
 
-**[⬇ Descarregar MyOffice 1.19.0 para Windows (64 bits)](https://github.com/cadorio/myoffice/releases/download/v1.19.0/MyOffice-Setup-1.19.0.exe)**
+**[⬇ Descarregar MyOffice 1.20.0 para Windows (64 bits)](https://github.com/cadorio/myoffice/releases/download/v1.20.0/MyOffice-Setup-1.20.0.exe)**
 
-Também disponível como [MSI para empresas](https://github.com/cadorio/myoffice/releases/download/v1.19.0/MyOffice-1.19.0-x64.msi) e [ZIP portátil](https://github.com/cadorio/myoffice/releases/download/v1.19.0/MyOffice-1.19.0-x64-portatil.zip) · [Somas SHA-256](https://github.com/cadorio/myoffice/releases/download/v1.19.0/SHA256SUMS.txt)
+Também disponível como [MSI para empresas](https://github.com/cadorio/myoffice/releases/download/v1.20.0/MyOffice-1.20.0-x64.msi) e [ZIP portátil](https://github.com/cadorio/myoffice/releases/download/v1.20.0/MyOffice-1.20.0-x64-portatil.zip) · [Somas SHA-256](https://github.com/cadorio/myoffice/releases/download/v1.20.0/SHA256SUMS.txt)
 
-[Notas da versão](https://github.com/cadorio/myoffice/releases/tag/v1.19.0) · [Versões anteriores](https://github.com/cadorio/myoffice/releases) · [Reportar um problema](https://github.com/cadorio/myoffice/issues)
+[Notas da versão](https://github.com/cadorio/myoffice/releases/tag/v1.20.0) · [Versões anteriores](https://github.com/cadorio/myoffice/releases) · [Reportar um problema](https://github.com/cadorio/myoffice/issues)
 
 ![MyOffice Bases de dados](docs/screenshots/bases-de-dados.png)
 
@@ -50,7 +50,7 @@ Tons calmos de verde e papel, com modo claro e escuro.
 | **Desenho** | Fluxogramas, mapas mentais, organogramas e esquemas, com 14 formas, imagens e desenho à mão | `.modraw` · SVG · PNG · PDF |
 | **Notas** | Cadernos com secções e páginas livres, listas de tarefas, etiquetas, imagens e desenho à mão, como o OneNote | `.monotes` · HTML · TXT · PDF |
 | **Projetos** | Planeamento com tarefas, durações, dependências, marcos, gráfico de Gantt e caminho crítico, como o Microsoft Project | `.moproj` · CSV · SVG · PDF |
-| **PDF** | Ler, anotar, assinar, juntar e organizar ficheiros PDF | PDF · TXT |
+| **PDF** | Ler, anotar, assinar, preencher formulários, numerar páginas, carimbar, juntar e organizar ficheiros PDF | PDF · TXT · PNG |
 | **Bases de dados** | Tabelas, formulários, consultas, relatórios e perguntas em português, como o Access; trabalha também diretamente em MySQL, PostgreSQL e SQL Server | `.modb` (SQLite) · XLSX · CSV · importa Access |
 | **Assistente** | Guias passo a passo, contas (percentagens, IVA, datas), fórmulas, rascunhos de cartas e propostas e análise de textos e tabelas, sem Internet; IA online opcional com créditos | — |
 
@@ -110,6 +110,11 @@ Tons calmos de verde e papel, com modo claro e escuro.
 - **Anotar**: escrever texto em qualquer sítio (ótimo para preencher formulários), realçar, desenhar à mão, retângulos e **Tapar** (cobrir uma zona com branco).
 - **Assinar**: desenhe a assinatura com o rato, a caneta ou o dedo, ou use uma imagem digitalizada, e coloque-a na página.
 - **Páginas**: rodar, reordenar (arrastando as miniaturas), apagar, inserir páginas em branco, **juntar** outro PDF e **extrair** páginas para um PDF novo.
+- **Preencher formulários PDF**: os campos do próprio PDF (texto, caixas, listas) aparecem num formulário; pode bloqueá-los depois de preencher.
+- **Números de página** (Página 1 de 10, 1 / 10 ou 1; em baixo ou em cima) e **marca de água** (CONFIDENCIAL, CÓPIA…) em todas as páginas, vistos no ecrã e gravados no PDF.
+- **Carimbos** APROVADO, PAGO, RECEBIDO, CONFIDENCIAL… com a data de hoje, colocados com um clique.
+- **Imagem como página**: uma fotografia ou digitalização (PNG/JPEG) passa a página do PDF; e **Página em PNG** guarda a página atual como imagem.
+- **Resumir** o PDF com o Assistente (ou com a IA online, se estiver ligada).
 - Guardar grava as alterações no próprio PDF (Ctrl+S) e anular/refazer funciona com Ctrl+Z e Ctrl+Y. Também exporta o texto do PDF.
 - Os ficheiros PDF abrem diretamente no MyOffice PDF a partir do Explorador do Windows.
 
@@ -232,16 +237,16 @@ Cada versão traz três formatos. Escolha um:
 
 | Ficheiro | Para quem |
 | --- | --- |
-| [`MyOffice-Setup-1.19.0.exe`](https://github.com/cadorio/myoffice/releases/download/v1.19.0/MyOffice-Setup-1.19.0.exe) | Uso pessoal. Assistente em português, com escolha dos programas; instala só para o utilizador atual, sem pedir administrador. |
-| [`MyOffice-1.19.0-x64.msi`](https://github.com/cadorio/myoffice/releases/download/v1.19.0/MyOffice-1.19.0-x64.msi) | Empresas. Instala para todos os utilizadores e pode ser distribuído por GPO, Intune ou `msiexec /i MyOffice-1.19.0-x64.msi /qn`. Instala todos os programas. |
-| [`MyOffice-1.19.0-x64-portatil.zip`](https://github.com/cadorio/myoffice/releases/download/v1.19.0/MyOffice-1.19.0-x64-portatil.zip) | Sem instalação. Extraia e abra `MyOffice.exe` (por exemplo, numa pen USB). Não cria atalhos nem associações. |
+| [`MyOffice-Setup-1.20.0.exe`](https://github.com/cadorio/myoffice/releases/download/v1.20.0/MyOffice-Setup-1.20.0.exe) | Uso pessoal. Assistente em português, com escolha dos programas; instala só para o utilizador atual, sem pedir administrador. |
+| [`MyOffice-1.20.0-x64.msi`](https://github.com/cadorio/myoffice/releases/download/v1.20.0/MyOffice-1.20.0-x64.msi) | Empresas. Instala para todos os utilizadores e pode ser distribuído por GPO, Intune ou `msiexec /i MyOffice-1.20.0-x64.msi /qn`. Instala todos os programas. |
+| [`MyOffice-1.20.0-x64-portatil.zip`](https://github.com/cadorio/myoffice/releases/download/v1.20.0/MyOffice-1.20.0-x64-portatil.zip) | Sem instalação. Extraia e abra `MyOffice.exe` (por exemplo, numa pen USB). Não cria atalhos nem associações. |
 
 1. Descarregue o formato que quer na [página de versões](https://github.com/cadorio/myoffice/releases/latest).
 2. Abra o ficheiro e siga o assistente de instalação, em português; é mostrada a licença Apache 2.0 antes de instalar.
 3. **Escolha os programas**: o instalador mostra uma lista com os nove programas, todos marcados. Desmarque os que não quer; ficam sem atalho e não aparecem na aplicação. Para mudar a escolha, volte a executar o instalador (a escolha anterior vem preenchida).
 4. **Aviso do Windows:** enquanto não houver assinatura digital, o SmartScreen mostra "O Windows protegeu o computador". Clique em **Mais informações** e depois em **Executar mesmo assim**.
 
-**Antivírus:** cada versão traz `SHA256SUMS.txt`. Confirme que o ficheiro descarregado é o original com `Get-FileHash .\MyOffice-Setup-1.19.0.exe` no PowerShell e compare o valor. Se o antivírus bloquear o MyOffice, é um falso positivo comum em programas novos sem assinatura; veja [docs/assinatura-windows.md](docs/assinatura-windows.md) para saber como o reportar.
+**Antivírus:** cada versão traz `SHA256SUMS.txt`. Confirme que o ficheiro descarregado é o original com `Get-FileHash .\MyOffice-Setup-1.20.0.exe` no PowerShell e compare o valor. Se o antivírus bloquear o MyOffice, é um falso positivo comum em programas novos sem assinatura; veja [docs/assinatura-windows.md](docs/assinatura-windows.md) para saber como o reportar.
 
 O instalador cria, no menu Iniciar (sem pasta) e no ambiente de trabalho, um atalho com ícone próprio para cada programa (MyOffice Texto, Folhas, Diapositivos, Desenho, Notas, Projetos, PDF, Bases de dados e Assistente), cada um com a sua entrada na barra de tarefas. Não há menu inicial: abrir o `MyOffice.exe` diretamente (no ZIP portátil ou no MSI) abre o último programa usado. Os ficheiros `.modoc`, `.mosheet`, `.moslides`, `.modraw`, `.monotes`, `.moproj` e `.modb` passam a abrir com o MyOffice; `.docx`, `.pptx` e `.pdf` ficam disponíveis em "Abrir com".
 
@@ -343,7 +348,7 @@ npm start          # abre a aplicação
 npm test           # testes do motor de fórmulas, do assistente, da IA online e do servidor de créditos, das licenças e das ligações a servidores
 MO_TEST_MYSQL=utilizador:senha@127.0.0.1:3306/base MO_TEST_PG=utilizador:senha@127.0.0.1:5432/base node test/dbserver-live.test.js   # testes com servidores reais (opcional)
 npm run server     # servidor de IA (contas e créditos); ver docs/ia-online.md
-npm run test:ui    # 51 testes da interface no browser: Texto, Folhas, Desenho, Notas, Projetos, Bases de dados… (requer o Playwright)
+npm run test:ui    # 52 testes da interface no browser: Texto, Folhas, Desenho, Notas, Projetos, Bases de dados… (requer o Playwright)
 npm run dist:win   # cria o instalador Windows na pasta dist/
 npm run train:ai   # reconstrói o índice do Assistente depois de alterar este README
 npm run notices    # atualiza os avisos de licença de terceiros

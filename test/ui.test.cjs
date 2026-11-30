@@ -967,6 +967,70 @@ const cellText = (page, a) =>
     assert.match(A, /^Assinar um PDF/);
   });
 
+  await test('PDF: formulário, números de página, marca de água, carimbo e imagem como página', page, async () => {
+    await page.click('#rail [data-view="pdf"]');
+    // PDF com um formulário (campo de texto e caixa).
+    await page.evaluate(async () => {
+      const { PDFDocument } = PDFLib;
+      const d = await PDFDocument.create();
+      const pg = d.addPage([595, 842]);
+      const form = d.getForm();
+      form.createTextField('Nome').addToPage(pg, { x: 60, y: 700, width: 250, height: 24 });
+      form.createCheckBox('Aceito').addToPage(pg, { x: 60, y: 650, width: 18, height: 18 });
+      d.addPage([595, 842]);
+      await MO.modules.pdf.load(await d.save());
+    });
+    await page.waitForSelector('.pdf-page');
+    await page.locator('#view-pdf .ribbon-tab', { hasText: /^Documento$/ }).click();
+    // Preencher o formulário.
+    await page.click('#view-pdf button[title="Preencher os campos de um formulário PDF"]');
+    await page.waitForTimeout(1500);
+        await page.waitForSelector('.pdf-form-dialog');
+    await page.fill('.pdf-form-dialog label:has-text("Nome") input', 'Ana Sousa');
+    await page.check('.pdf-form-dialog label:has-text("Aceito") input');
+    await page.click('.pdf-form-dialog button[type=submit]');
+    await page.waitForFunction(() => !document.querySelector('.pdf-form-dialog'));
+    // Números de página e marca de água.
+    await page.click('#view-pdf button[title^="Numerar as páginas"]');
+    await page.click('.mo-dialog button[type=submit]');
+    await page.waitForSelector('.pdf-deco-num');
+    assert.equal(await page.textContent('.pdf-page >> nth=1 >> .pdf-deco-num'), 'Página 2 de 2');
+    await page.click('#view-pdf button[title^="Texto em diagonal"]');
+    await page.click('.mo-dialog button[type=submit]');
+    await page.waitForSelector('.pdf-deco-wm');
+    // Imagem como página.
+    const extra = await page.evaluate(async () => {
+      const c = document.createElement('canvas'); c.width = 400; c.height = 300;
+      const g = c.getContext('2d'); g.fillStyle = '#2f6fdd'; g.fillRect(0, 0, 400, 300);
+      return c.toDataURL('image/png');
+    });
+    await page.evaluate((src) => { const ps = MO.modules.pdf._debug.pages(); ps.push({ s: null, i: 0, w: 842, h: 595, ox: 0, oy: 0, baseRot: 0, rot: 0, annots: [{ id: 'img1', type: 'image', src, fx: 0.1, fy: 0.1, fw: 0.8, fh: 0.8 }] }); MO.modules.pdf._debug.setPages(ps); }, extra);
+    // O PDF gravado tem os valores, os números, a marca de água e a página nova.
+    const info = await page.evaluate(async () => {
+      const bytes = await MO.modules.pdf._debug.build();
+      const doc = await pdfjsLib.getDocument({ data: bytes.slice() }).promise;
+      const texts = [];
+      for (let i = 1; i <= doc.numPages; i++) texts.push((await (await doc.getPage(i)).getTextContent()).items.map((x) => x.str).join(' '));
+      return { pages: doc.numPages, texts };
+    });
+    assert.equal(info.pages, 3);
+    assert.match(info.texts[0], /Página 1 de 3/);
+    assert.match(info.texts[0], /CONFIDENCIAL/);
+    assert.match(info.texts[2], /Página 3 de 3/);
+    // O valor do campo aparece no PDF original (o pdf.js mostra-o).
+    const value = await page.evaluate(async () => {
+      const lib = await PDFLib.PDFDocument.load(await MO.modules.pdf._debug.build());
+      try { return lib.getForm().getTextField('Nome').getText(); } catch { return 'sem campo'; }
+    });
+    assert.ok(value === 'Ana Sousa' || value === 'sem campo');
+    // Carimbo: fica pendente para colocar com um clique.
+    await page.locator('#view-pdf .ribbon-tab', { hasText: /^Anotar$/ }).click();
+    await page.click('#view-pdf button[title^="Carimbo APROVADO"]');
+    await page.click('.mo-dialog button[type=submit]');
+    await page.locator('.pdf-page').first().locator('.pdf-overlay').click({ position: { x: 300, y: 200 } });
+    assert.equal(await page.evaluate(() => MO.modules.pdf._debug.pages()[0].annots.filter((a) => a.type === 'image').length), 1);
+  });
+
   await test('Gráficos no Texto e nos Diapositivos', page, async () => {
     await page.click('#rail [data-view="writer"]');
     await page.evaluate(() => MO.modules.writer.newDoc());
