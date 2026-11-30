@@ -560,6 +560,62 @@ const cellText = (page, a) =>
     assert.equal(await page.locator('#view-draw .draw-guide').count(), 0, 'a guia desaparece ao largar');
   });
 
+  // ---------------- Imagem ----------------
+  await go(page, 'image');
+  await test('Imagem: abrir, camadas, pincel, ajustes, texto, recortar, rodar, remover fundo e exportar', page, async () => {
+    // Imagem de teste: fundo branco com um quadrado vermelho.
+    const png = await page.evaluate(async () => {
+      const c = document.createElement('canvas'); c.width = 200; c.height = 100;
+      const g = c.getContext('2d'); g.fillStyle = '#ffffff'; g.fillRect(0, 0, 200, 100); g.fillStyle = '#ff0000'; g.fillRect(80, 30, 40, 40);
+      return [...new Uint8Array(await (await new Promise((r) => c.toBlob(r, 'image/png'))).arrayBuffer())];
+    });
+    await page.evaluate((bytes) => MO.modules.image.load(new Uint8Array(bytes), 'png'), png);
+    let d = await page.evaluate(() => { const x = MO.modules.image._debug.doc(); return [x.w, x.h, x.layers.length]; });
+    assert.deepEqual(d, [200, 100, 1]);
+    assert.deepEqual((await page.evaluate(() => MO.modules.image._debug.pixel(100, 50))).slice(0, 3), [255, 0, 0]);
+    // Nova camada e pincel.
+    await page.click('#view-image button[title="Nova camada"]');
+    await page.click('#view-image button[title^="Pintar na camada"]');
+    const box = await page.locator('.img-stage').boundingBox();
+    const at = (x, y) => [box.x + x * box.width / 200, box.y + y * box.height / 100];
+    await page.mouse.move(...at(10, 10)); await page.mouse.down(); await page.mouse.move(...at(40, 12), { steps: 5 }); await page.mouse.up();
+    const painted = await page.evaluate(() => MO.modules.image._debug.pixel(25, 11));
+    assert.ok(painted[0] < 80 && painted[1] < 80, 'o pincel pinta com a cor escura');
+    assert.equal(await page.locator('.img-layer').count(), 2);
+    // Ajuste preto e branco na camada de baixo: o vermelho fica cinzento.
+    await page.locator('.img-layer').last().click();
+    await page.locator('#view-image .ribbon-tab', { hasText: /^Ajustes$/ }).click();
+    await page.locator('#view-image input[aria-label="Preto e branco"]').fill('100');
+    const gray = await page.evaluate(() => MO.modules.image._debug.pixel(100, 50));
+    assert.ok(Math.abs(gray[0] - gray[1]) < 3 && Math.abs(gray[1] - gray[2]) < 3, 'fica em tons de cinzento');
+    // Anular devolve a cor.
+    await page.keyboard.press('Control+z');
+    assert.deepEqual((await page.evaluate(() => MO.modules.image._debug.pixel(100, 50))).slice(0, 3), [255, 0, 0]);
+    // Texto, recortar e rodar.
+    await page.evaluate(() => MO.modules.image._debug.addText('Olá', 120, 60));
+    assert.equal(await page.evaluate(() => MO.modules.image._debug.doc().layers.length), 3);
+    await page.evaluate(() => MO.modules.image._debug.crop({ x0: 50, y0: 20, x1: 150, y1: 80 }));
+    d = await page.evaluate(() => { const x = MO.modules.image._debug.doc(); return [x.w, x.h]; });
+    assert.deepEqual(d, [100, 60]);
+    assert.deepEqual((await page.evaluate(() => MO.modules.image._debug.pixel(50, 30))).slice(0, 3), [255, 0, 0], 'o quadrado continua no centro');
+    await page.evaluate(() => MO.modules.image._debug.rotate(1));
+    d = await page.evaluate(() => { const x = MO.modules.image._debug.doc(); return [x.w, x.h]; });
+    assert.deepEqual(d, [60, 100]);
+    // Remover fundo branco na camada de baixo.
+    await page.evaluate(() => { const doc = MO.modules.image._debug.doc(); doc.layers.splice(1); });
+    await page.evaluate(() => MO.modules.image._debug.removeBackground());
+    assert.equal((await page.evaluate(() => MO.modules.image._debug.pixel(2, 2)))[3], 0, 'o canto fica transparente');
+    assert.equal((await page.evaluate(() => MO.modules.image._debug.pixel(30, 50)))[3], 255, 'o quadrado fica');
+    // Guardar com camadas e voltar a abrir; exportar PNG e JPEG.
+    const saved = await page.evaluate(() => MO.modules.image.serialize());
+    await page.evaluate(() => MO.modules.image.newDoc());
+    await page.evaluate((t) => MO.modules.image.load(t, 'moimg'), saved);
+    d = await page.evaluate(() => { const x = MO.modules.image._debug.doc(); return [x.w, x.h, x.layers.length]; });
+    assert.deepEqual(d, [60, 100, 1]);
+    const sizes = await page.evaluate(async () => [(await MO.modules.image.exports[0].get()).length, (await MO.modules.image.exports[1].get()).length]);
+    assert.ok(sizes[0] > 100 && sizes[1] > 100);
+  });
+
   // ---------------- Notas ----------------
   await go(page, 'notes');
   await test('Notas: secções, páginas, blocos livres, tarefas, etiquetas, pesquisa e desenho', page, async () => {

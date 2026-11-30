@@ -28,8 +28,8 @@
 !macroend
 
 ; ---------- Escolher os programas a instalar ----------
-; Uma página com uma caixa por programa. Só os programas escolhidos ficam com atalho e aparecem
-; na aplicação. Numa atualização silenciosa mantém-se a escolha anterior (guardada no registo).
+; Uma página com uma caixa por programa (em duas colunas). Só os programas escolhidos ficam com
+; atalho e aparecem na aplicação. Numa atualização silenciosa mantém-se a escolha anterior.
 !ifndef BUILD_UNINSTALLER
 !include nsDialogs.nsh
 Var moSel_writer
@@ -44,6 +44,8 @@ Var moSel_notes
 Var moChk_notes
 Var moSel_projects
 Var moChk_projects
+Var moSel_image
+Var moChk_image
 Var moSel_pdf
 Var moChk_pdf
 Var moSel_db
@@ -59,55 +61,61 @@ Function moProgramsPage
   Pop $0
   ${NSD_CreateLabel} 0 0 100% 22u "Escolha os programas que quer instalar. Pode voltar a instalar para mudar a escolha."
   Pop $0
-  ${NSD_CreateCheckbox} 8u 26u 100% 11u "Texto — documentos, cartas e relatórios"
+  ${NSD_CreateCheckbox} 4u 28u 47% 12u "Texto — documentos e cartas"
   Pop $moChk_writer
   ReadRegStr $1 HKCU "Software\MyOffice\Programas" "writer"
   ${If} $1 != "0"
     ${NSD_Check} $moChk_writer
   ${EndIf}
-  ${NSD_CreateCheckbox} 8u 38u 100% 11u "Folhas — folhas de cálculo e gráficos"
+  ${NSD_CreateCheckbox} 4u 44u 47% 12u "Folhas — cálculo e gráficos"
   Pop $moChk_sheets
   ReadRegStr $1 HKCU "Software\MyOffice\Programas" "sheets"
   ${If} $1 != "0"
     ${NSD_Check} $moChk_sheets
   ${EndIf}
-  ${NSD_CreateCheckbox} 8u 50u 100% 11u "Diapositivos — apresentações"
+  ${NSD_CreateCheckbox} 4u 60u 47% 12u "Diapositivos — apresentações"
   Pop $moChk_slides
   ReadRegStr $1 HKCU "Software\MyOffice\Programas" "slides"
   ${If} $1 != "0"
     ${NSD_Check} $moChk_slides
   ${EndIf}
-  ${NSD_CreateCheckbox} 8u 62u 100% 11u "Desenho — fluxogramas e esquemas"
+  ${NSD_CreateCheckbox} 4u 76u 47% 12u "Desenho — fluxogramas e esquemas"
   Pop $moChk_draw
   ReadRegStr $1 HKCU "Software\MyOffice\Programas" "draw"
   ${If} $1 != "0"
     ${NSD_Check} $moChk_draw
   ${EndIf}
-  ${NSD_CreateCheckbox} 8u 74u 100% 11u "Notas — cadernos de notas"
+  ${NSD_CreateCheckbox} 4u 92u 47% 12u "Notas — cadernos de notas"
   Pop $moChk_notes
   ReadRegStr $1 HKCU "Software\MyOffice\Programas" "notes"
   ${If} $1 != "0"
     ${NSD_Check} $moChk_notes
   ${EndIf}
-  ${NSD_CreateCheckbox} 8u 86u 100% 11u "Projetos — planeamento e gráfico de Gantt"
+  ${NSD_CreateCheckbox} 52% 28u 47% 12u "Projetos — planeamento e Gantt"
   Pop $moChk_projects
   ReadRegStr $1 HKCU "Software\MyOffice\Programas" "projects"
   ${If} $1 != "0"
     ${NSD_Check} $moChk_projects
   ${EndIf}
-  ${NSD_CreateCheckbox} 8u 98u 100% 11u "PDF — ler, anotar e assinar"
+  ${NSD_CreateCheckbox} 52% 44u 47% 12u "Imagem — editar fotografias"
+  Pop $moChk_image
+  ReadRegStr $1 HKCU "Software\MyOffice\Programas" "image"
+  ${If} $1 != "0"
+    ${NSD_Check} $moChk_image
+  ${EndIf}
+  ${NSD_CreateCheckbox} 52% 60u 47% 12u "PDF — ler, anotar e assinar"
   Pop $moChk_pdf
   ReadRegStr $1 HKCU "Software\MyOffice\Programas" "pdf"
   ${If} $1 != "0"
     ${NSD_Check} $moChk_pdf
   ${EndIf}
-  ${NSD_CreateCheckbox} 8u 110u 100% 11u "Bases de dados — tabelas, formulários e servidores"
+  ${NSD_CreateCheckbox} 52% 76u 47% 12u "Bases de dados e servidores"
   Pop $moChk_db
   ReadRegStr $1 HKCU "Software\MyOffice\Programas" "db"
   ${If} $1 != "0"
     ${NSD_Check} $moChk_db
   ${EndIf}
-  ${NSD_CreateCheckbox} 8u 122u 100% 11u "Assistente — ajuda sem Internet"
+  ${NSD_CreateCheckbox} 52% 92u 47% 12u "Assistente — ajuda sem Internet"
   Pop $moChk_assistant
   ReadRegStr $1 HKCU "Software\MyOffice\Programas" "assistant"
   ${If} $1 != "0"
@@ -159,6 +167,13 @@ Function moProgramsLeave
     IntOp $2 $2 + 1
   ${Else}
     StrCpy $moSel_projects "0"
+  ${EndIf}
+  ${NSD_GetState} $moChk_image $moSel_image
+  ${If} $moSel_image == ${BST_CHECKED}
+    StrCpy $moSel_image "1"
+    IntOp $2 $2 + 1
+  ${Else}
+    StrCpy $moSel_image "0"
   ${EndIf}
   ${NSD_GetState} $moChk_pdf $moSel_pdf
   ${If} $moSel_pdf == ${BST_CHECKED}
@@ -218,6 +233,7 @@ FunctionEnd
   !insertmacro moMaybeShortcut "draw" "MyOffice Desenho" "--draw" "pt.myoffice.draw" "Fluxogramas, mapas mentais e organogramas"
   !insertmacro moMaybeShortcut "notes" "MyOffice Notas" "--notes" "pt.myoffice.notes" "Cadernos com secções, páginas e desenho à mão"
   !insertmacro moMaybeShortcut "projects" "MyOffice Projetos" "--projects" "pt.myoffice.projects" "Planear projetos com tarefas, prazos e gráfico de Gantt"
+  !insertmacro moMaybeShortcut "image" "MyOffice Imagem" "--image" "pt.myoffice.image" "Editar imagens com camadas, ajustes e filtros"
   !insertmacro moMaybeShortcut "pdf" "MyOffice PDF" "--pdf" "pt.myoffice.pdf" "Ler, anotar, assinar e organizar PDF"
   !insertmacro moMaybeShortcut "db" "MyOffice Bases de dados" "--db" "pt.myoffice.db" "Tabelas, formulários, consultas e relatórios"
   !insertmacro moMaybeShortcut "assistant" "MyOffice Assistente" "--assistant" "pt.myoffice.assistant" "Ajuda, fórmulas e rascunhos sem Internet"
@@ -233,6 +249,7 @@ FunctionEnd
   !insertmacro moRemoveShortcut "MyOffice Desenho" "pt.myoffice.draw"
   !insertmacro moRemoveShortcut "MyOffice Notas" "pt.myoffice.notes"
   !insertmacro moRemoveShortcut "MyOffice Projetos" "pt.myoffice.projects"
+  !insertmacro moRemoveShortcut "MyOffice Imagem" "pt.myoffice.image"
   !insertmacro moRemoveShortcut "MyOffice PDF" "pt.myoffice.pdf"
   !insertmacro moRemoveShortcut "MyOffice Bases de dados" "pt.myoffice.db"
   !insertmacro moRemoveShortcut "MyOffice Assistente" "pt.myoffice.assistant"

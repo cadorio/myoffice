@@ -1,6 +1,6 @@
 {
   "name": "myoffice",
-  "version": "1.22.0",
+  "version": "1.23.0",
   "private": true,
   "description": "Suite de escritório local com texto, folhas de cálculo, apresentações, desenho vetorial e assistente independente.",
   "main": "main.js",
@@ -78,6 +78,23 @@
         "ext": "moproj",
         "name": "Projeto MyOffice",
         "description": "Plano de projeto MyOffice",
+        "role": "Editor"
+      },
+      {
+        "ext": "moimg",
+        "name": "Imagem MyOffice",
+        "description": "Imagem com camadas MyOffice",
+        "role": "Editor"
+      },
+      {
+        "ext": [
+          "png",
+          "jpg",
+          "jpeg",
+          "webp"
+        ],
+        "name": "Imagem",
+        "description": "Imagem (abrir com o MyOffice Imagem)",
         "role": "Editor"
       },
       {
