@@ -4,8 +4,12 @@
 (function () {
   const MO = window.MO;
   const { h } = MO;
-  const W = 1400;
-  const H = 900;
+  // Tamanho da área de desenho (escolhido em Organizar › Área; guardado no ficheiro).
+  const SIZES = { normal: [1400, 900, 'Normal (1400 × 900)'], a4: [1123, 794, 'A4 horizontal'], a4v: [794, 1123, 'A4 vertical'], large: [2400, 1600, 'Grande (2400 × 1600)'], huge: [3600, 2400, 'Muito grande (3600 × 2400)'] };
+  let sizeKey = 'normal';
+  let W = 1400;
+  let H = 900;
+  let guides = []; // linhas de alinhamento mostradas enquanto se arrasta
   const GRID = 20;
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const MAX_NODES = 300;
@@ -17,7 +21,7 @@
   const FILLS = ['#ffffff', '#e8efe5', '#e6ebf7', '#e4f1eb', '#f8f0dc', '#fae9e1', '#eee8f6', '#c5ef75', '#ffe9a8', '#1d2622'];
   const DEFAULT = { fill: '#e8efe5', stroke: '#9fb3a4', color: '#202a27', fontSize: 18 };
 
-  let svg, board, scroller, ctx, statusEl, propBox, zoomEl;
+  let svg, board, scroller, ctx, statusEl, propBox, zoomEl, sizeSelect;
   let fitted = false;
   let nodes = [];
   let links = []; // { id, from, to (índices), label, dashed, arrow: 'end'|'none'|'both', elbow }
@@ -53,7 +57,7 @@
 
   function node(type, x, y, text, fill = DEFAULT.fill, extra = {}) {
     const size = type === 'ellipse' ? [180, 100] : type === 'diamond' ? [200, 120] : type === 'text' ? [220, 50] : type === 'note' ? [180, 140] : ['triangle', 'star'].includes(type) ? [140, 130] : type === 'hexagon' ? [180, 110] : type === 'arrow' ? [200, 90] : type === 'callout' ? [220, 130] : type === 'cloud' ? [220, 140] : [200, 90];
-    return { id: uid(), type, x, y, w: size[0], h: size[1], text, fill: type === 'text' ? '#ffffff' : fill, stroke: type === 'text' ? 'none' : DEFAULT.stroke, color: DEFAULT.color, fontSize: DEFAULT.fontSize, bold: type !== 'text', ...extra };
+    return { id: uid(), type, x, y, w: size[0], h: size[1], text, fill: type === 'text' ? '#ffffff' : fill, stroke: type === 'text' ? 'none' : DEFAULT.stroke, color: DEFAULT.color, fontSize: DEFAULT.fontSize, bold: type !== 'text', lineWidth: 2, dash: false, shadow: false, align: 'center', ...extra };
   }
   const link = (from, to, extra = {}) => ({ id: uid(), from, to, label: '', dashed: false, arrow: 'end', elbow: false, ...extra });
 
@@ -117,7 +121,7 @@
 
   function shapeOf(n) {
     const { x, y, w, h: hh } = n;
-    const common = { fill: n.fill, stroke: n.stroke === 'none' ? 'none' : n.stroke, 'stroke-width': 2 };
+    const common = { fill: n.fill, stroke: n.stroke === 'none' ? 'none' : n.stroke, 'stroke-width': n.lineWidth || 2, 'stroke-dasharray': n.dash ? `${(n.lineWidth || 2) * 4} ${(n.lineWidth || 2) * 3}` : null, filter: n.shadow ? 'url(#draw-shadow)' : null };
     if (n.type === 'ellipse') return s('ellipse', { cx: x + w / 2, cy: y + hh / 2, rx: w / 2, ry: hh / 2, ...common });
     if (n.type === 'diamond') return s('polygon', { points: `${x + w / 2},${y} ${x + w},${y + hh / 2} ${x + w / 2},${y + hh} ${x},${y + hh / 2}`, ...common });
     if (n.type === 'parallelogram') { const k = Math.min(30, w / 5); return s('polygon', { points: `${x + k},${y} ${x + w},${y} ${x + w - k},${y + hh} ${x},${y + hh}`, ...common }); }
@@ -173,7 +177,8 @@
     const lh = n.fontSize * 1.25;
     const middle = n.type === 'callout' ? n.y + n.h * 0.39 : n.type === 'triangle' ? n.y + n.h * 0.62 : n.type === 'star' ? n.y + n.h * 0.56 : n.y + n.h / 2;
     const top = middle - ((lines.length - 1) * lh) / 2;
-    return lines.map((line, i) => s('text', { x: n.x + n.w / 2, y: top + i * lh, 'text-anchor': 'middle', 'dominant-baseline': 'middle', fill: n.color, 'font-family': 'Arial, sans-serif', 'font-size': n.fontSize, 'font-weight': n.bold ? 700 : 400 }, line));
+    const left = n.align === 'left';
+    return lines.map((line, i) => s('text', { x: left ? n.x + 12 : n.x + n.w / 2, y: top + i * lh, 'text-anchor': left ? 'start' : 'middle', 'dominant-baseline': 'middle', fill: n.color, 'font-family': 'Arial, sans-serif', 'font-size': n.fontSize, 'font-weight': n.bold ? 700 : 400 }, line));
   }
 
   // Ponto da fronteira da forma na direção de (tx, ty).
@@ -217,7 +222,8 @@
     svg.style.height = Math.round(H * zoom) + 'px';
     const defs = s('defs', null,
       s('marker', { id: 'draw-arrow', viewBox: '0 0 10 10', markerWidth: '9', markerHeight: '9', refX: '9', refY: '5', orient: 'auto-start-reverse', markerUnits: 'userSpaceOnUse' }, s('path', { d: 'M0,0 L10,5 L0,10 z', fill: '#5f6f66' })),
-      s('pattern', { id: 'draw-grid', width: GRID, height: GRID, patternUnits: 'userSpaceOnUse' }, s('circle', { cx: 1, cy: 1, r: 1, fill: '#cfd8d1' }))
+      s('pattern', { id: 'draw-grid', width: GRID, height: GRID, patternUnits: 'userSpaceOnUse' }, s('circle', { cx: 1, cy: 1, r: 1, fill: '#cfd8d1' })),
+      s('filter', { id: 'draw-shadow', x: '-20%', y: '-20%', width: '140%', height: '150%' }, s('feDropShadow', { dx: 0, dy: 4, stdDeviation: 4, 'flood-color': '#1d2622', 'flood-opacity': 0.22 }))
     );
     svg.append(defs, s('rect', { class: 'draw-bg', x: 0, y: 0, width: W, height: H, fill: '#ffffff' }));
     if (showGrid) svg.append(s('rect', { class: 'draw-grid', x: 0, y: 0, width: W, height: H, fill: 'url(#draw-grid)', 'pointer-events': 'none' }));
@@ -258,6 +264,9 @@
       g.addEventListener('pointerdown', (e) => onNodeDown(e, n));
       svg.append(g);
     });
+    // Guias de alinhamento enquanto se arrasta.
+    const guideStyle = { class: 'draw-guide', stroke: '#e0418a', 'stroke-width': 1.2, 'stroke-dasharray': '5 4', 'pointer-events': 'none' };
+    for (const g of guides) svg.append(s('line', { ...guideStyle, ...(g.axis === 'x' ? { x1: g.at, y1: 0, x2: g.at, y2: H } : { x1: 0, y1: g.at, x2: W, y2: g.at }) }));
     // Traços à mão por cima de tudo; só recebem o rato quando uma caneta está ativa.
     const ink = s('g', { class: 'draw-ink' + (tool ? ' is-active' : '') });
     strokes.forEach((st) => ink.append(MO.Ink.strokeEl(st)));
@@ -347,8 +356,8 @@
       const orig = { w: n.w, h: n.h };
       const move = (ev) => {
         const q = svgPoint(ev);
-        n.w = clamp(snapTo(orig.w + q.x - start.x), 40, 900);
-        n.h = clamp(snapTo(orig.h + q.y - start.y), 30, 700);
+        n.w = clamp(snapTo(orig.w + q.x - start.x), 40, Math.min(1600, W - n.x));
+        n.h = clamp(snapTo(orig.h + q.y - start.y), 30, Math.min(1200, H - n.y));
         render();
       };
       const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); ctx.dirty(); };
@@ -375,15 +384,31 @@
       const dy = q.y - start.y;
       if (!moved && Math.hypot(dx, dy) < 3) return;
       if (!moved) { remember(); moved = true; }
+      // Guias inteligentes: as bordas e o centro da seleção encaixam nos das outras formas.
+      const ids = new Set(moving.map((it) => it.m.id));
+      const x0 = Math.min(...moving.map((it) => it.x)) + dx;
+      const y0 = Math.min(...moving.map((it) => it.y)) + dy;
+      const x1 = Math.max(...moving.map((it) => it.x + it.m.w)) + dx;
+      const y1 = Math.max(...moving.map((it) => it.y + it.m.h)) + dy;
+      const others = nodes.filter((m) => !ids.has(m.id));
+      const best = (mine, theirs) => {
+        let hit = null;
+        for (const a of mine) for (const b of theirs) { const d = b - a; if (Math.abs(d) <= 6 && (!hit || Math.abs(d) < Math.abs(hit.d))) hit = { d, at: b }; }
+        return hit;
+      };
+      const gx = best([x0, (x0 + x1) / 2, x1], others.flatMap((m) => [m.x, m.x + m.w / 2, m.x + m.w]));
+      const gy = best([y0, (y0 + y1) / 2, y1], others.flatMap((m) => [m.y, m.y + m.h / 2, m.y + m.h]));
+      guides = [...(gx ? [{ axis: 'x', at: gx.at }] : []), ...(gy ? [{ axis: 'y', at: gy.at }] : [])];
       for (const it of moving) {
-        it.m.x = clamp(snapTo(it.x + dx), 0, W - it.m.w);
-        it.m.y = clamp(snapTo(it.y + dy), 0, H - it.m.h);
+        it.m.x = clamp(gx ? Math.round(it.x + dx + gx.d) : snapTo(it.x + dx), 0, W - it.m.w);
+        it.m.y = clamp(gy ? Math.round(it.y + dy + gy.d) : snapTo(it.y + dy), 0, H - it.m.h);
       }
       render();
     };
     const up = () => {
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
+      if (guides.length) { guides = []; render(); }
       if (moved) ctx.dirty();
     };
     window.addEventListener('pointermove', move);
@@ -438,10 +463,13 @@
     area.focus();
     area.select();
     setTimeout(() => { if (area.isConnected) area.focus(); }, 0);
+    let closed = false;
     const done = (commit) => {
-      if (!area.isConnected) return;
+      // Remover o editor provoca "blur", que voltaria a chamar esta função: fecha uma só vez.
+      if (closed || !area.isConnected) return;
+      closed = true;
       const value = area.value.slice(0, 400);
-      area.remove();
+      if (area.isConnected) area.remove();
       if (commit && value !== n.text) { remember(); n.text = value; changed(); }
     };
     area.addEventListener('keydown', (e) => {
@@ -503,6 +531,123 @@
     if (!img) return MO.toast('Não foi possível ler a imagem.');
     const scale = Math.min(1, 480 / img.width, 360 / img.height);
     addShape('image', { src: file.content, w: Math.max(40, Math.round(img.width * scale)), h: Math.max(30, Math.round(img.height * scale)), text: '', fill: '#ffffff', stroke: 'none' });
+  }
+
+  function setSize(key, user = true) {
+    if (!Object.hasOwn(SIZES, key)) return;
+    if (user) {
+      const [nw, nh] = SIZES[key];
+      const outside = nodes.filter((n) => n.x + n.w > nw || n.y + n.h > nh).length;
+      if (outside && !window.confirm(`${outside} elemento(s) ficam fora da área nova e serão puxados para dentro. Continuar?`)) { if (sizeSelect) sizeSelect.value = sizeKey; return; }
+      remember();
+    }
+    sizeKey = key;
+    [W, H] = SIZES[key];
+    for (const n of nodes) { n.w = Math.min(n.w, W); n.h = Math.min(n.h, H); n.x = clamp(n.x, 0, W - n.w); n.y = clamp(n.y, 0, H - n.h); }
+    if (sizeSelect) sizeSelect.value = key;
+    if (user) { changed(); fit(); }
+  }
+
+  // Mapas mentais e organogramas: Tab cria um filho ligado, Ctrl+Enter um irmão.
+  function addRelated(sibling) {
+    const sel = selectedNodes();
+    if (sel.length !== 1) return false;
+    const base = sel[0];
+    const bi = nodes.indexOf(base);
+    let parent = base;
+    if (sibling) {
+      const inLink = links.find((l) => l.to === bi);
+      if (!inLink) return false;
+      parent = nodes[inLink.from];
+    }
+    if (nodes.length >= MAX_NODES) { MO.toast('O desenho chegou ao limite de elementos.'); return true; }
+    remember();
+    const vertical = links.some((l) => l.from === nodes.indexOf(parent) && nodes[l.to].y > parent.y + parent.h);
+    const kids = links.filter((l) => l.from === nodes.indexOf(parent)).map((l) => nodes[l.to]);
+    const n = node(base === parent || !sibling ? (base.type === 'ellipse' ? 'rounded' : base.type) : base.type, 0, 0, 'Novo', base === parent ? '#ffffff' : base.fill);
+    n.fill = sibling ? base.fill : (FILLS.find((c) => c !== parent.fill && c !== '#1d2622' && c !== '#ffffff') || DEFAULT.fill);
+    n.w = Math.min(n.w, 180); n.h = Math.min(n.h, 70);
+    const free = (x, y) => nodes.every((m) => x + n.w + 16 <= m.x || m.x + m.w + 16 <= x || y + n.h + 16 <= m.y || m.y + m.h + 16 <= y);
+    let x, y;
+    if (vertical) {
+      y = parent.y + parent.h + 80;
+      x = kids.length ? Math.max(...kids.map((k) => k.x + k.w)) + 30 : parent.x + parent.w / 2 - n.w / 2;
+    } else {
+      x = parent.x + parent.w + 90;
+      y = kids.length ? Math.max(...kids.map((k) => k.y + k.h)) + 24 : parent.y + parent.h / 2 - n.h / 2;
+    }
+    x = clamp(snapTo(x), 0, W - n.w); y = clamp(snapTo(y), 0, H - n.h);
+    for (let tries = 0; tries < 30 && !free(x, y); tries++) { if (vertical) x = clamp(x + n.w + 20, 0, W - n.w); else y = clamp(y + n.h + 20, 0, H - n.h); }
+    n.x = x; n.y = y;
+    nodes.push(n);
+    links.push(link(nodes.indexOf(parent), nodes.length - 1, { arrow: base.type === 'ellipse' || parent.type === 'ellipse' ? 'none' : 'end' }));
+    selection = new Set([n.id]);
+    selectedLink = null;
+    changed();
+    editNodeText(n);
+    return true;
+  }
+
+  // Arrumar em árvore a partir das ligações (à direita ou para baixo).
+  function autoLayout(direction) {
+    if (!nodes.length) return MO.toast('O desenho está vazio.');
+    const childrenOf = nodes.map(() => []);
+    const hasParent = nodes.map(() => false);
+    for (const l of links) { if (!childrenOf[l.from].includes(l.to) && l.from !== l.to) { childrenOf[l.from].push(l.to); hasParent[l.to] = true; } }
+    const roots = nodes.map((_n, i) => i).filter((i) => !hasParent[i] && childrenOf[i].length);
+    if (!roots.length) return MO.toast('Ligue primeiro as formas (por exemplo com Tab numa forma selecionada).');
+    remember();
+    const seen = new Set();
+    const GAP_MAIN = 90, GAP_CROSS = 28;
+    let cursor = 30;
+    const depthPos = [];
+    const place = (i, depth) => {
+      if (seen.has(i)) return null;
+      seen.add(i);
+      const n = nodes[i];
+      const kids = childrenOf[i].filter((k) => !seen.has(k));
+      const spans = kids.map((k) => place(k, depth + 1)).filter(Boolean);
+      let center;
+      if (spans.length) center = (spans[0].a + spans[spans.length - 1].b) / 2;
+      else { const size = direction === 'down' ? n.w : n.h; center = cursor + size / 2; cursor += size + GAP_CROSS; }
+      depthPos[depth] = Math.max(depthPos[depth] || 0, direction === 'down' ? n.h : n.w);
+      n._center = center; n._depth = depth;
+      const half = (direction === 'down' ? n.w : n.h) / 2;
+      return { a: Math.min(center - half, spans.length ? spans[0].a : Infinity), b: Math.max(center + half, spans.length ? spans[spans.length - 1].b : -Infinity) };
+    };
+    for (const r of roots) { place(r, 0); cursor += GAP_CROSS * 2; }
+    const offsets = [];
+    depthPos.reduce((acc, size, d) => { offsets[d] = acc; return acc + size + GAP_MAIN; }, 30);
+    for (const i of seen) {
+      const n = nodes[i];
+      if (direction === 'down') { n.x = clamp(Math.round(n._center - n.w / 2), 0, W - n.w); n.y = clamp(offsets[n._depth], 0, H - n.h); }
+      else { n.y = clamp(Math.round(n._center - n.h / 2), 0, H - n.h); n.x = clamp(offsets[n._depth], 0, W - n.w); }
+      delete n._center; delete n._depth;
+    }
+    // Centra a árvore na área, se couber.
+    const laid = [...seen].map((i) => nodes[i]);
+    const bx0 = Math.min(...laid.map((n) => n.x)), by0 = Math.min(...laid.map((n) => n.y));
+    const bx1 = Math.max(...laid.map((n) => n.x + n.w)), by1 = Math.max(...laid.map((n) => n.y + n.h));
+    const sx = Math.max(0, Math.floor((W - (bx1 - bx0)) / 2) - bx0), sy = Math.max(0, Math.floor((H - (by1 - by0)) / 2) - by0);
+    if (bx1 - bx0 < W && by1 - by0 < H) for (const n of laid) { n.x = snapTo(n.x + sx); n.y = snapTo(n.y + sy); n.x = clamp(n.x, 0, W - n.w); n.y = clamp(n.y, 0, H - n.h); }
+    const needW = Math.max(...nodes.map((n) => n.x + n.w)), needH = Math.max(...nodes.map((n) => n.y + n.h));
+    changed();
+    if (cursor > (direction === 'down' ? W : H) || needW >= W - 1 || needH >= H - 1) MO.toast('Algumas formas não couberam: escolha uma área maior em Organizar › Área.');
+  }
+
+  async function sendToWriter() {
+    if (!nodes.length && !strokes.length) return MO.toast('O desenho está vazio.');
+    const url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(exportSvgNode()));
+    const img = await new Promise((resolve, reject) => { const i = new Image(); i.onload = () => resolve(i); i.onerror = reject; i.src = url; });
+    const scale = Math.min(1.5, 1800 / W);
+    const canvas = h('canvas', { width: Math.round(W * scale), height: Math.round(H * scale) });
+    const g = canvas.getContext('2d');
+    g.fillStyle = '#ffffff'; g.fillRect(0, 0, canvas.width, canvas.height);
+    g.drawImage(img, 0, 0, canvas.width, canvas.height);
+    const data = canvas.toDataURL('image/jpeg', 0.9);
+    const html = `<p><img src="${data}" alt="Diagrama" style="width: 100%"></p>`;
+    if (window.api && window.api.deliver) { window.api.deliver('writer', { kind: 'draft', html }); MO.toast('Diagrama enviado para o MyOffice Texto.'); }
+    else if (MO.modules.writer && MO.modules.writer.assist) { MO.showView('writer'); MO.modules.writer.assist.insert(html); }
   }
 
   function setTool(next) {
@@ -703,6 +848,14 @@
     size.addEventListener('change', () => setProp('fontSize', Number(size.value)));
     const bold = h('input', { type: 'checkbox', 'data-prop': 'bold', 'aria-label': 'Negrito' });
     bold.addEventListener('change', () => setProp('bold', bold.checked));
+    const lineW = h('select', { 'data-prop': 'lineWidth', 'aria-label': 'Espessura do contorno' }, [[1, 'Fino'], [2, 'Normal'], [3, 'Grosso'], [5, 'Muito grosso']].map(([v, t]) => h('option', { value: v }, t)));
+    lineW.addEventListener('change', () => setProp('lineWidth', Number(lineW.value)));
+    const alignSel = h('select', { 'data-prop': 'align', 'aria-label': 'Alinhamento do texto' }, [['center', 'Centrado'], ['left', 'À esquerda']].map(([v, t]) => h('option', { value: v }, t)));
+    alignSel.addEventListener('change', () => setProp('align', alignSel.value));
+    const dash = h('input', { type: 'checkbox', 'data-prop': 'dash', 'aria-label': 'Contorno tracejado' });
+    dash.addEventListener('change', () => setProp('dash', dash.checked));
+    const shadow = h('input', { type: 'checkbox', 'data-prop': 'shadow', 'aria-label': 'Sombra' });
+    shadow.addEventListener('change', () => setProp('shadow', shadow.checked));
     const typeSel = h('select', { 'data-prop': 'type', 'aria-label': 'Forma' }, TYPES.map((t) => h('option', { value: t }, TYPE_LABEL[t])));
     typeSel.addEventListener('change', () => changeType(typeSel.value));
     const arrow = h('select', { 'data-prop': 'arrow', 'aria-label': 'Setas' }, [['end', 'Seta no fim'], ['both', 'Setas nas duas pontas'], ['none', 'Sem setas']].map(([v, t]) => h('option', { value: v }, t)));
@@ -718,7 +871,9 @@
         h('label', { class: 'draw-field' }, h('span', null, 'Forma'), typeSel),
         h('div', { class: 'draw-field' }, h('span', null, 'Fundo'), swatches),
         h('div', { class: 'draw-row' }, color('fill', 'Outra cor'), color('stroke', 'Contorno'), color('color', 'Texto')),
-        h('div', { class: 'draw-row' }, h('label', { class: 'draw-field' }, h('span', null, 'Tamanho'), size), h('label', { class: 'draw-check' }, bold, 'Negrito'))
+        h('div', { class: 'draw-row' }, h('label', { class: 'draw-field' }, h('span', null, 'Tamanho'), size), h('label', { class: 'draw-check' }, bold, 'Negrito')),
+        h('div', { class: 'draw-row' }, h('label', { class: 'draw-field' }, h('span', null, 'Contorno'), lineW), h('label', { class: 'draw-field' }, h('span', null, 'Texto'), alignSel)),
+        h('div', { class: 'draw-row' }, h('label', { class: 'draw-check' }, dash, 'Tracejado'), h('label', { class: 'draw-check' }, shadow, 'Sombra'))
       ),
       h('div', { class: 'draw-link-props' },
         h('label', { class: 'draw-field' }, h('span', null, 'Setas'), arrow),
@@ -728,6 +883,8 @@
       )
     );
 
+    sizeSelect = h('select', { class: 'tool-select', 'aria-label': 'Tamanho da área de desenho', title: 'Tamanho da área de desenho' }, Object.entries(SIZES).map(([k, v]) => h('option', { value: k }, v[2])));
+    sizeSelect.addEventListener('change', () => setSize(sizeSelect.value));
     const gridBox = h('input', { type: 'checkbox', checked: true, 'aria-label': 'Mostrar grelha' });
     gridBox.addEventListener('change', () => { showGrid = gridBox.checked; render(); });
     const snapBox = h('input', { type: 'checkbox', checked: true, 'aria-label': 'Encaixar na grelha' });
@@ -753,7 +910,10 @@
           groups: [
             { label: 'Alinhar (Shift+clique para vários)', rows: [[I('alignObjLeft', 'Alinhar à esquerda', () => align('left')), I('alignObjCenter', 'Centrar na horizontal', () => align('center')), I('alignObjRight', 'Alinhar à direita', () => align('right'))], [I('alignObjTop', 'Alinhar em cima', () => align('top')), I('alignObjMiddle', 'Centrar na vertical', () => align('middle')), I('alignObjBottom', 'Alinhar em baixo', () => align('bottom'))], [I('distH', 'Distribuir na horizontal', () => distribute('h'), 'Distribuir ↔'), I('distV', 'Distribuir na vertical', () => distribute('v'), 'Distribuir ↕')]] },
             { label: 'Edição', rows: [[B('duplicate', 'Duplicar', 'Duplicar a seleção (Ctrl+D)', duplicate), B('trash', 'Eliminar', 'Eliminar a seleção (Delete)', () => deleteSelection() || MO.toast('Selecione primeiro um elemento ou uma ligação.'))], [B('front', 'Para a frente', 'Trazer para a frente', () => reorder(true)), B('back', 'Para trás', 'Enviar para trás', () => reorder(false))]] },
-            { label: 'Grelha e vista', rows: [[h('label', { class: 'draw-check' }, gridBox, 'Mostrar grelha'), h('label', { class: 'draw-check' }, snapBox, 'Encaixar na grelha')], [MO.toolButton('Ajustar ao ecrã', 'Mostrar o desenho inteiro', fit, 'wide')]] }
+            { label: 'Arrumar', rows: [[B('branch', 'Em árvore →', 'Arrumar as formas ligadas da esquerda para a direita (mapas mentais, fluxos)', () => autoLayout('right')), B('grid', 'Em árvore ↓', 'Arrumar as formas ligadas de cima para baixo (organogramas)', () => autoLayout('down'))]] },
+            { label: 'Grelha e vista', rows: [[h('label', { class: 'draw-check' }, gridBox, 'Mostrar grelha'), h('label', { class: 'draw-check' }, snapBox, 'Encaixar na grelha')], [MO.toolButton('Ajustar ao ecrã', 'Mostrar o desenho inteiro', fit, 'wide')]] },
+            { label: 'Área', rows: [[sizeSelect]] },
+            { label: 'Partilhar', rows: [[B('export', 'Enviar para o Texto', 'Inserir este diagrama como imagem num documento do MyOffice Texto', sendToWriter)]] }
           ]
         }
       ],
@@ -785,7 +945,7 @@
     clone.setAttribute('width', W);
     clone.setAttribute('height', H);
     clone.removeAttribute('style');
-    clone.querySelectorAll('.draw-sel, .draw-resize, .draw-port, .draw-grid, .draw-marquee, .draw-link-hit').forEach((el) => el.remove());
+    clone.querySelectorAll('.draw-sel, .draw-resize, .draw-port, .draw-grid, .draw-marquee, .draw-link-hit, .draw-guide').forEach((el) => el.remove());
     clone.querySelectorAll('.draw-link.is-selected path').forEach((p) => { p.setAttribute('stroke', '#5f6f66'); p.setAttribute('stroke-width', '2.4'); });
     return clone;
   }
@@ -813,14 +973,18 @@
       type: item.type,
       x: clamp(item.x, 0, W - 40),
       y: clamp(item.y, 0, H - 30),
-      w: num(item.w, 40, 900, 200),
-      h: num(item.h, 30, 700, 90),
+      w: num(item.w, 40, Math.min(1600, W), 200),
+      h: num(item.h, 30, Math.min(1200, H), 90),
       text: String(item.text || '').slice(0, 400),
       fill: MO.HEX.test(item.fill) ? item.fill : DEFAULT.fill,
       stroke: item.stroke === 'none' ? 'none' : MO.HEX.test(item.stroke) ? item.stroke : DEFAULT.stroke,
       color: MO.HEX.test(item.color) ? item.color : DEFAULT.color,
       fontSize: num(item.fontSize, 8, 72, DEFAULT.fontSize),
       bold: item.bold == null ? item.type !== 'text' : Boolean(item.bold),
+      lineWidth: [1, 2, 3, 5].includes(item.lineWidth) ? item.lineWidth : 2,
+      dash: Boolean(item.dash),
+      shadow: Boolean(item.shadow),
+      align: item.align === 'left' ? 'left' : 'center',
       ...(item.type === 'image' ? { src: item.src } : {})
     };
   }
@@ -846,6 +1010,13 @@
         onErase: (idx) => { remember(); strokes = strokes.filter((_st, i) => !idx.includes(i)); changed(); }
       });
       svg.addEventListener('pointerdown', onBoardDown);
+      // Ctrl + roda do rato: zoom.
+      board.addEventListener('wheel', (e) => {
+        if (!e.ctrlKey && !e.metaKey) return;
+        e.preventDefault();
+        const pct = clamp(Math.round(zoom * 100 / 10) * 10 + (e.deltaY < 0 ? 10 : -10), 50, 200);
+        if (zoomEl && zoomEl.setZoom) zoomEl.setZoom(pct);
+      }, { passive: false });
       document.addEventListener('keydown', (e) => {
         if (!isActive() || ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName) || e.target.isContentEditable || document.querySelector('dialog[open]')) return;
         const mod = e.ctrlKey || e.metaKey;
@@ -861,6 +1032,8 @@
         else if (e.key === 'Delete' || e.key === 'Backspace') handled = deleteSelection();
         else if (e.key === 'Escape' && tool) setTool(tool);
         else if (e.key === 'Escape') { selection.clear(); selectedLink = null; if (linkMode) setLinkMode(false); else render(); }
+        else if (e.key === 'Tab' && selection.size === 1) handled = addRelated(false);
+        else if (e.key === 'Enter' && mod && selection.size === 1) handled = addRelated(true);
         else if (e.key === 'Enter' && selection.size === 1) editNodeText(selectedNodes()[0]);
         else if (e.key === 'ArrowLeft') handled = nudge(-step, 0);
         else if (e.key === 'ArrowRight') handled = nudge(step, 0);
@@ -873,6 +1046,7 @@
 
     newDoc(template) {
       const model = templates(template || 'flow');
+      setSize('normal', false);
       nodes = model.nodes;
       links = model.links;
       strokes = [];
@@ -886,12 +1060,13 @@
     },
 
     serialize() {
-      return JSON.stringify({ format: 'myoffice-draw', version: 2, nodes: nodes.map(({ id, ...n }) => n), links: links.map(({ id, ...l }) => l), strokes });
+      return JSON.stringify({ format: 'myoffice-draw', version: 2, nodes: nodes.map(({ id, ...n }) => n), links: links.map(({ id, ...l }) => l), strokes, size: sizeKey });
     },
 
     load(text) {
       const data = JSON.parse(text);
       if (!data || data.format !== 'myoffice-draw' || !Array.isArray(data.nodes) || !Array.isArray(data.links)) throw new Error('Formato inválido');
+      setSize(Object.hasOwn(SIZES, data.size) ? data.size : 'normal', false);
       // Os índices das ligações referem-se à lista original; os elementos inválidos são descartados.
       const map = new Map();
       const clean = [];
@@ -922,7 +1097,7 @@
     },
 
     // Usado pelos testes.
-    _debug: { select: (ids) => { selection = new Set(ids); selectedLink = null; render(); }, nodes: () => nodes, links: () => links, strokes: () => strokes, tool: () => tool },
+    _debug: { select: (ids) => { selection = new Set(ids); selectedLink = null; render(); }, nodes: () => nodes, links: () => links, strokes: () => strokes, tool: () => tool, size: () => [W, H, sizeKey], layout: (d) => autoLayout(d), addRelated: (sib) => addRelated(sib) },
 
     show() {
       render();

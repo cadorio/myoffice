@@ -441,7 +441,8 @@ function registerIpc() {
   ipcMain.on('app:deliver', (event, appId, action) => {
     if (!fromOurWindow(event) || !['writer', 'sheets'].includes(appId) || !action || typeof action !== 'object') return;
     const kind = appId === 'sheets' ? 'formula' : 'draft';
-    const value = String(kind === 'formula' ? action.value : action.html || '').slice(0, 200000);
+    // Rascunhos podem levar uma imagem (por exemplo um diagrama do Desenho): até 6 MB.
+    const value = String(kind === 'formula' ? action.value : action.html || '').slice(0, kind === 'formula' ? 2000 : 6000000);
     if (action.kind !== kind || !value) return;
     openApp(appId);
     sendTo(appId, 'deliver', { kind, value });
