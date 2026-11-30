@@ -14,7 +14,12 @@ contextBridge.exposeInMainWorld('api', {
   ai: {
     generate: (input) => ipcRenderer.invoke('ai:generate', input),
     suggest: (input) => ipcRenderer.invoke('ai:suggest', input),
-    assist: (input) => ipcRenderer.invoke('ai:assist', input)
+    assist: (input) => ipcRenderer.invoke('ai:assist', input),
+    online: {
+      get: () => ipcRenderer.invoke('ai:online:get'),
+      set: (input) => ipcRenderer.invoke('ai:online:set', input),
+      me: () => ipcRenderer.invoke('ai:online:me')
+    }
   },
   drafts: {
     save: (draft) => ipcRenderer.invoke('draft:save', draft),

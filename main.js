@@ -411,7 +411,7 @@ function lockDownSession() {
 const LICENSE_BLOCK = 'O período experimental terminou. Ative uma licença em Ficheiro › Licença para guardar e exportar.';
 
 function registerIpc() {
-  ai.register(ipcMain, fromOurWindow);
+  ai.register(ipcMain, fromOurWindow, { app, safeStorage });
   // Ligações a servidores de bases de dados: só a janela do programa Bases de dados as pode usar.
   dbServers.register(ipcMain, (event) => fromOurWindow(event) && entryOf(event).appId === 'db');
   ipcMain.handle('license:status', (event) => (fromOurWindow(event) ? license.status() : null));

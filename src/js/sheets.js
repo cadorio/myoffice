@@ -1146,6 +1146,8 @@
     return '﻿' + lines.join('\r\n') + '\r\n';
   }
 
+  // Resposta da IA com a indicação de quem respondeu (IA online ou assistente local).
+  const aiFooter = (r) => (r.note ? '\n\n' + r.note : '') + (r.source === 'online' ? `\n\n— IA online · ${r.credits || 0} crédito(s)${Number.isFinite(r.left) ? ` · restam ${r.left}` : ''}` : r.source === 'local' ? '\n\n— Assistente local, sem Internet' : '');
   async function aiAnalyseSelection() {
     if (editing) stopEdit(true);
     const { r0, r1, c0, c1 } = range();
@@ -1161,10 +1163,10 @@
     const content = rows.join('\n').slice(0, 6000);
     if (!content.trim()) return MO.toast('Selecione dados antes de pedir uma análise.');
     if (!window.api?.ai?.assist) return MO.toast('O assistente de IA está disponível na aplicação instalada.');
-    MO.toast('A analisar os dados localmente…');
+    MO.toast('A analisar os dados…');
     const result = await window.api.ai.assist({ module: 'sheets', task: 'analyse', content });
     if (result.error) return MO.toast(result.error);
-    await MO.dialog({ title: 'Assistente MyOffice · Análise de dados', message: result.answer, okLabel: 'Fechar' });
+    await MO.dialog({ title: 'Assistente MyOffice · Análise de dados', message: result.answer + aiFooter(result), okLabel: 'Fechar' });
   }
 
   // ---------- Gráficos e filtros ----------
@@ -1955,7 +1957,8 @@
         for (let r = 0; r <= r1; r++) {
           const row = [];
           for (let c = 0; c <= c1; c++) { const a = F.addr(r, c); row.push(F.format(values.get(a) ?? (cells[a] ? cells[a].v : ''))); }
-          if (row.some(Boolean)) rows.push(row.join(' | '));
+          // As linhas vazias também entram, para a linha N do texto ser a linha N da folha.
+          rows.push(row.some(Boolean) ? row.join(' | ') : '');
         }
         return rows.join('\n').slice(0, 6000);
       }

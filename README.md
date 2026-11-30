@@ -4,11 +4,11 @@
 
 Nove programas independentes — **Texto, Folhas, Diapositivos, Desenho, Notas, Projetos, PDF, Bases de dados e Assistente** — instalados de uma só vez. Os documentos ficam no seu computador: não é precisa conta, nuvem nem ligação à Internet. Abre e grava ficheiros do Word, Excel e PowerPoint, importa bases de dados do Access e liga a servidores MySQL, PostgreSQL e SQL Server.
 
-**[⬇ Descarregar MyOffice 1.17.0 para Windows (64 bits)](https://github.com/cadorio/myoffice/releases/download/v1.17.0/MyOffice-Setup-1.17.0.exe)**
+**[⬇ Descarregar MyOffice 1.18.0 para Windows (64 bits)](https://github.com/cadorio/myoffice/releases/download/v1.18.0/MyOffice-Setup-1.18.0.exe)**
 
-Também disponível como [MSI para empresas](https://github.com/cadorio/myoffice/releases/download/v1.17.0/MyOffice-1.17.0-x64.msi) e [ZIP portátil](https://github.com/cadorio/myoffice/releases/download/v1.17.0/MyOffice-1.17.0-x64-portatil.zip) · [Somas SHA-256](https://github.com/cadorio/myoffice/releases/download/v1.17.0/SHA256SUMS.txt)
+Também disponível como [MSI para empresas](https://github.com/cadorio/myoffice/releases/download/v1.18.0/MyOffice-1.18.0-x64.msi) e [ZIP portátil](https://github.com/cadorio/myoffice/releases/download/v1.18.0/MyOffice-1.18.0-x64-portatil.zip) · [Somas SHA-256](https://github.com/cadorio/myoffice/releases/download/v1.18.0/SHA256SUMS.txt)
 
-[Notas da versão](https://github.com/cadorio/myoffice/releases/tag/v1.17.0) · [Versões anteriores](https://github.com/cadorio/myoffice/releases) · [Reportar um problema](https://github.com/cadorio/myoffice/issues)
+[Notas da versão](https://github.com/cadorio/myoffice/releases/tag/v1.18.0) · [Versões anteriores](https://github.com/cadorio/myoffice/releases) · [Reportar um problema](https://github.com/cadorio/myoffice/issues)
 
 ![MyOffice Bases de dados](docs/screenshots/bases-de-dados.png)
 
@@ -210,16 +210,16 @@ Cada versão traz três formatos. Escolha um:
 
 | Ficheiro | Para quem |
 | --- | --- |
-| [`MyOffice-Setup-1.17.0.exe`](https://github.com/cadorio/myoffice/releases/download/v1.17.0/MyOffice-Setup-1.17.0.exe) | Uso pessoal. Assistente em português, com escolha dos programas; instala só para o utilizador atual, sem pedir administrador. |
-| [`MyOffice-1.17.0-x64.msi`](https://github.com/cadorio/myoffice/releases/download/v1.17.0/MyOffice-1.17.0-x64.msi) | Empresas. Instala para todos os utilizadores e pode ser distribuído por GPO, Intune ou `msiexec /i MyOffice-1.17.0-x64.msi /qn`. Instala todos os programas. |
-| [`MyOffice-1.17.0-x64-portatil.zip`](https://github.com/cadorio/myoffice/releases/download/v1.17.0/MyOffice-1.17.0-x64-portatil.zip) | Sem instalação. Extraia e abra `MyOffice.exe` (por exemplo, numa pen USB). Não cria atalhos nem associações. |
+| [`MyOffice-Setup-1.18.0.exe`](https://github.com/cadorio/myoffice/releases/download/v1.18.0/MyOffice-Setup-1.18.0.exe) | Uso pessoal. Assistente em português, com escolha dos programas; instala só para o utilizador atual, sem pedir administrador. |
+| [`MyOffice-1.18.0-x64.msi`](https://github.com/cadorio/myoffice/releases/download/v1.18.0/MyOffice-1.18.0-x64.msi) | Empresas. Instala para todos os utilizadores e pode ser distribuído por GPO, Intune ou `msiexec /i MyOffice-1.18.0-x64.msi /qn`. Instala todos os programas. |
+| [`MyOffice-1.18.0-x64-portatil.zip`](https://github.com/cadorio/myoffice/releases/download/v1.18.0/MyOffice-1.18.0-x64-portatil.zip) | Sem instalação. Extraia e abra `MyOffice.exe` (por exemplo, numa pen USB). Não cria atalhos nem associações. |
 
 1. Descarregue o formato que quer na [página de versões](https://github.com/cadorio/myoffice/releases/latest).
 2. Abra o ficheiro e siga o assistente de instalação, em português; é mostrada a licença Apache 2.0 antes de instalar.
 3. **Escolha os programas**: o instalador mostra uma lista com os nove programas, todos marcados. Desmarque os que não quer; ficam sem atalho e não aparecem na aplicação. Para mudar a escolha, volte a executar o instalador (a escolha anterior vem preenchida).
 4. **Aviso do Windows:** enquanto não houver assinatura digital, o SmartScreen mostra "O Windows protegeu o computador". Clique em **Mais informações** e depois em **Executar mesmo assim**.
 
-**Antivírus:** cada versão traz `SHA256SUMS.txt`. Confirme que o ficheiro descarregado é o original com `Get-FileHash .\MyOffice-Setup-1.17.0.exe` no PowerShell e compare o valor. Se o antivírus bloquear o MyOffice, é um falso positivo comum em programas novos sem assinatura; veja [docs/assinatura-windows.md](docs/assinatura-windows.md) para saber como o reportar.
+**Antivírus:** cada versão traz `SHA256SUMS.txt`. Confirme que o ficheiro descarregado é o original com `Get-FileHash .\MyOffice-Setup-1.18.0.exe` no PowerShell e compare o valor. Se o antivírus bloquear o MyOffice, é um falso positivo comum em programas novos sem assinatura; veja [docs/assinatura-windows.md](docs/assinatura-windows.md) para saber como o reportar.
 
 O instalador cria, no menu Iniciar (sem pasta) e no ambiente de trabalho, um atalho com ícone próprio para cada programa (MyOffice Texto, Folhas, Diapositivos, Desenho, Notas, Projetos, PDF, Bases de dados e Assistente), cada um com a sua entrada na barra de tarefas. Não há menu inicial: abrir o `MyOffice.exe` diretamente (no ZIP portátil ou no MSI) abre o último programa usado. Os ficheiros `.modoc`, `.mosheet`, `.moslides`, `.modraw`, `.monotes`, `.moproj` e `.modb` passam a abrir com o MyOffice; `.docx`, `.pptx` e `.pdf` ficam disponíveis em "Abrir com".
 
@@ -258,7 +258,9 @@ O Assistente funciona inteiramente no computador, sem Internet, contas nem desca
 - **Folhas** — para cada coluna numérica: total, média, máximo e mínimo com a linha correspondente, tendência do primeiro ao último valor e peso do maior valor no total.
 - **Diapositivos** — propõe uma estrutura de apresentação a partir do tema e sugere versões mais concisas dos diapositivos.
 
-**O que convém saber:** o Assistente não é um modelo de linguagem generativo como o ChatGPT. Usa pesquisa e regras próprias (um índice BM25 construído a partir desta documentação), por isso não escreve texto livre sobre qualquer assunto nem responde a perguntas fora do MyOffice. Em troca, é rápido, previsível e não inventa factos.
+**IA online (opcional, com créditos):** em Assistente › **IA online…** pode ligar o Assistente, o "Rever com IA" do Texto e o "Analisar com IA" das Folhas a um modelo de linguagem (Xiaomi MiMo, ou um fornecedor europeu no plano Empresa), através do servidor de IA do MyOffice. Para ser preciso, o modelo recebe os números e as fórmulas já calculados pelo MyOffice, responde num formato fixo e cada resposta é verificada: fórmulas testadas pelo motor das Folhas, citações confirmadas no documento e números confirmados nos dados. O que falhar a verificação é corrigido ou descartado, e sem ligação ou sem créditos responde o assistente local. Cada resposta diz quem respondeu e quantos créditos gastou. Ver [docs/ia-online.md](docs/ia-online.md).
+
+**O que convém saber:** sem a IA online, o Assistente não é um modelo de linguagem generativo como o ChatGPT. Usa pesquisa e regras próprias (um índice BM25 construído a partir desta documentação), por isso não escreve texto livre sobre qualquer assunto nem responde a perguntas fora do MyOffice. Em troca, é rápido, previsível e não inventa factos.
 
 ## Fórmulas
 
@@ -283,7 +285,7 @@ Também existem funções de estatística (mediana, moda, desvio padrão e vari�
 
 ## Privacidade e segurança
 
-- **Sem rede:** a aplicação bloqueia todos os pedidos de rede (a única exceção são as ligações a servidores de bases de dados que o utilizador pede no programa Bases de dados, feitas pelo processo principal) e não abre páginas externas. Nada é enviado para a Internet, nem pelo Assistente.
+- **Sem rede por omissão:** a aplicação bloqueia todos os pedidos de rede e não abre páginas externas. As únicas exceções são as que o utilizador liga: as ligações a servidores de bases de dados e a **IA online**, que vem desligada, mostra para onde vai cada pedido e pode ser proibida pela empresa com `politicas.json`. Ambas são feitas pelo processo principal.
 - **Interface isolada:** corre em sandbox, sem acesso direto ao sistema; só o processo principal toca no disco, e apenas em ficheiros escolhidos nos diálogos do Windows.
 - **Ficheiros abertos são limpos:** scripts, ligações perigosas e estilos capazes de imitar a interface são removidos antes de o conteúdo ser mostrado.
 - **Gravação segura:** os ficheiros são gravados primeiro numa cópia temporária, por isso uma falha a meio não corrompe o documento.
@@ -315,7 +317,8 @@ git clone https://github.com/cadorio/myoffice.git
 cd myoffice
 npm install
 npm start          # abre a aplicação
-npm test           # testes do motor de fórmulas, do assistente, das licenças e das ligações a servidores
+npm test           # testes do motor de fórmulas, do assistente, da IA online e do servidor de créditos, das licenças e das ligações a servidores
+npm run server     # servidor de IA (contas e créditos); ver docs/ia-online.md
 npm run test:ui    # 51 testes da interface no browser: Texto, Folhas, Desenho, Notas, Projetos, Bases de dados… (requer o Playwright)
 npm run dist:win   # cria o instalador Windows na pasta dist/
 npm run train:ai   # reconstrói o índice do Assistente depois de alterar este README
@@ -344,6 +347,8 @@ src/
   js/draw.js       Desenho
   js/notes.js      Notas (cadernos, secções e páginas)
   js/projects.js   Projetos (tarefas, dependências e Gantt)
+ai-online.js       IA online: pedidos com factos, validação e recurso ao assistente local
+server/gateway.js  Servidor de IA: contas, créditos, limites e fornecedores
   js/ink.js        Desenho à mão, partilhado pelo Desenho e pelas Notas
   js/pdf.js        PDF
   js/db.js         Bases de dados
