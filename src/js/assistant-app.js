@@ -34,11 +34,24 @@
     } }, 'Copiar');
   }
 
-  function addMessage(role, text, extra, action, suggestions) {
+  function sourceLabel(meta) {
+    if (!meta || !meta.source) return null;
+    if (meta.source === 'online') {
+      const where = meta.provider === 'eu' ? 'servidor europeu' : meta.provider === 'xiaomi' ? 'Xiaomi MiMo' : 'IA online';
+      return `IA online · ${where}${meta.mode === 'pro' ? ' (Pro)' : ''} · ${meta.credits || 0} crédito(s)${Number.isFinite(meta.left) ? ` · restam ${meta.left}` : ''}`;
+    }
+    return 'Assistente local · sem Internet';
+  }
+
+  function addMessage(role, text, extra, action, suggestions, meta) {
     if (!messages) return;
     const empty = messages.querySelector('.mo-assistant-empty');
     if (empty) empty.remove();
     const item = h('article', { class: 'mo-assistant-message ' + role }, text);
+    if (meta && meta.note) item.append(h('p', { class: 'mo-assistant-note' }, meta.note));
+    const label = sourceLabel(meta);
+    if (label) item.append(h('p', { class: 'mo-assistant-source' }, label));
+    if (meta && Number.isFinite(meta.left)) updateCredits(meta.left);
     if (role === 'ai' && !extra) {
       const row = h('div', { class: 'mo-assistant-actions' });
       if (action && (action.kind === 'formula' || action.kind === 'draft')) row.append(actionButton(action));
@@ -82,13 +95,18 @@
         if (!table) throw new Error('Não encontrei dados. Abra a folha nas Folhas e volte a perguntar.');
         request = { module: 'sheets', task: 'analyse', content: table };
       }
+      // Pedidos de fórmulas levam a folha aberta, para a IA usar os endereços reais e o MyOffice validar o resultado.
+      if (request.task === 'chat' && /\b(formula|calcul|soma|media|contar|quantos|procv|percentagem|maximo|minimo|coluna|celula)/.test(q)) {
+        const sheet = MO.solo && window.api ? await window.api.contentOf('sheets') : MO.modules.sheets.assist ? MO.modules.sheets.assist.table() : '';
+        if (sheet) request.sheet = sheet;
+      }
       const response = api
         ? await api.assist(request)
         : MO.Assistant.assist(request);
       if (response.error) throw new Error(response.error);
       const answer = response.answer || 'Não consegui formular uma resposta. Tente novamente.';
       history.push({ role: 'assistant', content: answer });
-      addMessage('ai', answer, null, response.action, response.suggestions);
+      addMessage('ai', answer, null, response.action, response.suggestions, response);
     } catch (error) {
       addMessage('ai', error.message || 'Ocorreu um erro ao contactar a IA.', 'error');
     } finally {
@@ -98,6 +116,48 @@
   }
 
   function show() { if (input) input.focus(); }
+
+  let creditsEl = null;
+  function updateCredits(left) {
+    if (creditsEl) creditsEl.textContent = Number.isFinite(left) ? `IA online: restam ${left} créditos` : '';
+  }
+
+  // Definições da IA online: servidor, chave da conta, modelo e aviso de para onde vão os dados.
+  async function onlineSettings() {
+    const api = window.api && window.api.ai && window.api.ai.online;
+    if (!api) return MO.toast('A IA online só está disponível na aplicação instalada.');
+    const cur = await api.get();
+    if (cur.policyBlocked) return MO.dialog({ title: 'IA online', message: 'A sua organização desligou a IA online neste computador (politicas.json). O assistente local continua disponível.', okLabel: 'Fechar', cancelLabel: '' });
+    const enabled = h('input', { type: 'checkbox', checked: cur.enabled || undefined });
+    const url = h('input', { type: 'text', value: cur.url, placeholder: 'https://ia.exemplo.pt' });
+    const key = h('input', { type: 'password', placeholder: cur.hasKey ? 'Chave guardada (escreva para a substituir)' : 'mo_…', autocomplete: 'off' });
+    const mode = h('select', null, h('option', { value: 'flash' }, 'Rápido (1 crédito por pedido)'), h('option', { value: 'pro' }, 'Avançado (3 créditos por pedido)'));
+    mode.value = cur.mode;
+    const status = h('p', { class: 'mo-assistant-note' }, '');
+    const dlg = h('dialog', { class: 'mo-dialog' }, h('form', { method: 'dialog' },
+      h('h2', null, 'IA online'),
+      h('p', null, 'Com a IA online ligada, o texto do pedido (e o documento ou a folha, quando os pede) é enviado para o servidor de IA indicado. As contas, como "15% de 230", continuam a ser feitas no computador. Sem ligação ou sem créditos, responde o assistente local.'),
+      h('label', { class: 'draw-check' }, enabled, 'Usar a IA online'),
+      h('label', null, h('span', null, 'Servidor de IA'), url),
+      h('label', null, h('span', null, 'Chave da conta'), key),
+      h('label', null, h('span', null, 'Modelo'), mode),
+      status,
+      h('div', { class: 'dialog-actions' },
+        h('button', { type: 'button', class: 'btn', onclick: async () => { const r = await api.set({ url: url.value, key: key.value }); if (r && r.error) { status.textContent = r.error; return; } key.value = ''; const me = await api.me(); status.textContent = me && !me.error ? `Ligação certa · plano ${me.planLabel} · ${me.left} de ${me.monthly} créditos este mês · ${me.provider === 'eu' ? 'dados tratados na UE' : 'dados tratados pela Xiaomi (Singapura ou Europa)'}` : `Sem ligação: ${me ? me.error : 'erro'}`; } }, 'Testar ligação'),
+        h('button', { type: 'button', class: 'btn', onclick: () => dlg.close() }, 'Cancelar'),
+        h('button', { type: 'submit', class: 'btn primary' }, 'Guardar'))));
+    dlg.querySelector('form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const r = await api.set({ enabled: enabled.checked, url: url.value, key: key.value, mode: mode.value });
+      if (r && r.error) { status.textContent = r.error; return; }
+      dlg.close();
+      MO.toast(r.enabled ? 'IA online ligada.' : 'IA online desligada; responde o assistente local.');
+      if (r.enabled) { const me = await api.me(); if (me && !me.error) updateCredits(me.left); } else updateCredits(NaN);
+    });
+    dlg.addEventListener('close', () => dlg.remove());
+    document.body.append(dlg);
+    dlg.showModal();
+  }
 
   function newChat() {
     history.length = 0;
@@ -138,7 +198,10 @@
       h('section', { class: 'mo-assistant-chat', 'aria-label': 'Conversa com o Assistente' },
         messages,
         h('form', { class: 'mo-assistant-compose', onsubmit: (event) => { event.preventDefault(); send(); } }, input, sendButton),
-        h('div', { class: 'mo-assistant-tools' }, h('button', { type: 'button', class: 'btn', onclick: newChat, title: 'Apagar a conversa e começar outra' }, 'Nova conversa')),
+        h('div', { class: 'mo-assistant-tools' },
+          (creditsEl = h('span', { class: 'mo-assistant-credits' })),
+          h('button', { type: 'button', class: 'btn', onclick: onlineSettings, title: 'Ligar a IA online (créditos) e escolher o servidor' }, 'IA online…'),
+          h('button', { type: 'button', class: 'btn', onclick: newChat, title: 'Apagar a conversa e começar outra' }, 'Nova conversa')),
         h('div', { class: 'mo-assistant-foot' }, 'A IA pode cometer erros. Confirme fórmulas, números e informação importante. · Enter para enviar, Shift+Enter para nova linha.')
       )
     );

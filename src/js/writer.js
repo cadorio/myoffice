@@ -237,14 +237,16 @@ hr.page-break { border: 0; margin: 0; break-after: page; }`;
     MO.toast(count ? `${count} ${count === 1 ? 'substituição feita' : 'substituições feitas'}.` : 'Não foram encontradas ocorrências.');
   }
 
+  // Resposta da IA com a indicação de quem respondeu (IA online ou assistente local).
+  const aiFooter = (r) => (r.note ? '\n\n' + r.note : '') + (r.source === 'online' ? `\n\n— IA online · ${r.credits || 0} crédito(s)${Number.isFinite(r.left) ? ` · restam ${r.left}` : ''}` : r.source === 'local' ? '\n\n— Assistente local, sem Internet' : '');
   async function aiReview() {
     const text = editor.innerText.trim();
     if (!text) return MO.toast('Escreva algum conteúdo antes de pedir uma revisão.');
     if (!window.api?.ai?.assist) return MO.toast('O assistente de IA está disponível na aplicação instalada.');
-    MO.toast('A preparar a revisão local…');
+    MO.toast('A rever o texto…');
     const result = await window.api.ai.assist({ module: 'writer', task: 'review', content: text });
     if (result.error) return MO.toast(result.error);
-    await MO.dialog({ title: 'Assistente MyOffice · Revisão', message: result.answer, okLabel: 'Fechar' });
+    await MO.dialog({ title: 'Assistente MyOffice · Revisão', message: result.answer + aiFooter(result), okLabel: 'Fechar' });
   }
 
   // ---------- Parágrafo: espaçamentos e avanço ----------
