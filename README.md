@@ -2,7 +2,9 @@
 
 **Suite de escritório para Windows: simples, privada e leve.**
 
-Nove programas independentes — **Texto, Folhas, Diapositivos, Desenho, Notas, Projetos, PDF, Bases de dados e Assistente** — instalados de uma só vez. Os documentos ficam no seu computador: não é precisa conta, nuvem nem ligação à Internet. Abre e grava ficheiros do Word, Excel e PowerPoint, importa bases de dados do Access e liga a servidores MySQL, PostgreSQL e SQL Server.
+Nove programas independentes — **Texto, Folhas, Diapositivos, Desenho, Notas, Projetos, PDF, Bases de dados e Assistente** — instalados de uma só vez. Os documentos ficam no seu computador: não é precisa conta, nuvem nem ligação à Internet. Abre e grava ficheiros do Word, Excel e PowerPoint, importa bases de dados do Access e trabalha diretamente em servidores MySQL, PostgreSQL e SQL Server. Tem um Assistente que funciona sem Internet e, se quiser, **IA online com créditos** que verifica o que responde.
+
+> **Versão beta.** As versões publicadas são de teste (pre-release): estão completas, mas ainda não foram usadas por muitas pessoas. Reporte o que encontrar em [Issues](https://github.com/cadorio/myoffice/issues).
 
 **[⬇ Descarregar MyOffice 1.19.0 para Windows (64 bits)](https://github.com/cadorio/myoffice/releases/download/v1.19.0/MyOffice-Setup-1.19.0.exe)**
 
@@ -16,6 +18,7 @@ Também disponível como [MSI para empresas](https://github.com/cadorio/myoffice
 
 - [Um visual próprio](#um-visual-próprio)
 - [As aplicações](#as-aplicações)
+- [Para empresas](#para-empresas)
 - [Instalação](#instalação)
 - [Ficheiros do Microsoft Office](#ficheiros-do-microsoft-office)
 - [Assistente](#assistente)
@@ -48,8 +51,8 @@ Tons calmos de verde e papel, com modo claro e escuro.
 | **Notas** | Cadernos com secções e páginas livres, listas de tarefas, etiquetas, imagens e desenho à mão, como o OneNote | `.monotes` · HTML · TXT · PDF |
 | **Projetos** | Planeamento com tarefas, durações, dependências, marcos, gráfico de Gantt e caminho crítico, como o Microsoft Project | `.moproj` · CSV · SVG · PDF |
 | **PDF** | Ler, anotar, assinar, juntar e organizar ficheiros PDF | PDF · TXT |
-| **Bases de dados** | Tabelas, formulários, consultas e relatórios, como o Access; ligação a MySQL, PostgreSQL e SQL Server | `.modb` (SQLite) · XLSX · CSV · importa Access |
-| **Assistente** | Guias passo a passo, contas (percentagens, IVA, datas), fórmulas, rascunhos de cartas e propostas e análise de textos e tabelas, sem Internet | — |
+| **Bases de dados** | Tabelas, formulários, consultas, relatórios e perguntas em português, como o Access; trabalha também diretamente em MySQL, PostgreSQL e SQL Server | `.modb` (SQLite) · XLSX · CSV · importa Access |
+| **Assistente** | Guias passo a passo, contas (percentagens, IVA, datas), fórmulas, rascunhos de cartas e propostas e análise de textos e tabelas, sem Internet; IA online opcional com créditos | — |
 
 **Modelos prontos a usar** em Ficheiro › Novo de cada programa: relatório e ata de reunião (Texto), orçamento mensal e gestor de tarefas (Folhas), apresentação de projeto e de aula (Diapositivos), fluxograma, mapa mental, organograma, linha temporal e SWOT (Desenho), reuniões, estudos e projeto (Notas), projeto simples, lançamento de produto e evento (Projetos), clientes, inventário e encomendas (Bases de dados).
 
@@ -132,10 +135,18 @@ Uma alternativa simples ao Access, num único ficheiro `.modb` (SQLite) no seu c
 - **Importar** do Excel (cada folha vira uma tabela), de CSV e do **Access** (`.accdb`, `.mdb`: tabelas e dados; consultas, formulários e macros do Access não são convertidos). **Exportar** para Excel e CSV.
 - Modelos: Clientes, Inventário e Encomendas. Anular e refazer com Ctrl+Z / Ctrl+Y.
 
-**Ligação a servidores** (na aplicação instalada): em **Dados externos › Ligar a servidor**, ligue a **MySQL/MariaDB**, **PostgreSQL** ou **SQL Server**.
+#### Trabalhar em MySQL, PostgreSQL e SQL Server
+
+![Perguntas em português sobre uma tabela MySQL](docs/screenshots/bases-de-dados-servidor.png)
+
+Na aplicação instalada, em **Dados externos › Ligar a servidor**, ligue a **MySQL/MariaDB**, **PostgreSQL** ou **SQL Server**. As tabelas do servidor aparecem em **Servidores**, à esquerda, e trabalha-se nelas como numa base local.
 
 - Ver as tabelas e vistas do servidor, ordenar, editar registos (em tabelas com chave primária), acrescentar e eliminar registos; as alterações são gravadas logo no servidor.
-- **Trabalhar diretamente no servidor, como numa base local**: cada tabela tem os separadores **Folha de dados**, **Formulário** (um registo de cada vez, com navegação, novo e eliminar), **Estrutura** (acrescentar campos, mudar o nome ou o tipo, eliminar campos ou a tabela) e **Perguntar** (perguntas em português, como "total de saldo por cidade" ou "clientes de Lisboa", traduzidas para o SQL do próprio servidor: MySQL, PostgreSQL ou SQL Server). Em **Nova tabela** cria tabelas no servidor com os tipos do MyOffice, e **Criar › Relatório** agrupa e soma os registos do servidor.
+- **Formulário**: um registo de cada vez, com navegação, novo registo e eliminar.
+- **Estrutura**: acrescentar campos (texto, número, moeda, data, sim/não…), mudar o nome ou o tipo (os dados ficam), eliminar campos ou a tabela (pede para escrever o nome).
+- **Nova tabela** (por baixo do servidor): cria a tabela com uma chave `id` automática e os campos que escolher.
+- **Perguntar em português**: "total de saldo por cidade", "clientes de Lisboa", "os 5 produtos mais caros", "encomendas deste mês". O MyOffice escreve o SQL do próprio servidor (MySQL, PostgreSQL ou SQL Server), mostra-o, deixa editá-lo e só executa consultas de leitura.
+- **Relatórios** com grupos e totais a partir dos registos do servidor (Criar › Relatório).
 - **Consulta SQL** diretamente no servidor, com confirmação antes de instruções que alteram dados (e aviso reforçado sem `WHERE` ou com `DROP`/`TRUNCATE`). Resultados até 5000 linhas, exportáveis para Excel e CSV.
 - **Passar dados** entre o servidor e a base local: copiar uma tabela do servidor para o ficheiro `.modb`, ou enviar uma tabela local para o servidor (cria uma tabela nova com a chave `id`).
 - **Ligações guardadas**, opcionalmente com a palavra-passe, que é encriptada pelo sistema operativo (nunca fica em texto).
@@ -199,6 +210,16 @@ Planeamento de projetos como o Microsoft Project, com o plano guardado num fiche
 
 ![MyOffice em modo escuro](docs/screenshots/modo-escuro.png)
 
+## Para empresas
+
+- **Instalação em massa** com o MSI (GPO, Intune ou `msiexec /qn`), ou com o instalador `.exe`, onde se **escolhem os programas** a instalar.
+- **Dados em casa**: sem nuvem; documentos no PC ou no servidor da própria empresa (MySQL, PostgreSQL, SQL Server).
+- **IA online com dados na Europa** no plano Empresa, através de um fornecedor europeu com contrato de tratamento de dados, com créditos por utilizador e teto de gastos.
+- **Políticas**: `politicas.json` na pasta de instalação com `{ "iaOnline": false }` desliga a IA online em todos os computadores.
+- **Licença Apache 2.0**: pode usar, adaptar e distribuir o código, também comercialmente.
+
+Suporte, instalação, formação e o servidor de IA: contacte através de [Issues](https://github.com/cadorio/myoffice/issues).
+
 ## Instalação
 
 | | |
@@ -246,7 +267,7 @@ As imagens WebP são convertidas para PNG, para poderem seguir em DOCX e PPTX. O
 
 ![Assistente do MyOffice](docs/screenshots/assistente-ia.png)
 
-O Assistente funciona inteiramente no computador, sem Internet, contas nem descarregamentos. Os documentos não saem da máquina.
+Por omissão, o Assistente funciona inteiramente no computador, sem Internet, contas nem descarregamentos, e os documentos não saem da máquina. A IA online (mais abaixo) é opcional.
 
 - **Guias passo a passo** — pergunte "como unir células?", "como imprimo?" ou "como ativo o controlo de alterações?" e recebe os passos, com os nomes dos botões. Há guias para os nove programas, incluindo as Notas, o desenho à mão, a marca de água e a tabela dinâmica. Se a pergunta não tiver guia, procura na documentação ou sugere os temas mais parecidos, que se abrem com um clique.
 - **Contas feitas na hora** — "15% de 230", "IVA de 100" (23 %), "tirar o IVA a 246 euros", "desconto de 20% em 50", "(250-30)/4", "dias entre 01/02/2026 e 15/03/2026". A resposta mostra também a fórmula equivalente para as Folhas.
@@ -304,7 +325,8 @@ Também existem funções de estatística (mediana, moda, desvio padrão e vari�
 - Nas Notas: abrir ficheiros do OneNote, sincronizar entre computadores e gravar áudio. Os traços à mão não vão quando envia a página para o Texto.
 - Animações complexas e gráficos nativos do PowerPoint (os gráficos dos Diapositivos são imagens).
 - Do Access importam-se tabelas e dados; consultas, formulários, relatórios e macros não são convertidos, e ficheiros Access protegidos por palavra-passe não são suportados.
-- A ligação ao SQL Server ainda não foi testada com um servidor real.
+- A ligação ao SQL Server ainda não foi testada com um servidor real. Nas tabelas do servidor não há diagrama de relações nem subformulários, e as perguntas em português não seguem ligações entre tabelas.
+- A IA online precisa do servidor de IA do MyOffice a funcionar (não vem com a aplicação; ver [docs/ia-online.md](docs/ia-online.md)).
 - Coautoria em tempo real e armazenamento na nuvem.
 - Correio eletrónico e calendário.
 - Versões para macOS e Linux distribuídas oficialmente (o código suporta-as, mas só o instalador Windows é publicado).
