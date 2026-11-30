@@ -111,3 +111,6 @@ assert.ok(ask('como crio um gráfico').startsWith('Criar um gráfico'));
 console.log('Testes dos guias de Projetos passaram.');
 assert.ok(ask('como crio uma tabela no mysql?').startsWith('Trabalhar numa base MySQL'));
 console.log('Testes do guia de servidores passaram.');
+assert.ok(ask('como preencho um formulário pdf?').startsWith('Preencher um formulário PDF'));
+assert.ok(ask('como ponho um carimbo de pago').startsWith('Números de página, marca de água e carimbos'));
+console.log('Testes dos guias do PDF passaram.');

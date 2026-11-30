@@ -25,6 +25,8 @@
   let textCache = new Map();
   let renderToken = 0;
   let observer = null;
+  // Números de página e marca de água: valem para o documento inteiro e só são escritos ao guardar.
+  let extras = { pageNumbers: null, watermark: null };
   let seq = 0;
   const uid = () => 'a' + Date.now().toString(36) + (seq++).toString(36);
 
@@ -35,14 +37,16 @@
 
   // ---------- Histórico ----------
 
-  const snapshot = () => JSON.stringify(pages);
+  const snapshot = () => JSON.stringify({ pages, extras });
   function remember() {
     undoStack.push(snapshot());
     if (undoStack.length > MAX_UNDO) undoStack.shift();
     redoStack = [];
   }
   function restore(state) {
-    pages = JSON.parse(state);
+    const data = JSON.parse(state);
+    if (Array.isArray(data)) pages = data;
+    else { pages = data.pages; extras = data.extras || { pageNumbers: null, watermark: null }; }
     selected = null;
     current = Math.min(current, Math.max(0, pages.length - 1));
     renderAll();
@@ -81,6 +85,7 @@
 
   async function load(content) {
     sources = [];
+    extras = { pageNumbers: null, watermark: null };
     textCache = new Map();
     undoStack = [];
     redoStack = [];
@@ -132,6 +137,7 @@
     const size = shown(p);
     const el = h('div', { class: 'pdf-page' + (n === current ? ' current' : ''), 'data-n': n, style: `width:${Math.round(size.w * PT_PX * zoom)}px;height:${Math.round(size.h * PT_PX * zoom)}px` },
       h('canvas', { class: 'pdf-canvas' }),
+      decoration(n),
       overlay(p, n)
     );
     return el;
@@ -190,6 +196,22 @@
   }
 
   // ---------- Anotações ----------
+
+  // Pré-visualização da marca de água e do número da página (não é clicável).
+  function pageLabel(n) {
+    const pn = extras.pageNumbers;
+    if (!pn) return '';
+    const num = n + (pn.start || 1);
+    const total = pages.length + (pn.start || 1) - 1;
+    return pn.format === 'n' ? String(num) : pn.format === 'n/m' ? `${num} / ${total}` : `Página ${num} de ${total}`;
+  }
+  function decoration(n) {
+    const box = h('div', { class: 'pdf-deco', 'aria-hidden': 'true' });
+    const wm = extras.watermark;
+    if (wm && wm.text) box.append(h('div', { class: 'pdf-deco-wm', style: `color:${wm.color};opacity:${wm.opacity};font-size:${Math.round(56 * zoom)}px` }, wm.text));
+    if (extras.pageNumbers) box.append(h('div', { class: 'pdf-deco-num pos-' + extras.pageNumbers.pos, style: `font-size:${Math.round(10 * PT_PX * zoom)}px` }, pageLabel(n)));
+    return box;
+  }
 
   function overlay(p, n) {
     const layer = h('div', { class: 'pdf-overlay', 'data-n': n });
@@ -571,6 +593,233 @@
     else if (res) MO.toast(`Guardado em ${res.name}.`);
   }
 
+  // ---------- Documento: números de página, marca de água, formulários, carimbos, imagens ----------
+
+  async function pageNumbersDialog() {
+    if (!pages.length) return MO.toast('Abra primeiro um PDF.');
+    const cur = extras.pageNumbers || { pos: 'bottom-center', format: 'Página n de m', start: 1 };
+    const on = h('input', { type: 'checkbox', checked: Boolean(extras.pageNumbers) || true });
+    const pos = h('select', null, [['bottom-center', 'Em baixo, ao centro'], ['bottom-right', 'Em baixo, à direita'], ['top-right', 'Em cima, à direita']].map(([v, l]) => h('option', { value: v, selected: v === cur.pos || undefined }, l)));
+    const fmt = h('select', null, [['Página n de m', 'Página 1 de 10'], ['n/m', '1 / 10'], ['n', '1']].map(([v, l]) => h('option', { value: v, selected: v === cur.format || undefined }, l)));
+    const start = h('input', { type: 'number', min: 1, max: 9999, value: cur.start || 1 });
+    const ok = await formDialog('Números de página', [['Mostrar números de página', on, true], ['Posição', pos], ['Formato', fmt], ['Começar em', start]], 'Aplicar');
+    if (!ok) return;
+    remember();
+    extras.pageNumbers = on.checked ? { pos: pos.value, format: fmt.value, start: Math.max(1, Math.min(9999, Number(start.value) || 1)) } : null;
+    renderAll();
+    changed();
+  }
+
+  async function watermarkDialog() {
+    if (!pages.length) return MO.toast('Abra primeiro um PDF.');
+    const cur = extras.watermark || { text: 'CONFIDENCIAL', opacity: 0.18, color: '#c62828' };
+    const text = h('input', { type: 'text', value: cur.text, maxlength: 40, placeholder: 'Deixe vazio para tirar' });
+    const color = h('input', { type: 'color', value: cur.color });
+    const opacity = h('select', null, [[0.1, 'Muito leve'], [0.18, 'Leve'], [0.3, 'Média'], [0.45, 'Forte']].map(([v, l]) => h('option', { value: v, selected: Number(v) === Number(cur.opacity) || undefined }, l)));
+    const ok = await formDialog('Marca de água', [['Texto (em diagonal, em todas as páginas)', text], ['Cor', color], ['Intensidade', opacity]], 'Aplicar');
+    if (!ok) return;
+    remember();
+    extras.watermark = text.value.trim() ? { text: text.value.trim().slice(0, 40), color: color.value, opacity: Number(opacity.value) } : null;
+    renderAll();
+    changed();
+  }
+
+  // Pequeno diálogo com campos já criados: [[rótulo, elemento, éCaixa?]].
+  function formDialog(title, rows, okLabel) {
+    return new Promise((resolve) => {
+      let ok = false;
+      const dlg = h('dialog', { class: 'mo-dialog' }, h('form', { method: 'dialog' },
+        h('h2', null, title),
+        rows.map(([label, el, check]) => (check ? h('label', { class: 'draw-check' }, el, label) : h('label', null, h('span', null, label), el))),
+        h('div', { class: 'dialog-actions' }, h('button', { type: 'button', class: 'btn', onclick: () => dlg.close() }, 'Cancelar'), h('button', { type: 'submit', class: 'btn primary' }, okLabel))));
+      dlg.querySelector('form').addEventListener('submit', (e) => { e.preventDefault(); ok = true; dlg.close(); });
+      dlg.addEventListener('close', () => { dlg.remove(); resolve(ok); });
+      document.body.append(dlg);
+      dlg.showModal();
+    });
+  }
+
+  // Preencher os campos de um formulário PDF (AcroForm).
+  async function fillForm() {
+    if (!pages.length) return MO.toast('Abra primeiro um PDF.');
+    const { PDFDocument, PDFTextField, PDFCheckBox, PDFDropdown, PDFOptionList, PDFRadioGroup } = PDFLib;
+    const used = [...new Set(pages.map((p) => p.s).filter((s) => s != null))];
+    const groups = [];
+    for (const s of used) {
+      let doc;
+      try { doc = await PDFDocument.load(sources[s].bytes, { ignoreEncryption: true }); } catch { continue; }
+      const fields = doc.getForm().getFields().slice(0, 300);
+      if (fields.length) groups.push({ s, doc, fields });
+    }
+    if (!groups.length) return MO.toast('Este PDF não tem campos de formulário. Use a ferramenta Texto para escrever por cima.');
+    const inputs = [];
+    const rows = [];
+    for (const g of groups) {
+      for (const f of g.fields) {
+        const name = f.getName();
+        let el;
+        try {
+          if (f instanceof PDFTextField) el = h('input', { type: 'text', value: f.getText() || '' });
+          else if (f instanceof PDFCheckBox) el = h('input', { type: 'checkbox', checked: f.isChecked() || undefined });
+          else if (f instanceof PDFDropdown || f instanceof PDFOptionList) { const sel = f.getSelected()[0]; el = h('select', null, h('option', { value: '' }, '—'), f.getOptions().map((o) => h('option', { value: o, selected: o === sel || undefined }, o))); }
+          else if (f instanceof PDFRadioGroup) { const sel = f.getSelected(); el = h('select', null, h('option', { value: '' }, '—'), f.getOptions().map((o) => h('option', { value: o, selected: o === sel || undefined }, o))); }
+        } catch { el = null; }
+        if (!el) continue;
+        inputs.push({ g, f, el });
+        rows.push(el.type === 'checkbox' ? h('label', { class: 'draw-check' }, el, name) : h('label', null, h('span', null, name), el));
+      }
+    }
+    const lock = h('input', { type: 'checkbox' });
+    const ok = await new Promise((resolve) => {
+      let done = false;
+      const dlg = h('dialog', { class: 'mo-dialog pdf-form-dialog' }, h('form', { method: 'dialog' },
+        h('h2', null, 'Preencher formulário'),
+        h('p', null, `${inputs.length} campo(s) encontrados neste PDF.`),
+        h('div', { class: 'pdf-form-fields' }, rows),
+        h('label', { class: 'draw-check' }, lock, 'Bloquear o formulário depois de preencher (os campos deixam de ser editáveis)'),
+        h('div', { class: 'dialog-actions' }, h('button', { type: 'button', class: 'btn', onclick: () => dlg.close() }, 'Cancelar'), h('button', { type: 'submit', class: 'btn primary' }, 'Preencher'))));
+      dlg.querySelector('form').addEventListener('submit', (e) => { e.preventDefault(); done = true; dlg.close(); });
+      dlg.addEventListener('close', () => { dlg.remove(); resolve(done); });
+      document.body.append(dlg);
+      dlg.showModal();
+    });
+    if (!ok) return;
+    let failed = 0;
+    for (const { f, el } of inputs) {
+      try {
+        if (f instanceof PDFTextField) f.setText(el.value || undefined);
+        else if (f instanceof PDFCheckBox) (el.checked ? f.check() : f.uncheck());
+        else if (el.value) f.select(el.value);
+        else if (f instanceof PDFDropdown || f instanceof PDFOptionList) f.clear();
+      } catch { failed++; }
+    }
+    // O PDF de origem passa a ter os valores; o ecrã mostra-os logo.
+    for (const g of groups) {
+      try {
+        const font = await g.doc.embedFont(PDFLib.StandardFonts.Helvetica);
+        try { g.doc.getForm().updateFieldAppearances(font); } catch { /* aparência própria do campo */ }
+        if (lock.checked) g.doc.getForm().flatten();
+        const bytes = await g.doc.save();
+        const doc = await pdfjsLib.getDocument({ data: bytes.slice(), isEvalSupported: false, enableXfa: false }).promise;
+        sources[g.s] = { bytes, doc };
+      } catch { failed++; }
+    }
+    textCache = new Map();
+    renderAll();
+    changed();
+    MO.toast(failed ? `Formulário preenchido; ${failed} campo(s) não aceitaram o valor (letras especiais?).` : 'Formulário preenchido. Guarde para gravar no PDF.');
+  }
+
+  // Carimbo: texto numa moldura, desenhado como imagem e colocado com um clique.
+  async function stampDialog() {
+    if (!pages.length) return MO.toast('Abra primeiro um PDF.');
+    const kind = h('select', null, ['APROVADO', 'PAGO', 'RECEBIDO', 'CONFIDENCIAL', 'CÓPIA', 'REJEITADO', 'URGENTE', 'Outro…'].map((t) => h('option', { value: t }, t)));
+    const custom = h('input', { type: 'text', maxlength: 24, placeholder: 'Texto do carimbo (se escolher Outro…)' });
+    const date = h('input', { type: 'checkbox', checked: true });
+    const color = h('input', { type: 'color', value: '#c62828' });
+    const ok = await formDialog('Carimbo', [['Carimbo', kind], ['Outro texto', custom], ['Com a data de hoje', date, true], ['Cor', color]], 'Colocar');
+    if (!ok) return;
+    const text = (kind.value === 'Outro…' ? custom.value.trim() : kind.value).toUpperCase().slice(0, 24);
+    if (!text) return MO.toast('Escreva o texto do carimbo.');
+    const sub = date.checked ? new Date().toLocaleDateString('pt-PT') : '';
+    const c = h('canvas', { width: 10, height: 10 });
+    const g = c.getContext('2d');
+    g.font = 'bold 64px Arial, sans-serif';
+    const w = Math.max(g.measureText(text).width, sub ? 260 : 0) + 80;
+    const hh = sub ? 160 : 110;
+    c.width = Math.ceil(w); c.height = hh;
+    g.strokeStyle = color.value; g.fillStyle = color.value; g.lineWidth = 7;
+    g.beginPath(); g.roundRect(6, 6, c.width - 12, hh - 12, 18); g.stroke();
+    g.font = 'bold 64px Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(text, c.width / 2, sub ? 62 : hh / 2);
+    if (sub) { g.font = '36px Arial, sans-serif'; g.fillText(sub, c.width / 2, 120); }
+    startPlacing({ src: c.toDataURL('image/png'), ratio: hh / c.width, width: Math.min(0.45, 0.06 * text.length + 0.12) });
+  }
+
+  // Imagem (fotografia, recibo digitalizado) como página nova depois da atual.
+  async function imagePage() {
+    const picked = await MO.pickFile({ accept: 'image/png,image/jpeg', as: 'dataURL', maxBytes: 15 * 1024 * 1024 });
+    if (!picked) return;
+    if (!/^data:image\/(png|jpeg);base64,/.test(picked.content)) return MO.toast('Use uma imagem PNG ou JPEG.');
+    const img = await loadImage(picked.content);
+    const landscape = img.naturalWidth > img.naturalHeight;
+    const w = landscape ? 841.89 : 595.28;
+    const hh = landscape ? 595.28 : 841.89;
+    const margin = 0.04;
+    const scale = Math.min((1 - 2 * margin) * w / img.naturalWidth, (1 - 2 * margin) * hh / img.naturalHeight);
+    const fw = img.naturalWidth * scale / w;
+    const fh = img.naturalHeight * scale / hh;
+    remember();
+    const at = pages.length ? current + 1 : 0;
+    pages.splice(at, 0, { s: null, i: 0, w, h: hh, ox: 0, oy: 0, baseRot: 0, rot: 0, annots: [{ id: uid(), type: 'image', src: picked.content, fx: (1 - fw) / 2, fy: (1 - fh) / 2, fw, fh }] });
+    current = at;
+    renderAll();
+    goTo(at);
+    changed();
+  }
+
+  // Página atual como imagem PNG (com as anotações).
+  async function exportPagePng() {
+    if (!pages.length) return MO.toast('Abra primeiro um PDF.');
+    const bytes = await build([pages[current]]);
+    const doc = await pdfjsLib.getDocument({ data: bytes, isEvalSupported: false }).promise;
+    const page = await doc.getPage(1);
+    const vp = page.getViewport({ scale: 2 });
+    const canvas = h('canvas', { width: Math.round(vp.width), height: Math.round(vp.height) });
+    await page.render({ canvas, canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+    const blob = await new Promise((r) => canvas.toBlob(r, 'image/png'));
+    const png = new Uint8Array(await blob.arrayBuffer());
+    const name = `${MO.modules.pdf.defaultName} (página ${current + 1}).png`;
+    if (!window.api) return MO.download(name, png, 'image/png');
+    const res = await window.api.save({ path: null, content: png, defaultName: name, filters: [{ name: 'Imagem PNG', extensions: ['png'] }], remember: false });
+    if (res && res.error) MO.toast(res.error);
+    else if (res) MO.toast(`Guardado em ${res.name}.`);
+  }
+
+  async function summarize() {
+    if (!pages.length) return MO.toast('Abra primeiro um PDF.');
+    const text = (await allText()).trim();
+    if (text.length < 40) return MO.toast('Este PDF quase não tem texto (pode ser uma digitalização).');
+    if (!window.api || !window.api.ai) return MO.toast('O resumo com IA está disponível na aplicação instalada.');
+    MO.toast('A resumir…');
+    const r = await window.api.ai.assist({ module: 'writer', task: 'review', content: text.slice(0, 12000) });
+    if (r.error) return MO.toast(r.error);
+    const foot = (r.note ? '\n\n' + r.note : '') + (r.source === 'online' ? `\n\n— IA online · ${r.credits || 0} crédito(s)` : r.source === 'local' ? '\n\n— Assistente local, sem Internet' : '');
+    MO.dialog({ title: 'Resumo do PDF', message: r.answer + foot + (text.length > 12000 ? '\n\n(Foram analisados os primeiros 12 000 carateres.)' : ''), okLabel: 'Fechar', cancelLabel: '' });
+  }
+
+  // Escreve os números de página e a marca de água no PDF gravado.
+  function drawExtras(page, p, font, index, total) {
+    const size = shown(p);
+    const R = totalRot(p);
+    const draw = (text, dx, dy, sz, color, opacity, extraDeg) => {
+      const at = toPdf(p, dx, dy);
+      page.drawText(text, { x: at.x, y: at.y, size: sz, font, color: rgb(color), opacity, rotate: PDFLib.degrees(R + extraDeg) });
+    };
+    const wm = extras.watermark;
+    if (wm && wm.text) {
+      const t = encodable(font, wm.text);
+      const sz = Math.min(72, (Math.hypot(size.w, size.h) * 0.7) / Math.max(1, t.length * 0.6));
+      const tw = font.widthOfTextAtSize(t, sz);
+      const a = Math.atan2(size.h, size.w);
+      // Centro da página; o texto sobe em diagonal (sentido do canto inferior esquerdo para o superior direito).
+      const cx = size.w / 2 - (tw / 2) * Math.cos(a) + (sz / 3) * Math.sin(a);
+      const cy = size.h / 2 + (tw / 2) * Math.sin(a) + (sz / 3) * Math.cos(a);
+      draw(t, cx, cy, sz, wm.color, wm.opacity, (a * 180) / Math.PI);
+    }
+    const pn = extras.pageNumbers;
+    if (pn) {
+      const num = index + (pn.start || 1);
+      const last = total + (pn.start || 1) - 1;
+      const t = pn.format === 'n' ? String(num) : pn.format === 'n/m' ? `${num} / ${last}` : `Página ${num} de ${last}`;
+      const sz = 10;
+      const tw = font.widthOfTextAtSize(t, sz);
+      const x = pn.pos === 'bottom-center' ? (size.w - tw) / 2 : size.w - 36 - tw;
+      const y = pn.pos === 'top-right' ? 30 : size.h - 22;
+      draw(t, x, y, sz, '#333333', 1, 0);
+    }
+  }
+
   // ---------- Procurar ----------
 
   async function pageText(n) {
@@ -683,6 +932,7 @@
       }
       page.setRotation(degrees(totalRot(p)));
       await drawAnnots(out, page, p, font);
+      if (extras.pageNumbers || extras.watermark) drawExtras(page, p, font, list.indexOf(p), list.length);
     }
     return out.save();
   }
@@ -752,7 +1002,7 @@
             { label: 'Ferramentas', rows: [[toolButtons.select, toolButtons.text], [toolButtons.highlight, toolButtons.ink], [toolButtons.box, toolButtons.whiteout]] },
             { label: 'Texto e cor', rows: [[sizeSelect, colorInput]] },
             { label: 'Cor do realce', rows: [[marks]] },
-            { label: 'Assinar', rows: [[B('sign', 'Assinatura', 'Desenhar a sua assinatura e colocá-la no documento', signatureDialog)], [B('image', 'Imagem', 'Colocar uma imagem PNG ou JPEG (por exemplo, uma assinatura digitalizada)', pickImage)]] },
+            { label: 'Assinar', rows: [[B('sign', 'Assinatura', 'Desenhar a sua assinatura e colocá-la no documento', signatureDialog)], [B('image', 'Imagem', 'Colocar uma imagem PNG ou JPEG (por exemplo, uma assinatura digitalizada)', pickImage)], [B('accept', 'Carimbo', 'Carimbo APROVADO, PAGO, RECEBIDO… com a data', stampDialog)]] },
             { label: 'Edição', rows: [[B('trash', 'Apagar anotação', 'Apagar a anotação selecionada (Delete)', () => deleteSelected() || MO.toast('Selecione primeiro uma anotação.'))]] }
           ]
         },
@@ -761,7 +1011,16 @@
           groups: [
             { label: 'Rodar', rows: [[B('rotateLeft', 'Rodar à esquerda', 'Rodar a página atual 90° para a esquerda', () => rotate(-90)), B('rotateRight', 'Rodar à direita', 'Rodar a página atual 90° para a direita', () => rotate(90))]] },
             { label: 'Organizar', rows: [[B('up', 'Subir página', 'Mover a página atual para cima', () => current > 0 && movePage(current, current - 1)), B('down', 'Descer página', 'Mover a página atual para baixo', () => current < pages.length - 1 && movePage(current, current + 1))], [B('pageAdd', 'Página em branco', 'Inserir uma página em branco depois da atual', blankPage), B('trash', 'Eliminar página', 'Eliminar a página atual', deletePage)]] },
-            { label: 'Combinar', rows: [[B('merge', 'Juntar PDF', 'Acrescentar as páginas de outro PDF depois da página atual', insertPdf)], [B('export', 'Extrair páginas', 'Guardar algumas páginas num PDF novo', extractPages)]] }
+            { label: 'Combinar', rows: [[B('merge', 'Juntar PDF', 'Acrescentar as páginas de outro PDF depois da página atual', insertPdf)], [B('export', 'Extrair páginas', 'Guardar algumas páginas num PDF novo', extractPages)]] },
+            { label: 'Imagens', rows: [[B('image', 'Imagem como página', 'Acrescentar uma fotografia ou digitalização (PNG/JPEG) como página nova', imagePage)], [B('export', 'Página em PNG', 'Guardar a página atual como imagem PNG', exportPagePng)]] }
+          ]
+        },
+        {
+          label: 'Documento',
+          groups: [
+            { label: 'Formulário', rows: [[B('textBox', 'Preencher formulário', 'Preencher os campos de um formulário PDF', fillForm)]] },
+            { label: 'Em todas as páginas', rows: [[B('numbers', 'Números de página', 'Numerar as páginas (Página 1 de 10…)', pageNumbersDialog), B('textBox', 'Marca de água', 'Texto em diagonal em todas as páginas (CONFIDENCIAL, CÓPIA…)', watermarkDialog)]] },
+            { label: 'IA', rows: [[B('sparkle', 'Resumir', 'Resumir o PDF e assinalar pontos a rever', summarize)]] }
           ]
         },
         {
@@ -833,6 +1092,7 @@
     newDoc() {
       sources = [];
       pages = [];
+      extras = { pageNumbers: null, watermark: null };
       textCache = new Map();
       undoStack = [];
       redoStack = [];
@@ -880,7 +1140,7 @@
     pageCount: () => pages.length,
 
     // Só para testes automáticos.
-    _debug: { pages: () => pages, setPages: (list) => { pages = list; renderAll(); } },
+    _debug: { sources: () => sources.map((x) => x.bytes.length), pages: () => pages, setPages: (list) => { pages = list; renderAll(); }, extras: () => extras, setExtras: (e) => { extras = e; renderAll(); }, build: () => build(pages) },
 
     show() {
       if (pages.length && !pagesBox.querySelector('.pdf-page[data-painted]')) renderAll();

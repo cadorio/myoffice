@@ -2478,3 +2478,13 @@ body[data-current="projects"] { --accent: #2f8fa8; }
 .db-nl-input { flex: 1; min-width: 260px; padding: 8px 10px; border: 1px solid var(--line-strong); border-radius: 8px; font: inherit; background: var(--field); color: var(--ink); }
 .db-nl-explain { font-weight: 600; margin: 10px 0 6px; }
 .db-grid-wrap > .db-query-actions input[type="text"], .db-grid-wrap > .db-query-actions select { padding: 7px 10px; border: 1px solid var(--line-strong); border-radius: 8px; font: inherit; background: var(--field); color: var(--ink); }
+
+/* ---------- PDF: marca de água, números de página e formulários ---------- */
+.pdf-deco { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.pdf-deco-wm { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-45deg); font-family: Helvetica, Arial, sans-serif; white-space: nowrap; font-weight: 400; }
+.pdf-deco-num { position: absolute; font-family: Helvetica, Arial, sans-serif; color: #333; }
+.pdf-deco-num.pos-bottom-center { bottom: 2.2%; left: 0; right: 0; text-align: center; }
+.pdf-deco-num.pos-bottom-right { bottom: 2.2%; right: 5%; }
+.pdf-deco-num.pos-top-right { top: 2.6%; right: 5%; }
+.pdf-form-fields { display: grid; gap: 10px; max-height: 50vh; overflow: auto; margin: 10px 0; padding-right: 4px; }
+.pdf-form-fields select { width: 100%; padding: 8px 10px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--field); color: var(--ink); font: inherit; }
