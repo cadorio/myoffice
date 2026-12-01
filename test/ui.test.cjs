@@ -616,6 +616,48 @@ const cellText = (page, a) =>
     assert.ok(sizes[0] > 100 && sizes[1] > 100);
   });
 
+  await test('Compatibilidade: Word, Excel e PowerPoint feitos noutros programas abrem e voltam a gravar', page, async () => {
+    const read = (n) => [...require('fs').readFileSync(require('path').join(__dirname, 'fixtures', n))];
+    const r = await page.evaluate(([docx, xlsx, pptx]) => {
+      const d = MO.OOXML.importDocx(new Uint8Array(docx));
+      const x = MO.OOXML.importXlsx(new Uint8Array(xlsx), 100000, 256);
+      const p = MO.OOXML.importPptx(new Uint8Array(pptx));
+      return { html: d.html, header: d.header, cells: x.sheets[0].cells, sheets: x.sheets.length, slide: p[1].els.find((e) => e.role === 'body') };
+    }, [read('teste.docx'), read('teste.xlsx'), read('teste.pptx')]);
+    // Word: listas com subnível, tipo de letra, ligação, cabeçalho.
+    assert.match(r.html, /<ul><li>Primeiro ponto<ul><li>Sub-ponto<\/li><\/ul><\/li><\/ul>/);
+    assert.match(r.html, /font-family: 'Courier New'/);
+    assert.match(r.html, /<a href="https:\/\/exemplo.pt">/);
+    assert.equal(r.header, 'Cabeçalho da Empresa');
+    // Excel: abre (antes dava erro com cores), datas, euros, cores e fórmulas.
+    assert.equal(r.sheets, 2);
+    assert.equal(r.cells.B2.s.f, 'date');
+    assert.equal(r.cells.C2.s.f, 'eur');
+    assert.equal(r.cells.A1.s.bg, '#17806a');
+    assert.equal(r.cells.C6.v, '=SUM(C2:C4)');
+    // PowerPoint: subnível e cor só na palavra certa.
+    assert.match(r.slide.html, /<li>Crescer 20%<ul><li>Novos mercados<\/li><\/ul><\/li>/);
+    assert.match(r.slide.html, /color: #c62828/);
+    assert.notEqual(r.slide.color, '#c62828');
+  });
+
+  await test('Design: barra de ferramentas à direita, à esquerda ou em cima, e fica guardada', page, async () => {
+    await go(page, 'writer');
+    const inspectorBox = () => page.locator('#view-writer .ribbon.inspector').boundingBox();
+    const pageBox = () => page.locator('#view-writer .studio-main').boundingBox();
+    await page.evaluate(() => MO.setToolbar('right', true));
+    assert.ok((await inspectorBox()).x > (await pageBox()).x, 'à direita');
+    await page.click('#view-writer .inspector-place');
+    assert.equal(await page.evaluate(() => document.body.dataset.toolbar), 'left');
+    assert.ok((await inspectorBox()).x < (await pageBox()).x, 'à esquerda');
+    await page.click('#view-writer .inspector-place');
+    assert.equal(await page.evaluate(() => document.body.dataset.toolbar), 'top');
+    const ib = await inspectorBox(), pb = await pageBox();
+    assert.ok(ib.y < pb.y && ib.width > pb.width * 0.9, 'em cima, a toda a largura');
+    assert.equal(await page.evaluate(() => localStorage.getItem('mo-toolbar')), 'top');
+    await page.evaluate(() => MO.setToolbar('right', true));
+  });
+
   // ---------------- Notas ----------------
   await go(page, 'notes');
   await test('Notas: secções, páginas, blocos livres, tarefas, etiquetas, pesquisa e desenho', page, async () => {

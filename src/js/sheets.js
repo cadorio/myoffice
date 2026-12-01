@@ -15,8 +15,18 @@
   const NUMBER_FORMATS = {
     num2: new Intl.NumberFormat('pt-PT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
     eur: new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR' }),
-    pct: new Intl.NumberFormat('pt-PT', { style: 'percent', maximumFractionDigits: 2 })
+    pct: new Intl.NumberFormat('pt-PT', { style: 'percent', maximumFractionDigits: 2 }),
+    // Datas como no Excel: número de dias desde 30/12/1899 (a parte decimal é a hora).
+    date: { format: (n) => serialDate(n, false) },
+    datetime: { format: (n) => serialDate(n, true) }
   };
+  function serialDate(n, withTime) {
+    if (!Number.isFinite(n) || n < 0 || n > 2958465) return String(n);
+    const d = new Date(Math.round((n - 25569) * 86400000));
+    const p = (x) => String(x).padStart(2, '0');
+    const day = `${p(d.getUTCDate())}/${p(d.getUTCMonth() + 1)}/${d.getUTCFullYear()}`;
+    return withTime ? `${day} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}` : day;
+  }
   // O que está desenhado em cada célula, para só tocar no ecrã quando algo muda.
   let drawn = new Map();
 
@@ -1562,7 +1572,7 @@
     const formatSelect = h(
       'select',
       { class: 'tool-select', title: 'Formato do número', 'aria-label': 'Formato do número' },
-      [['', 'Geral'], ['num2', 'Número (0,00)'], ['eur', 'Moeda (€)'], ['pct', 'Percentagem']].map(([value, label]) => h('option', { value }, label))
+      [['', 'Geral'], ['num2', 'Número (0,00)'], ['eur', 'Moeda (€)'], ['pct', 'Percentagem'], ['date', 'Data'], ['datetime', 'Data e hora']].map(([value, label]) => h('option', { value }, label))
     );
     formatSelect.addEventListener('change', () => {
       applyStyle('f', formatSelect.value);
