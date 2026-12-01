@@ -569,7 +569,9 @@
     mainCol.append(...[...view.children].filter((el) => el !== ribbon));
     const collapse = h('button', { type: 'button', class: 'inspector-toggle', title: 'Mostrar ou esconder as ferramentas (Ctrl+.)', 'aria-label': 'Mostrar ou esconder as ferramentas' }, MO.icon('sidebar'));
     collapse.addEventListener('click', () => toggleInspector(view));
-    const head = h('div', { class: 'inspector-head' }, h('span', { class: 'inspector-title' }, 'Ferramentas'), h('kbd', { class: 'inspector-kbd', title: 'Paleta de comandos' }, 'Ctrl K'), collapse);
+    const place = h('button', { type: 'button', class: 'inspector-toggle inspector-place', title: 'Mudar a posição das ferramentas (direita, esquerda, em cima)', 'aria-label': 'Mudar a posição das ferramentas' }, '⇆');
+    place.addEventListener('click', () => setToolbar({ right: 'left', left: 'top', top: 'right' }[toolbarPos()]));
+    const head = h('div', { class: 'inspector-head' }, h('span', { class: 'inspector-title' }, 'Ferramentas'), h('kbd', { class: 'inspector-kbd', title: 'Paleta de comandos' }, 'Ctrl K'), place, collapse);
     ribbon.classList.add('inspector');
     ribbon.prepend(head);
     view.append(mainCol, ribbon);
@@ -581,6 +583,22 @@
     }
     view.classList.toggle('inspector-collapsed', collapsed);
   }
+
+  // Posição da barra de ferramentas: à direita (predefinida), à esquerda ou em cima.
+  const TOOLBAR_LABEL = { right: 'à direita', left: 'à esquerda', top: 'em cima' };
+  function toolbarPos() {
+    try { const v = localStorage.getItem('mo-toolbar'); return Object.hasOwn(TOOLBAR_LABEL, v) ? v : 'right'; } catch { return 'right'; }
+  }
+  function setToolbar(pos, quiet) {
+    if (!Object.hasOwn(TOOLBAR_LABEL, pos)) return;
+    document.body.dataset.toolbar = pos;
+    try { localStorage.setItem('mo-toolbar', pos); } catch { /* só nesta sessão */ }
+    if (!quiet) MO.toast(`Ferramentas ${TOOLBAR_LABEL[pos]}.`);
+    window.dispatchEvent(new Event('resize'));
+  }
+  // As outras janelas do MyOffice acompanham a escolha.
+  window.addEventListener('storage', (e) => { if (e.key === 'mo-toolbar') setToolbar(toolbarPos(), true); });
+  MO.setToolbar = setToolbar;
 
   function toggleInspector(view = document.querySelector('.view.module:not([hidden])')) {
     if (!view) return;
@@ -622,6 +640,7 @@
       out.push({ label, hint: 'Aplicações', run: () => show(id) });
     }
     out.push({ label: 'Mudar entre modo claro e escuro', hint: 'Aparência', run: () => $('#mode-toggle').click() });
+    for (const [pos, label] of Object.entries(TOOLBAR_LABEL)) out.push({ label: `Ferramentas ${label}`, hint: 'Aparência', run: () => setToolbar(pos) });
     if (view) out.push({ label: 'Mostrar ou esconder as ferramentas', hint: 'Aparência', run: () => toggleInspector(view) });
     return out;
   }
@@ -694,6 +713,7 @@
   }
 
   function init() {
+    document.body.dataset.toolbar = toolbarPos();
     document.querySelectorAll('[data-icon]').forEach((el) => el.prepend(MO.icon(el.dataset.icon)));
     initMode();
 

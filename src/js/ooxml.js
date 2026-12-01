@@ -141,6 +141,7 @@
     const tags = {};
     const styleNum = {}; // listas definidas no estilo do parágrafo ("List Bullet", "List Number")
     const styleList = {};
+    const styleNames = {};
     for (const style of all(parseXML(files, 'word/styles.xml'), 'style')) {
       const name = (attr(kid(style, 'name'), 'val') || '').toLowerCase();
       const id = attr(style, 'styleId');
@@ -152,6 +153,7 @@
       const viaStyle = attr(first(first(style, 'numPr'), 'numId'), 'val');
       if (viaStyle) styleNum[id] = viaStyle;
       if (/^list (bullet|number)/.test(name)) styleList[id] = name.startsWith('list number') ? 'ol' : 'ul';
+      styleNames[id] = name;
     }
 
     // Listas: numId -> lista numerada?
@@ -211,6 +213,9 @@
       if (color && /^[0-9a-f]{6}$/i.test(color)) styles.push(`color: #${color}`);
       const size = Number(attr(kid(rPr, 'sz'), 'val'));
       if (size > 0 && size < 400) styles.push(`font-size: ${size / 2}pt`);
+      // Tipo de letra (só nomes simples; os do tema são resolvidos pelo tema do documento).
+      const fontName = attr(kid(rPr, 'rFonts'), 'ascii') || attr(kid(rPr, 'rFonts'), 'hAnsi');
+      if (fontName && /^[\p{L}\p{N} \-]{2,40}$/u.test(fontName)) styles.push(`font-family: '${fontName}'`);
       const mark = HIGHLIGHT[attr(kid(rPr, 'highlight'), 'val')];
       if (mark) styles.push(`background-color: ${mark}`);
       if (styles.length) out = `<span style="${styles.join('; ')}">${out}</span>`;
@@ -249,8 +254,20 @@
     function blocksOf(container) {
       const out = [];
       let list = null;
+      // Lista com subníveis: os itens guardam o nível (0 = principal) e encaixam-se ao fechar.
       const closeList = () => {
-        if (list) out.push(`<${list.tag}>${list.items.join('')}</${list.tag}>`);
+        if (list) {
+          let body = '';
+          let depth = -1;
+          for (const it of list.items) {
+            if (it.level > depth) { while (depth < it.level) { body += `<${list.tag}>`; depth++; } }
+            else { body += '</li>'; while (depth > it.level) { body += `</${list.tag}></li>`; depth--; } }
+            body += `<li>${it.html}`;
+          }
+          body += '</li>';
+          while (depth > 0) { body += `</${list.tag}></li>`; depth--; }
+          out.push(body + `</${list.tag}>`);
+        }
         list = null;
       };
       for (const node of container.children) {
@@ -286,7 +303,11 @@
                 closeList();
                 list = { tag, items: [] };
               }
-              list.items.push(`<li>${part || '<br>'}</li>`);
+              // Nível: o de numPr, ou o do estilo ("List Bullet 2" = segundo nível).
+              const lvlAttr = attr(first(kid(pPr, 'numPr'), 'ilvl'), 'val');
+              const styleLvl = /\s(\d)$/.exec(styleNames[styleId] || '');
+              const level = Math.max(0, Math.min(5, lvlAttr != null ? Number(lvlAttr) : styleLvl ? Number(styleLvl[1]) - 1 : 0));
+              list.items.push({ level, html: part || '<br>' });
               return;
             }
             closeList();
@@ -373,6 +394,7 @@
 
     function runProps(fmt) {
       let out = '';
+      if (fmt.font) out += `<w:rFonts w:ascii="${fmt.font}" w:hAnsi="${fmt.font}" w:cs="${fmt.font}"/>`;
       if (fmt.b) out += '<w:b/>';
       if (fmt.i) out += '<w:i/>';
       if (fmt.s) out += '<w:strike/>';
@@ -401,6 +423,9 @@
       if (bg) fmt.bg = bg;
       const size = /^([\d.]+)(pt|px)$/.exec(st.fontSize || '');
       if (size) fmt.size = Math.round(Number(size[1]) * (size[2] === 'px' ? 1.5 : 2));
+      // Tipo de letra: o primeiro nome da lista, só letras, números, espaços e hífenes.
+      const family = (st.fontFamily || '').split(',')[0].replace(/["']/g, '').trim();
+      if (family && /^[\p{L}\p{N} \-]{2,40}$/u.test(family) && !/^(serif|sans-serif|monospace|inherit|initial)$/i.test(family)) fmt.font = esc(family);
       if (tag === 'A') Object.assign(fmt, { color: fmt.color || '1F5FBF', u: true });
       if ((tag === 'SUP' && !el.classList.contains('mo-fn')) || st.verticalAlign === 'super') fmt.va = 'superscript';
       if (tag === 'SUB' || st.verticalAlign === 'sub') fmt.va = 'subscript';
@@ -501,10 +526,15 @@
           continue;
         }
         flush();
-        if (tag === 'UL' || tag === 'OL') out += blocks(node, { list: tag === 'OL' ? 2 : 1, level: ctx.list ? ctx.level + 1 : 0 });
+        if (tag === 'UL' || tag === 'OL') out += blocks(node, { list: tag === 'OL' ? 2 : 1, level: ctx.list ? (ctx.level || 0) + 1 : 0 });
         else if (tag === 'LI') {
-          out += paragraph(node, { list: ctx.list || 1, level: Math.min(ctx.level || 0, 8) });
-          if (hasBlocks(node)) out += blocks(node, { list: ctx.list, level: (ctx.level || 0) + 1, nestedOnly: true });
+          // O item é escrito sem as sublistas; estas vêm a seguir, um nível abaixo.
+          const own = node.cloneNode(true);
+          own.querySelectorAll(':scope > ul, :scope > ol').forEach((x) => x.remove());
+          out += paragraph(own, { list: ctx.list || 1, level: Math.min(ctx.level || 0, 8) });
+          for (const sub of node.children) {
+            if (sub.tagName === 'UL' || sub.tagName === 'OL') out += blocks(sub, { list: sub.tagName === 'OL' ? 2 : 1, level: Math.min((ctx.level || 0) + 1, 8) });
+          }
         } else if (tag === 'TABLE') {
           // colspan -> gridSpan; rowspan -> vMerge, com células de continuação nas linhas seguintes.
           const pending = []; // coluna -> { left, span } de fusões verticais
@@ -651,7 +681,11 @@
     if (id === 9 || id === 10) return 'pct';
     if (id === 2 || id === 4) return 'num2';
     if ((id >= 5 && id <= 8) || id === 44 || id === 42) return 'eur';
+    if ((id >= 14 && id <= 17) || id === 22) return id === 22 ? 'datetime' : 'date';
     if (!code) return null;
+    // Códigos de data e hora (d, m, y, h), sem contar o que está entre aspas ou [ ].
+    const bare = code.replace(/"[^"]*"|\[[^\]]*\]/g, '');
+    if (/[dy]/i.test(bare) && /m/i.test(bare)) return /h/i.test(bare) ? 'datetime' : 'date';
     if (code.includes('%')) return 'pct';
     if (/[€$£]|\[\$/.test(code)) return 'eur';
     if (/^[#,0 ]*0\.00$/.test(code)) return 'num2';
@@ -700,10 +734,10 @@
       const font = fonts[Number(attr(xf, 'fontId'))];
       if (font && isOn(kid(font, 'b'))) s.b = 1;
       if (font && isOn(kid(font, 'i'))) s.i = 1;
-      const color = font && argb(attr(kid(font, 'color'), 'rgb'));
+      const color = font && argb(kid(font, 'color'));
       if (color && color !== '#000000') s.c = color;
       const pattern = kid(fills[Number(attr(xf, 'fillId'))], 'patternFill');
-      const bg = pattern && attr(pattern, 'patternType') === 'solid' && argb(attr(kid(pattern, 'fgColor'), 'rgb'));
+      const bg = pattern && attr(pattern, 'patternType') === 'solid' && argb(kid(pattern, 'fgColor'));
       if (bg) s.bg = bg;
       const align = attr(kid(xf, 'alignment'), 'horizontal');
       if (['left', 'center', 'right'].includes(align)) s.a = align;
@@ -839,7 +873,7 @@
     const fills = ['<fill><patternFill patternType="none"/></fill>', '<fill><patternFill patternType="gray125"/></fill>'];
     const xfs = ['<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'];
     const index = (list, item) => (list.includes(item) ? list.indexOf(item) : list.push(item) - 1);
-    const NUM_FMT = { num2: 2, pct: 10, eur: 164 };
+    const NUM_FMT = { num2: 2, pct: 10, eur: 164, date: 165, datetime: 166 };
     const borders = ['<border><left/><right/><top/><bottom/><diagonal/></border>'];
     const borderXML = (bd) => {
       const side = (name, k) => (bd.includes(k) ? `<${name} style="thin"><color rgb="FF1D2622"/></${name}>` : `<${name}/>`);
@@ -1049,7 +1083,7 @@
         `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheetRels.join('')}<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`,
       'xl/styles.xml':
         XML_HEAD +
-        `<styleSheet ${NS}><numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0.00\\ &quot;€&quot;"/></numFmts>` +
+        `<styleSheet ${NS}><numFmts count="3"><numFmt numFmtId="164" formatCode="#,##0.00\\ &quot;€&quot;"/><numFmt numFmtId="165" formatCode="dd/mm/yyyy"/><numFmt numFmtId="166" formatCode="dd/mm/yyyy hh:mm"/></numFmts>` +
         `<fonts count="${fonts.length}">${fonts.join('')}</fonts><fills count="${fills.length}">${fills.join('')}</fills>` +
         `<borders count="${borders.length}">${borders.join('')}</borders>` +
         '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
@@ -1150,39 +1184,70 @@
     function paragraphs(txBody, defaults) {
       const paras = kids(txBody, 'p');
       let size = null;
-      let color = null;
       let bold = null;
       let italic = null;
       let align = null;
       let bulleted = false;
+      const runColors = [];
       const lines = paras.map((p) => {
         const pPr = kid(p, 'pPr');
         if (!align) align = { ctr: 'center', r: 'right' }[attr(pPr, 'algn')] || null;
         if (pPr && (kid(pPr, 'buChar') || kid(pPr, 'buAutoNum'))) bulleted = true;
-        let out = '';
+        const parts = [];
         for (const node of p.children) {
-          if (node.localName === 'br') out += '<br>';
+          if (node.localName === 'br') parts.push({ br: true });
           if (node.localName !== 'r' && node.localName !== 'fld') continue;
           const rPr = kid(node, 'rPr');
           const text = html(first(node, 't') ? first(node, 't').textContent : '');
           if (!text) continue;
           const b = attr(rPr, 'b') === '1';
           const i = attr(rPr, 'i') === '1';
+          const u = attr(rPr, 'u') && attr(rPr, 'u') !== 'none';
+          const c = rPr ? solid(rPr) : null;
+          runColors.push(c);
           if (size === null && attr(rPr, 'sz')) size = Number(attr(rPr, 'sz')) / 100;
-          if (color === null) color = rPr ? solid(rPr) : null;
           if (bold === null) bold = b;
           if (italic === null) italic = i;
-          out += (b && !defaults.bold ? `<b>${text}</b>` : text).replace(/^(.*)$/s, i ? '<i>$1</i>' : '$1');
+          parts.push({ text, b: b && !defaults.bold, i, u, c });
         }
-        return { text: out, noBullet: Boolean(pPr && kid(pPr, 'buNone')) };
+        // Nível do tópico (0 = principal), para listas com subníveis.
+        const level = Math.max(0, Math.min(4, Number(attr(pPr, 'lvl')) || 0));
+        return { parts, level, noBullet: Boolean(pPr && kid(pPr, 'buNone')) };
       });
-      const filled = lines.filter((l) => l.text);
+      // A cor vai para a caixa inteira só se todo o texto tiver a mesma; senão, fica em cada palavra.
+      const known = runColors.filter(Boolean);
+      const shared = runColors.length && known.length === runColors.length && known.every((c) => c === known[0]) ? known[0] : null;
+      const render = (l) => l.parts.map((r) => {
+        if (r.br) return '<br>';
+        let t = r.text;
+        if (r.u) t = `<u>${t}</u>`;
+        if (r.i) t = `<i>${t}</i>`;
+        if (r.b) t = `<b>${t}</b>`;
+        if (r.c && !shared) t = `<span style="color: ${r.c}">${t}</span>`;
+        return t;
+      }).join('');
+      const filled = lines.map((l) => ({ ...l, text: render(l) })).filter((l) => l.text);
       if (!filled.length) return null;
       const asList = (defaults.list || bulleted) && !filled.every((l) => l.noBullet);
+      let body;
+      if (asList) {
+        // Listas encaixadas conforme o nível de cada tópico.
+        body = '';
+        let depth = -1;
+        for (const l of filled) {
+          const target = l.level;
+          if (target > depth) { for (let d = depth; d < target; d++) body += d === depth && depth >= 0 ? '<ul>' : '<ul>'; depth = target; }
+          else { body += '</li>'; while (depth > target) { body += '</ul></li>'; depth--; } }
+          body += `<li>${l.text}`;
+        }
+        body += '</li>';
+        while (depth > 0) { body += '</ul></li>'; depth--; }
+        body += '</ul>';
+      } else body = filled.map((l) => l.text).join('<br>');
       return {
-        html: asList ? '<ul>' + filled.map((l) => `<li>${l.text}</li>`).join('') + '</ul>' : filled.map((l) => l.text).join('<br>'),
+        html: body,
         fs: Math.max(8, Math.min(200, Math.round(size ? size * ptToPx : defaults.fs))),
-        color,
+        color: shared,
         align,
         italic: Boolean(italic) && filled.length === 1
       };
@@ -1299,12 +1364,13 @@
         for (const child of node.childNodes) {
           if (child.nodeType === Node.TEXT_NODE) {
             if (!child.nodeValue) continue;
-            out += `<a:r><a:rPr lang="pt-PT" sz="${size}" b="${fmt.b ? 1 : 0}" i="${fmt.i ? 1 : 0}"${fmt.u ? ' u="sng"' : ''} dirty="0">${fill(el.color)}<a:latin typeface="${face}"/><a:cs typeface="${face}"/></a:rPr><a:t>${esc(child.nodeValue)}</a:t></a:r>`;
+            out += `<a:r><a:rPr lang="pt-PT" sz="${size}" b="${fmt.b ? 1 : 0}" i="${fmt.i ? 1 : 0}"${fmt.u ? ' u="sng"' : ''} dirty="0">${fill(fmt.c || el.color)}<a:latin typeface="${face}"/><a:cs typeface="${face}"/></a:rPr><a:t>${esc(child.nodeValue)}</a:t></a:r>`;
           } else if (child.nodeType === Node.ELEMENT_NODE) {
             if (child.tagName === 'BR') out += '<a:br/>';
             else if (!['UL', 'OL', 'LI', 'P', 'DIV'].includes(child.tagName)) {
               const st = child.style;
               out += runs(child, {
+                c: st.color || fmt.c,
                 b: fmt.b || ['B', 'STRONG'].includes(child.tagName) || st.fontWeight === 'bold' || Number(st.fontWeight) >= 600,
                 i: fmt.i || ['I', 'EM'].includes(child.tagName) || st.fontStyle === 'italic',
                 u: fmt.u || child.tagName === 'U' || (st.textDecorationLine || st.textDecoration || '').includes('underline')
@@ -1318,18 +1384,24 @@
       const base = { b: Boolean(el.bold), i: Boolean(el.italic), u: false };
       const algn = { center: 'ctr', right: 'r' }[el.align] || 'l';
       const paras = [];
-      const walk = (node, bullet) => {
+      const walk = (node, bullet, level = 0) => {
         let loose = document.createElement('span');
         const flush = () => {
-          if (loose.childNodes.length) paras.push({ node: loose, bullet: false });
+          if (loose.childNodes.length) paras.push({ node: loose, bullet: false, level: 0 });
           loose = document.createElement('span');
         };
         for (const child of [...node.childNodes]) {
           const tag = child.nodeType === Node.ELEMENT_NODE ? child.tagName : '';
           if (tag === 'UL' || tag === 'OL') {
             flush();
-            walk(child, true);
-          } else if (tag === 'LI') paras.push({ node: child, bullet });
+            walk(child, true, bullet ? level + 1 : 0);
+          } else if (tag === 'LI') {
+            // O tópico sem as sublistas; as sublistas a seguir, um nível abaixo.
+            const own = child.cloneNode(true);
+            own.querySelectorAll(':scope > ul, :scope > ol').forEach((x) => x.remove());
+            paras.push({ node: own, bullet, level: Math.min(level, 4) });
+            for (const sub of child.children) if (sub.tagName === 'UL' || sub.tagName === 'OL') walk(sub, true, level + 1);
+          }
           else if (tag === 'P' || tag === 'DIV') {
             flush();
             paras.push({ node: child, bullet: false });
@@ -1340,9 +1412,9 @@
       };
       walk(holder, false);
       const body = paras
-        .map(({ node, bullet }) => {
+        .map(({ node, bullet, level }) => {
           const pPr = bullet
-            ? `<a:pPr marL="342900" indent="-342900" algn="${algn}"><a:buFont typeface="Arial"/><a:buChar char="&#8226;"/></a:pPr>`
+            ? `<a:pPr marL="${342900 * ((level || 0) + 1)}" lvl="${level || 0}" indent="-342900" algn="${algn}"><a:buFont typeface="Arial"/><a:buChar char="${(level || 0) % 2 ? '&#8211;' : '&#8226;'}"/></a:pPr>`
             : `<a:pPr marL="0" indent="0" algn="${algn}"><a:buNone/></a:pPr>`;
           return `<a:p>${pPr}${runs(node, base)}</a:p>`;
         })
