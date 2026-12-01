@@ -14,7 +14,31 @@ Também disponível como [MSI para empresas](https://github.com/cadorio/myoffice
 
 ![MyOffice Bases de dados](docs/screenshots/bases-de-dados.png)
 
+## Começar em 1 minuto
+
+1. Descarregue o **instalador** acima e abra-o (no aviso do Windows, **Mais informações › Executar mesmo assim**).
+2. Escolha os programas que quer e conclua a instalação.
+3. Abra, por exemplo, **MyOffice Texto** no menu Iniciar: abre logo num documento em branco.
+4. Não sabe onde está um botão? Carregue em **Ctrl+K** e escreva o que quer fazer. Tem dúvidas? Pergunte ao **Assistente**.
+
+## Novidades
+
+| Versão | O que trouxe |
+| --- | --- |
+| **1.24** | Melhor compatibilidade com o Office (Excel com cores e datas, listas encaixadas e tipos de letra no Word, subníveis e cores por palavra no PowerPoint) e barra de ferramentas à direita, à esquerda ou em cima |
+| **1.23** | Programa **Imagem**: camadas, ajustes, filtros, pincel, texto e remoção de fundo |
+| **1.22** | Desenho: mapas mentais com Tab/Ctrl+Enter, arrumação automática, guias inteligentes e envio para o Texto |
+| **1.21** | Ícones redesenhados |
+| **1.20** | PDF: preencher formulários, numerar páginas, marca de água, carimbos e resumo |
+| **1.19** | Bases de dados: trabalhar diretamente em MySQL, PostgreSQL e SQL Server |
+| **1.18** | IA online com créditos e verificação das respostas |
+
+Todas as versões em [Releases](https://github.com/cadorio/myoffice/releases).
+
 ## Índice
+
+- [Começar em 1 minuto](#começar-em-1-minuto)
+- [Novidades](#novidades)
 
 - [Um visual próprio](#um-visual-próprio)
 - [As aplicações](#as-aplicações)
@@ -22,9 +46,11 @@ Também disponível como [MSI para empresas](https://github.com/cadorio/myoffice
 - [Instalação](#instalação)
 - [Ficheiros do Microsoft Office](#ficheiros-do-microsoft-office)
 - [Assistente](#assistente)
+- [Atalhos de teclado](#atalhos-de-teclado)
 - [Fórmulas](#fórmulas)
 - [Privacidade e segurança](#privacidade-e-segurança)
 - [O que ainda não faz](#o-que-ainda-não-faz)
+- [Perguntas frequentes](#perguntas-frequentes)
 - [Desenvolvimento](#desenvolvimento)
 
 ## Um visual próprio
@@ -90,7 +116,7 @@ Tons calmos de verde e papel, com modo claro e escuro.
 - Bordas, unir e centrar células, fixar linhas e colunas, larguras de coluna (arrastar ou duplo clique para ajustar).
 - **Preenchimento automático**: arraste o canto da célula para continuar números, meses, dias da semana e fórmulas.
 - **Formatação condicional**: maior/menor que, entre, igual, contém texto e escala de cores.
-- Estatística (mediana, moda, desvio padrão, variância), formatos de número e moeda, ordenação e filtros rápidos (os filtros não ficam guardados no ficheiro).
+- Estatística (mediana, moda, desvio padrão, variância), formatos de número, moeda, **datas e horas**, cores de letra e de fundo, ordenação e filtros rápidos (os filtros não ficam guardados no ficheiro).
 
 ### Diapositivos
 
@@ -226,7 +252,7 @@ Um editor de imagens simples, com o trabalho guardado num ficheiro `.moimg` que 
 ### Em todas as aplicações
 
 - **Programas independentes**: Texto, Folhas, Diapositivos, Desenho, Notas, Projetos, Imagem, PDF, Bases de dados e Assistente abrem cada um na sua janela, com o seu atalho no menu Iniciar e a sua entrada na barra de tarefas, como o Word e o Excel. Cada programa abre logo num documento em branco (os modelos e os recentes estão em Ficheiro › Novo) e não há menu principal. Fechar um programa não fecha os outros, e cada um recupera o seu próprio trabalho. Cada programa tem o seu ícone no ambiente de trabalho; abrir o `MyOffice.exe` sem escolher o programa abre o último usado.
-- **Painel de ferramentas** à direita, em secções. Ctrl+. esconde ou mostra o painel.
+- **Painel de ferramentas** à direita, à esquerda ou em cima (botão ⇆), em secções. Ctrl+. esconde ou mostra o painel.
 - **Ctrl+K** abre a procura de comandos: escreva o que quer fazer.
 - Modo claro e escuro, que acompanha o Windows ou se escolhe na aplicação.
 - Zoom de 50% a 200% em Texto, Folhas, Desenho, Notas e PDF.
@@ -263,7 +289,7 @@ Cada versão traz três formatos. Escolha um:
 
 1. Descarregue o formato que quer na [página de versões](https://github.com/cadorio/myoffice/releases/latest).
 2. Abra o ficheiro e siga o assistente de instalação, em português; é mostrada a licença Apache 2.0 antes de instalar.
-3. **Escolha os programas**: o instalador mostra uma lista com os nove programas, todos marcados. Desmarque os que não quer; ficam sem atalho e não aparecem na aplicação. Para mudar a escolha, volte a executar o instalador (a escolha anterior vem preenchida).
+3. **Escolha os programas**: o instalador mostra uma lista com os dez programas, todos marcados. Desmarque os que não quer; ficam sem atalho e não aparecem na aplicação. Para mudar a escolha, volte a executar o instalador (a escolha anterior vem preenchida).
 4. **Aviso do Windows:** enquanto não houver assinatura digital, o SmartScreen mostra "O Windows protegeu o computador". Clique em **Mais informações** e depois em **Executar mesmo assim**.
 
 **Antivírus:** cada versão traz `SHA256SUMS.txt`. Confirme que o ficheiro descarregado é o original com `Get-FileHash .\MyOffice-Setup-1.24.0.exe` no PowerShell e compare o valor. Se o antivírus bloquear o MyOffice, é um falso positivo comum em programas novos sem assinatura; veja [docs/assinatura-windows.md](docs/assinatura-windows.md) para saber como o reportar.
@@ -282,9 +308,9 @@ A conversão cobre o conteúdo e a formatação mais comuns, mas **não substitu
 
 | Formato | É convertido | Perde-se |
 | --- | --- | --- |
-| **DOCX** | Títulos, parágrafos, alinhamento, espaçamentos e avanços, formatação de caracteres (incluindo expoente e índice), listas, tabelas com células unidas, cabeçalho de tabela e cor das células, ligações, imagens, quebras de página, cabeçalho, rodapé, campos de página, **comentários, notas de rodapé, alterações controladas, configuração da página e colunas** (nos dois sentidos) | Caixas de texto e formas; marca de água; aspeto das caixas de destaque, legendas e letra capital (fica o texto); texto à volta das imagens (exportadas em linha); cabeçalhos e rodapés complexos; a formatação dos comentários e das notas (fica só o texto) |
+| **DOCX** | Títulos, parágrafos, alinhamento, espaçamentos e avanços, formatação de caracteres (incluindo expoente e índice), **tipos de letra**, listas **com vários níveis**, tabelas com células unidas, cabeçalho de tabela e cor das células, ligações, imagens, quebras de página, cabeçalho, rodapé, campos de página, **comentários, notas de rodapé, alterações controladas, configuração da página e colunas** (nos dois sentidos) | Caixas de texto e formas; marca de água; aspeto das caixas de destaque, legendas e letra capital (fica o texto); texto à volta das imagens (exportadas em linha); cabeçalhos e rodapés complexos; a formatação dos comentários e das notas (fica só o texto) |
 | **XLSX** | Até 100 folhas: valores, fórmulas (incluindo **referências a outras folhas**, como `Dados!A1`), estilos básicos, alinhamento, formatos de número e moeda, gráficos de colunas, barras, linhas, área, circular, anel e dispersão (com várias séries), bordas, células unidas, larguras de coluna, painéis fixos e **formatação condicional** (maior/menor que, entre, igual, contém texto, escala de cores) | Tabelas dinâmicas, gráficos avançados, alguns estilos, regras condicionais com fórmulas; funções não suportadas mostram `#NOME?` |
-| **PPTX** | Texto e posição das caixas, listas, imagens, retângulos e elipses, **tabelas**, **cores do tema** do PowerPoint, fundo de cor ou **imagem**, notas do orador, transições e efeitos de entrada simples | Animações complexas, gráficos, SmartArt, células unidas e formatação dentro das tabelas |
+| **PPTX** | Texto e posição das caixas, listas **com subníveis**, **cores diferentes dentro da mesma frase**, imagens, retângulos e elipses, **tabelas**, **cores do tema** do PowerPoint, fundo de cor ou **imagem**, notas do orador, transições e efeitos de entrada simples | Animações complexas, gráficos, SmartArt, células unidas e formatação dentro das tabelas |
 
 As imagens WebP são convertidas para PNG, para poderem seguir em DOCX e PPTX. Os ficheiros exportados foram verificados com o LibreOffice e com as bibliotecas python-docx, openpyxl e python-pptx; **ainda não foram testados no Microsoft Office**.
 
@@ -308,6 +334,20 @@ Por omissão, o Assistente funciona inteiramente no computador, sem Internet, co
 **IA online (opcional, com créditos):** em Assistente › **IA online…** pode ligar o Assistente, o "Rever com IA" do Texto e o "Analisar com IA" das Folhas a um modelo de linguagem (Xiaomi MiMo, ou um fornecedor europeu no plano Empresa), através do servidor de IA do MyOffice. Para ser preciso, o modelo recebe os números e as fórmulas já calculados pelo MyOffice, responde num formato fixo e cada resposta é verificada: fórmulas testadas pelo motor das Folhas, citações confirmadas no documento e números confirmados nos dados. O que falhar a verificação é corrigido ou descartado, e sem ligação ou sem créditos responde o assistente local. Cada resposta diz quem respondeu e quantos créditos gastou. Ver [docs/ia-online.md](docs/ia-online.md).
 
 **O que convém saber:** sem a IA online, o Assistente não é um modelo de linguagem generativo como o ChatGPT. Usa pesquisa e regras próprias (um índice BM25 construído a partir desta documentação), por isso não escreve texto livre sobre qualquer assunto nem responde a perguntas fora do MyOffice. Em troca, é rápido, previsível e não inventa factos.
+
+## Atalhos de teclado
+
+| Atalho | Faz |
+| --- | --- |
+| **Ctrl+K** | Procurar um comando |
+| **Ctrl+.** | Esconder ou mostrar o painel de ferramentas |
+| **Ctrl+N / Ctrl+O / Ctrl+S** | Novo, abrir, guardar |
+| **Ctrl+Z / Ctrl+Y** | Anular, refazer |
+| **Ctrl+P** | Imprimir |
+| **Ctrl+Shift+P** | Pré-visualizar impressão |
+| **Ctrl+Shift+E** | Exportar para PDF |
+| **Ctrl+roda do rato** | Zoom no Desenho |
+| **Tab / Ctrl+Enter** | Novo ramo / novo irmão num mapa mental (Desenho) |
 
 ## Fórmulas
 
@@ -356,6 +396,20 @@ Também existem funções de estatística (mediana, moda, desvio padrão e vari�
 - Coautoria em tempo real e armazenamento na nuvem.
 - Correio eletrónico e calendário.
 - Versões para macOS e Linux distribuídas oficialmente (o código suporta-as, mas só o instalador Windows é publicado).
+
+## Perguntas frequentes
+
+**É grátis?** Sim. Os programas são gratuitos e de código aberto (Apache 2.0). Só a IA online, que é opcional, gasta créditos.
+
+**Preciso de Internet?** Não. Tudo funciona sem ligação; a Internet só é usada se ligar a IA online ou um servidor de bases de dados.
+
+**Consigo abrir os meus ficheiros do Word, Excel e PowerPoint?** Sim, e voltar a gravá-los nesses formatos. Documentos muito complexos podem perder alguns elementos (ver [Ficheiros do Microsoft Office](#ficheiros-do-microsoft-office)); o original nunca é alterado.
+
+**Porque é que o Windows mostra um aviso ao instalar?** O instalador ainda não tem assinatura digital. Confirme o ficheiro com o `SHA256SUMS.txt` e escolha **Executar mesmo assim**.
+
+**Posso instalar só alguns programas?** Sim, o instalador `.exe` deixa escolher. Volte a executá-lo para mudar a escolha.
+
+**Prefiro as ferramentas em cima, como no Office.** Clique no botão ⇆ no cabeçalho do painel até ficar em cima.
 
 ## Desenvolvimento
 
