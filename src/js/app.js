@@ -573,8 +573,8 @@
     mainCol.append(...[...view.children].filter((el) => el !== ribbon));
     const collapse = h('button', { type: 'button', class: 'inspector-toggle', title: 'Mostrar ou esconder as ferramentas (Ctrl+.)', 'aria-label': 'Mostrar ou esconder as ferramentas' }, MO.icon('sidebar'));
     collapse.addEventListener('click', () => toggleInspector(view));
-    const place = h('button', { type: 'button', class: 'inspector-toggle inspector-place', title: 'Mudar a posição das ferramentas (direita, esquerda, em cima)', 'aria-label': 'Mudar a posição das ferramentas' }, '⇆');
-    place.addEventListener('click', () => setToolbar({ right: 'left', left: 'top', top: 'right' }[toolbarPos()]));
+    const place = h('button', { type: 'button', class: 'inspector-toggle inspector-place', title: 'Posição das ferramentas: em cima, à direita ou à esquerda', 'aria-label': 'Mudar a posição das ferramentas' }, '⇆');
+    place.addEventListener('click', (e) => { e.stopPropagation(); placeMenu(place); });
     const head = h('div', { class: 'inspector-head' }, h('span', { class: 'inspector-title' }, 'Ferramentas'), h('kbd', { class: 'inspector-kbd', title: 'Paleta de comandos' }, 'Ctrl K'), place, collapse);
     ribbon.classList.add('inspector');
     ribbon.prepend(head);
@@ -590,8 +590,31 @@
 
   // Posição da barra de ferramentas: à direita (predefinida), à esquerda ou em cima.
   const TOOLBAR_LABEL = { right: 'à direita', left: 'à esquerda', top: 'em cima' };
+  // Pequeno menu para escolher a posição das ferramentas.
+  function placeMenu(anchor) {
+    const old = document.querySelector('.place-menu');
+    if (old) { old.remove(); return; }
+    const current = toolbarPos();
+    const menu = h('div', { class: 'place-menu', role: 'menu' },
+      h('div', { class: 'place-menu-title' }, 'Ferramentas'),
+      ...[['top', 'Em cima', '▭'], ['right', 'À direita', '▯'], ['left', 'À esquerda', '▯']].map(([pos, label, glyph]) => {
+        const item = h('button', { type: 'button', role: 'menuitemradio', 'aria-checked': String(pos === current), class: 'place-item' + (pos === current ? ' on' : ''), 'data-pos': pos },
+          h('span', { class: 'place-glyph place-' + pos }, glyph), label, pos === 'top' ? h('span', { class: 'place-hint' }, 'recomendado') : null);
+        item.addEventListener('click', () => { setToolbar(pos); menu.remove(); });
+        return item;
+      }));
+    document.body.append(menu);
+    const r = anchor.getBoundingClientRect();
+    menu.style.top = Math.min(window.innerHeight - menu.offsetHeight - 8, r.bottom + 6) + 'px';
+    menu.style.left = Math.max(8, Math.min(window.innerWidth - menu.offsetWidth - 8, r.right - menu.offsetWidth)) + 'px';
+    const close = (ev) => { if (!menu.contains(ev.target)) { menu.remove(); document.removeEventListener('pointerdown', close, true); document.removeEventListener('keydown', esc, true); } };
+    const esc = (ev) => { if (ev.key === 'Escape') { menu.remove(); document.removeEventListener('pointerdown', close, true); document.removeEventListener('keydown', esc, true); anchor.focus(); } };
+    document.addEventListener('pointerdown', close, true);
+    document.addEventListener('keydown', esc, true);
+    menu.querySelector('.on').focus();
+  }
   function toolbarPos() {
-    try { const v = localStorage.getItem('mo-toolbar'); return Object.hasOwn(TOOLBAR_LABEL, v) ? v : 'right'; } catch { return 'right'; }
+    try { const v = localStorage.getItem('mo-toolbar'); return Object.hasOwn(TOOLBAR_LABEL, v) ? v : 'top'; } catch { return 'top'; }
   }
   function setToolbar(pos, quiet) {
     if (!Object.hasOwn(TOOLBAR_LABEL, pos)) return;
