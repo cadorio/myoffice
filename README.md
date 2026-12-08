@@ -1,16 +1,23 @@
 # MyOffice
 
+[![Versão](https://img.shields.io/badge/vers%C3%A3o-1.29.0%20beta-1f7a5c)](https://github.com/cadorio/myoffice/releases) [![Plataformas](https://img.shields.io/badge/Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-33415c)](#instalação) [![Licença](https://img.shields.io/badge/licen%C3%A7a-Apache%202.0-blue)](LICENSE) [![Instaladores](https://github.com/cadorio/myoffice/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/cadorio/myoffice/actions/workflows/build.yml)
+
 **Suite de escritório para Windows, macOS e Linux: simples, privada e leve.**
 
 Dez programas independentes — **Texto, Folhas, Diapositivos, Desenho, Notas, Projetos, Imagem, PDF, Bases de dados e Assistente** — instalados de uma só vez. Os documentos ficam no seu computador: não é precisa conta, nuvem nem ligação à Internet. Abre e grava ficheiros do Word, Excel e PowerPoint, importa bases de dados do Access e trabalha diretamente em servidores MySQL, PostgreSQL e SQL Server. Tem um Assistente que funciona sem Internet e, se quiser, **IA online com créditos** que verifica o que responde.
 
 > **Versão beta.** As versões publicadas são de teste (pre-release): estão completas, mas ainda não foram usadas por muitas pessoas. Reporte o que encontrar em [Issues](https://github.com/cadorio/myoffice/issues).
 
-**[⬇ Descarregar MyOffice 1.29.0 para Windows (64 bits)](https://github.com/cadorio/myoffice/releases/download/v1.29.0/MyOffice-Setup-1.29.0.exe)**
+## ⬇ Descarregar
 
-Também disponível como [MSI para empresas](https://github.com/cadorio/myoffice/releases/download/v1.29.0/MyOffice-1.29.0-x64.msi) e [ZIP portátil](https://github.com/cadorio/myoffice/releases/download/v1.29.0/MyOffice-1.29.0-x64-portatil.zip) · [Somas SHA-256](https://github.com/cadorio/myoffice/releases/download/v1.29.0/SHA256SUMS.txt)
+| Sistema | Ficheiro recomendado | Outros formatos |
+| --- | --- | --- |
+| **Windows 10 / 11** | [Instalador (.exe)](https://github.com/cadorio/myoffice/releases/download/v1.29.0/MyOffice-Setup-1.29.0.exe) | [MSI para empresas](https://github.com/cadorio/myoffice/releases/download/v1.29.0/MyOffice-1.29.0-x64.msi) · [ZIP portátil](https://github.com/cadorio/myoffice/releases/download/v1.29.0/MyOffice-1.29.0-x64-portatil.zip) |
+| **macOS** (Apple Silicon M1–M4) | [DMG](https://github.com/cadorio/myoffice/releases/download/v1.29.0/MyOffice-1.29.0-mac-arm64.dmg) | [ZIP](https://github.com/cadorio/myoffice/releases/download/v1.29.0/MyOffice-1.29.0-mac-arm64.zip) |
+| **macOS** (Intel) | [DMG](https://github.com/cadorio/myoffice/releases/download/v1.29.0/MyOffice-1.29.0-mac-x64.dmg) | [ZIP](https://github.com/cadorio/myoffice/releases/download/v1.29.0/MyOffice-1.29.0-mac-x64.zip) |
+| **Linux** (Ubuntu, Debian, Mint) | [Pacote .deb](https://github.com/cadorio/myoffice/releases/download/v1.29.0/MyOffice-1.29.0-linux-amd64.deb) | [AppImage](https://github.com/cadorio/myoffice/releases/download/v1.29.0/MyOffice-1.29.0-linux-x86_64.AppImage) (outras distribuições) |
 
-**macOS:** [Apple Silicon (M1–M4)](https://github.com/cadorio/myoffice/releases/download/v1.29.0/MyOffice-1.29.0-mac-arm64.dmg) · [Intel](https://github.com/cadorio/myoffice/releases/download/v1.29.0/MyOffice-1.29.0-mac-x64.dmg) &nbsp;·&nbsp; **Linux:** [AppImage](https://github.com/cadorio/myoffice/releases/download/v1.29.0/MyOffice-1.29.0-linux-x86_64.AppImage) · [Ubuntu/Debian (.deb)](https://github.com/cadorio/myoffice/releases/download/v1.29.0/MyOffice-1.29.0-linux-amd64.deb)
+Gratuito e de código aberto. Somas SHA-256: [Windows](https://github.com/cadorio/myoffice/releases/download/v1.29.0/SHA256SUMS.txt) · [macOS](https://github.com/cadorio/myoffice/releases/download/v1.29.0/SHA256SUMS-mac.txt) · [Linux](https://github.com/cadorio/myoffice/releases/download/v1.29.0/SHA256SUMS-linux.txt)
 
 [Notas da versão](https://github.com/cadorio/myoffice/releases/tag/v1.29.0) · [Versões anteriores](https://github.com/cadorio/myoffice/releases) · [Reportar um problema](https://github.com/cadorio/myoffice/issues)
 
@@ -18,9 +25,9 @@ Também disponível como [MSI para empresas](https://github.com/cadorio/myoffice
 
 ## Começar em 1 minuto
 
-1. Descarregue o **instalador** acima e abra-o (no aviso do Windows, **Mais informações › Executar mesmo assim**).
-2. Escolha os programas que quer e conclua a instalação.
-3. Abra, por exemplo, **MyOffice Texto** no menu Iniciar: abre logo num documento em branco.
+1. Descarregue o ficheiro do seu sistema na tabela acima e instale-o ([passo a passo](#instalação)). No Windows, escolha os programas que quer.
+2. Abra, por exemplo, **MyOffice Texto** (menu Iniciar no Windows, Launchpad ou Dock no macOS, menu de aplicações no Linux): abre logo num documento em branco.
+3. As ferramentas estão em cima, por separadores. Prefere-as ao lado? Botão **⇆**.
 4. Não sabe onde está um botão? Carregue em **Ctrl+K** e escreva o que quer fazer. Tem dúvidas? Pergunte ao **Assistente**.
 
 ## Novidades
@@ -33,12 +40,6 @@ Também disponível como [MSI para empresas](https://github.com/cadorio/myoffice
 | **1.26** | Assistente mais inteligente: empréstimos, juros, regra de três, conversões e datas; percebe erros de escrita. 20 funções novas nas Folhas (PROCX, ÍNDICE, CORRESP, DATADIF, ORDEM, datas, texto, PGTO) |
 | **1.25** | Abre ficheiros do LibreOffice (ODT, ODS, ODP), RTF e Markdown, modelos e ficheiros com macros do Office (DOTX, XLSM, POTX…), TSV, GIF e BMP; o Texto exporta Markdown |
 | **1.24** | Melhor compatibilidade com o Office (Excel com cores e datas, listas encaixadas e tipos de letra no Word, subníveis e cores por palavra no PowerPoint) e barra de ferramentas à direita, à esquerda ou em cima |
-| **1.23** | Programa **Imagem**: camadas, ajustes, filtros, pincel, texto e remoção de fundo |
-| **1.22** | Desenho: mapas mentais com Tab/Ctrl+Enter, arrumação automática, guias inteligentes e envio para o Texto |
-| **1.21** | Ícones redesenhados |
-| **1.20** | PDF: preencher formulários, numerar páginas, marca de água, carimbos e resumo |
-| **1.19** | Bases de dados: trabalhar diretamente em MySQL, PostgreSQL e SQL Server |
-| **1.18** | IA online com créditos e verificação das respostas |
 
 Todas as versões em [Releases](https://github.com/cadorio/myoffice/releases).
 
@@ -62,7 +63,7 @@ Todas as versões em [Releases](https://github.com/cadorio/myoffice/releases).
 
 ## Um visual próprio
 
-O MyOffice não imita o Office. Em vez da faixa de separadores no topo, cada aplicação tem um **estúdio**:
+O MyOffice não imita o Office: cada aplicação é um **estúdio** limpo, com o documento como protagonista:
 
 - **O documento ao centro**, com espaço para trabalhar e sem barras a ocupar o ecrã.
 - **Ferramentas em cima**, numa faixa horizontal de altura fixa (o documento não salta ao mudar de separador). Quem preferir pode pô-las **à direita** ou **à esquerda**: botão ⇆ no cabeçalho das ferramentas (ou Ctrl+K › "Ferramentas à direita"); a escolha vale para todos os programas. Esconde-se com **Ctrl+.** quando precisa de mais espaço.
@@ -97,7 +98,7 @@ Tons calmos de verde e papel, com modo claro e escuro.
 - Estilos de título, tipos de letra, cores, listas, tabelas, ligações e imagens.
 - Cabeçalhos e rodapés com número da página e total de páginas, também no PDF e no DOCX.
 - Localizar e substituir, quebras de página e contagem de palavras com tempo de leitura.
-- Revisão ortográfica em português, quando o Windows a disponibiliza.
+- Revisão ortográfica em português no macOS, com o corretor do sistema (no Windows e no Linux ainda não: o corretor do Electron teria de descarregar dicionários da Internet).
 - **Gráficos** (Inserir › Gráfico): escolha o tipo e escreva ou cole os dados.
 - **Parágrafo**: espaçamento entre linhas (1,0 a 3,0), espaço antes e depois, avanço da primeira linha e **colunas** de texto (2 ou 3).
 - **Letra**: expoente e índice (x², H₂O), MAIÚSCULAS / minúsculas / Primeira Letra Maiúscula e **pincel de formatação**.
@@ -150,7 +151,7 @@ Tons calmos de verde e papel, com modo claro e escuro.
 - **Imagem como página**: uma fotografia ou digitalização (PNG/JPEG) passa a página do PDF; e **Página em PNG** guarda a página atual como imagem.
 - **Resumir** o PDF com o Assistente (ou com a IA online, se estiver ligada).
 - Guardar grava as alterações no próprio PDF (Ctrl+S) e anular/refazer funciona com Ctrl+Z e Ctrl+Y. Também exporta o texto do PDF.
-- Os ficheiros PDF abrem diretamente no MyOffice PDF a partir do Explorador do Windows.
+- Os ficheiros PDF abrem diretamente no MyOffice PDF a partir do Explorador do Windows ou do Finder.
 
 ### Bases de dados
 
@@ -261,7 +262,7 @@ Um editor de imagens simples, com o trabalho guardado num ficheiro `.moimg` que 
 - **Programas independentes**: Texto, Folhas, Diapositivos, Desenho, Notas, Projetos, Imagem, PDF, Bases de dados e Assistente abrem cada um na sua janela, com o seu atalho no menu Iniciar e a sua entrada na barra de tarefas, como o Word e o Excel. Cada programa abre logo num documento em branco (os modelos e os recentes estão em Ficheiro › Novo) e não há menu principal. Fechar um programa não fecha os outros, e cada um recupera o seu próprio trabalho. Cada programa tem o seu ícone no ambiente de trabalho; abrir o `MyOffice.exe` sem escolher o programa abre o último usado.
 - **Ferramentas** em cima por omissão, ou à direita ou à esquerda (botão ⇆), em secções. Ctrl+. esconde ou mostra o painel.
 - **Ctrl+K** abre a procura de comandos: escreva o que quer fazer.
-- Modo claro e escuro, que acompanha o Windows ou se escolhe na aplicação.
+- Modo claro e escuro, que acompanha o sistema ou se escolhe na aplicação.
 - Zoom de 50% a 200% em Texto, Folhas, Desenho, Notas e PDF.
 - **Recuperação automática**: se a aplicação fechar inesperadamente, oferece-se para recuperar o trabalho por guardar. As Notas também gravam sozinhas depois do primeiro Guardar.
 - Pré-visualizar impressão (Ctrl+Shift+P), imprimir (Ctrl+P) e exportar para PDF (Ctrl+Shift+E).
@@ -415,12 +416,12 @@ As datas escritas como `dd/mm/aaaa` entram nas contas: `=B2-A2` dá os dias entr
 ## Privacidade e segurança
 
 - **Sem rede por omissão:** a aplicação bloqueia todos os pedidos de rede e não abre páginas externas. As únicas exceções são as que o utilizador liga: as ligações a servidores de bases de dados e a **IA online**, que vem desligada, mostra para onde vai cada pedido e pode ser proibida pela empresa com `politicas.json`. Ambas são feitas pelo processo principal.
-- **Interface isolada:** corre em sandbox, sem acesso direto ao sistema; só o processo principal toca no disco, e apenas em ficheiros escolhidos nos diálogos do Windows.
+- **Interface isolada:** corre em sandbox, sem acesso direto ao sistema; só o processo principal toca no disco, e apenas em ficheiros escolhidos nos diálogos do sistema.
 - **Ficheiros abertos são limpos:** scripts, ligações perigosas e estilos capazes de imitar a interface são removidos antes de o conteúdo ser mostrado.
 - **Gravação segura:** os ficheiros são gravados primeiro numa cópia temporária, por isso uma falha a meio não corrompe o documento.
 - **CSV seguro:** o texto que outras folhas de cálculo executariam como fórmula é neutralizado na exportação.
 - **PDF seguro:** o leitor de PDF (pdf.js, versão atual) nunca executa código contido nos ficheiros.
-- **Servidores de bases de dados:** as palavras-passe guardadas são encriptadas pelo Windows; todas as instruções usam parâmetros, têm limite de tempo e as que alteram dados pedem confirmação.
+- **Servidores de bases de dados:** as palavras-passe guardadas são encriptadas pelo sistema (Windows, Porta-chaves do macOS ou keyring do Linux); todas as instruções usam parâmetros, têm limite de tempo e as que alteram dados pedem confirmação.
 
 **Ainda por fazer:** o instalador ainda não tem assinatura digital. O workflow já está preparado para o Azure Trusted Signing ou para um certificado PFX (ver [instruções de assinatura](docs/assinatura-windows.md)). Até lá, cada versão traz o `SHA256SUMS.txt` para confirmar que os ficheiros não foram alterados.
 
@@ -435,6 +436,7 @@ As datas escritas como `dd/mm/aaaa` entram nas contas: `=B2-A2` dá os dias entr
 - Do Access importam-se tabelas e dados; consultas, formulários, relatórios e macros não são convertidos, e ficheiros Access protegidos por palavra-passe não são suportados.
 - A ligação ao SQL Server ainda não foi testada com um servidor real. Nas tabelas do servidor não há diagrama de relações nem subformulários, e as perguntas em português não seguem ligações entre tabelas.
 - A IA online precisa do servidor de IA do MyOffice a funcionar (não vem com a aplicação; ver [docs/ia-online.md](docs/ia-online.md)).
+- Corretor ortográfico no Windows e no Linux (só existe no macOS).
 - Coautoria em tempo real e armazenamento na nuvem.
 - Correio eletrónico e calendário.
 - As versões para macOS e Linux são novas e ainda não foram testadas em computadores reais; no macOS ainda não há certificado da Apple (é preciso abrir com o botão direito na 1.ª vez). A escolha dos programas no instalador só existe no Windows.
@@ -447,7 +449,9 @@ As datas escritas como `dd/mm/aaaa` entram nas contas: `=B2-A2` dá os dias entr
 
 **Consigo abrir os meus ficheiros do Word, Excel e PowerPoint?** Sim, e voltar a gravá-los nesses formatos. Também abre ficheiros do LibreOffice (ODT, ODS, ODP), RTF e Markdown. Documentos muito complexos podem perder alguns elementos (ver [Ficheiros do Microsoft Office](#ficheiros-do-microsoft-office)); o original nunca é alterado.
 
-**Porque é que o Windows mostra um aviso ao instalar?** O instalador ainda não tem assinatura digital. Confirme o ficheiro com o `SHA256SUMS.txt` e escolha **Executar mesmo assim**.
+**Porque é que o Windows ou o macOS mostram um aviso ao instalar?** Os instaladores ainda não têm assinatura digital. Confirme o ficheiro com as somas SHA-256; no Windows escolha **Executar mesmo assim**, no macOS abra com o **botão direito › Abrir**.
+
+**Funciona em Mac e Linux?** Sim, desde a versão 1.29: DMG para Mac (Apple Silicon e Intel), .deb e AppImage para Linux. São versões novas, ainda pouco testadas.
 
 **Posso instalar só alguns programas?** Sim, o instalador `.exe` deixa escolher. Volte a executá-lo para mudar a escolha.
 
@@ -466,14 +470,14 @@ npm test           # testes do motor de fórmulas, do assistente, da IA online e
 MO_TEST_MYSQL=utilizador:senha@127.0.0.1:3306/base MO_TEST_PG=utilizador:senha@127.0.0.1:5432/base node test/dbserver-live.test.js   # testes com servidores reais (opcional)
 npm run server     # servidor de IA (contas e créditos); ver docs/ia-online.md
 npm run test:ui    # 57 testes da interface no browser: Texto, Folhas, Desenho, Notas, Projetos, Imagem, Bases de dados… (requer o Playwright)
-npm run dist:win   # cria o instalador Windows na pasta dist/
+npm run dist:win   # instaladores Windows na pasta dist/ (também dist:mac e dist:linux)
 npm run train:ai   # reconstrói o índice do Assistente depois de alterar este README
 npm run notices    # atualiza os avisos de licença de terceiros
 node tools/vendor-pdf.js   # atualiza as bibliotecas de PDF em src/vendor
 node tools/vendor-db.js    # atualiza o SQLite e o leitor de Access em src/vendor
 ```
 
-O workflow **Instalador Windows** do GitHub Actions corre os testes e cria o instalador em cada alteração ao `main`. Uma tag `vX.Y.Z` (com `v` minúsculo) publica também uma release com o instalador `.exe`, o MSI, o ZIP portátil e o `SHA256SUMS.txt`.
+O workflow **Instaladores** do GitHub Actions corre os testes e cria os instaladores de Windows, macOS e Linux em cada alteração ao `main`. Uma tag `vX.Y.Z` (com `v` minúsculo) publica também uma release com todos os ficheiros e as somas SHA-256.
 
 ### Estrutura
 
