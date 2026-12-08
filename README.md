@@ -6,11 +6,11 @@ Dez programas independentes — **Texto, Folhas, Diapositivos, Desenho, Notas, P
 
 > **Versão beta.** As versões publicadas são de teste (pre-release): estão completas, mas ainda não foram usadas por muitas pessoas. Reporte o que encontrar em [Issues](https://github.com/cadorio/myoffice/issues).
 
-**[⬇ Descarregar MyOffice 1.27.0 para Windows (64 bits)](https://github.com/cadorio/myoffice/releases/download/v1.27.0/MyOffice-Setup-1.27.0.exe)**
+**[⬇ Descarregar MyOffice 1.28.0 para Windows (64 bits)](https://github.com/cadorio/myoffice/releases/download/v1.28.0/MyOffice-Setup-1.28.0.exe)**
 
-Também disponível como [MSI para empresas](https://github.com/cadorio/myoffice/releases/download/v1.27.0/MyOffice-1.27.0-x64.msi) e [ZIP portátil](https://github.com/cadorio/myoffice/releases/download/v1.27.0/MyOffice-1.27.0-x64-portatil.zip) · [Somas SHA-256](https://github.com/cadorio/myoffice/releases/download/v1.27.0/SHA256SUMS.txt)
+Também disponível como [MSI para empresas](https://github.com/cadorio/myoffice/releases/download/v1.28.0/MyOffice-1.28.0-x64.msi) e [ZIP portátil](https://github.com/cadorio/myoffice/releases/download/v1.28.0/MyOffice-1.28.0-x64-portatil.zip) · [Somas SHA-256](https://github.com/cadorio/myoffice/releases/download/v1.28.0/SHA256SUMS.txt)
 
-[Notas da versão](https://github.com/cadorio/myoffice/releases/tag/v1.27.0) · [Versões anteriores](https://github.com/cadorio/myoffice/releases) · [Reportar um problema](https://github.com/cadorio/myoffice/issues)
+[Notas da versão](https://github.com/cadorio/myoffice/releases/tag/v1.28.0) · [Versões anteriores](https://github.com/cadorio/myoffice/releases) · [Reportar um problema](https://github.com/cadorio/myoffice/issues)
 
 ![MyOffice Bases de dados](docs/screenshots/bases-de-dados.png)
 
@@ -25,6 +25,7 @@ Também disponível como [MSI para empresas](https://github.com/cadorio/myoffice
 
 | Versão | O que trouxe |
 | --- | --- |
+| **1.28** | As ferramentas passam a estar em cima por omissão; menu ⇆ para escolher em cima, à direita ou à esquerda. Corrigidas secções cortadas e o documento a saltar com as ferramentas em cima |
 | **1.27** | Design mais cuidado: listas pendentes e separadores próprios, página com sombra de papel, barra de aplicações com indicador discreto, foco visível e barras de deslocamento finas |
 | **1.26** | Assistente mais inteligente: empréstimos, juros, regra de três, conversões e datas; percebe erros de escrita. 20 funções novas nas Folhas (PROCX, ÍNDICE, CORRESP, DATADIF, ORDEM, datas, texto, PGTO) |
 | **1.25** | Abre ficheiros do LibreOffice (ODT, ODS, ODP), RTF e Markdown, modelos e ficheiros com macros do Office (DOTX, XLSM, POTX…), TSV, GIF e BMP; o Texto exporta Markdown |
@@ -61,7 +62,7 @@ Todas as versões em [Releases](https://github.com/cadorio/myoffice/releases).
 O MyOffice não imita o Office. Em vez da faixa de separadores no topo, cada aplicação tem um **estúdio**:
 
 - **O documento ao centro**, com espaço para trabalhar e sem barras a ocupar o ecrã.
-- **Painel de ferramentas onde preferir**: à direita, à esquerda ou **em cima**, em faixa horizontal como o friso clássico. Muda-se com o botão ⇆ no cabeçalho do painel (ou Ctrl+K › "Ferramentas em cima"), e a escolha vale para todos os programas. Esconde-se com **Ctrl+.** quando precisa de mais espaço.
+- **Ferramentas em cima**, numa faixa horizontal de altura fixa (o documento não salta ao mudar de separador). Quem preferir pode pô-las **à direita** ou **à esquerda**: botão ⇆ no cabeçalho das ferramentas (ou Ctrl+K › "Ferramentas à direita"); a escolha vale para todos os programas. Esconde-se com **Ctrl+.** quando precisa de mais espaço.
 - **Cada programa na sua janela**: abre logo num documento em branco, sem menus pelo meio. Os modelos e os ficheiros recentes desse tipo estão em **Ficheiro › Novo**.
 - **Procura de comandos (Ctrl+K)**: escreva o que quer fazer, como "borda", "gráfico" ou "PDF", e carregue em Enter. Não precisa de saber onde está cada botão.
 
@@ -255,7 +256,7 @@ Um editor de imagens simples, com o trabalho guardado num ficheiro `.moimg` que 
 ### Em todas as aplicações
 
 - **Programas independentes**: Texto, Folhas, Diapositivos, Desenho, Notas, Projetos, Imagem, PDF, Bases de dados e Assistente abrem cada um na sua janela, com o seu atalho no menu Iniciar e a sua entrada na barra de tarefas, como o Word e o Excel. Cada programa abre logo num documento em branco (os modelos e os recentes estão em Ficheiro › Novo) e não há menu principal. Fechar um programa não fecha os outros, e cada um recupera o seu próprio trabalho. Cada programa tem o seu ícone no ambiente de trabalho; abrir o `MyOffice.exe` sem escolher o programa abre o último usado.
-- **Painel de ferramentas** à direita, à esquerda ou em cima (botão ⇆), em secções. Ctrl+. esconde ou mostra o painel.
+- **Ferramentas** em cima por omissão, ou à direita ou à esquerda (botão ⇆), em secções. Ctrl+. esconde ou mostra o painel.
 - **Ctrl+K** abre a procura de comandos: escreva o que quer fazer.
 - Modo claro e escuro, que acompanha o Windows ou se escolhe na aplicação.
 - Zoom de 50% a 200% em Texto, Folhas, Desenho, Notas e PDF.
@@ -286,16 +287,16 @@ Cada versão traz três formatos. Escolha um:
 
 | Ficheiro | Para quem |
 | --- | --- |
-| [`MyOffice-Setup-1.27.0.exe`](https://github.com/cadorio/myoffice/releases/download/v1.27.0/MyOffice-Setup-1.27.0.exe) | Uso pessoal. Assistente em português, com escolha dos programas; instala só para o utilizador atual, sem pedir administrador. |
-| [`MyOffice-1.27.0-x64.msi`](https://github.com/cadorio/myoffice/releases/download/v1.27.0/MyOffice-1.27.0-x64.msi) | Empresas. Instala para todos os utilizadores e pode ser distribuído por GPO, Intune ou `msiexec /i MyOffice-1.27.0-x64.msi /qn`. Instala todos os programas. |
-| [`MyOffice-1.27.0-x64-portatil.zip`](https://github.com/cadorio/myoffice/releases/download/v1.27.0/MyOffice-1.27.0-x64-portatil.zip) | Sem instalação. Extraia e abra `MyOffice.exe` (por exemplo, numa pen USB). Não cria atalhos nem associações. |
+| [`MyOffice-Setup-1.28.0.exe`](https://github.com/cadorio/myoffice/releases/download/v1.28.0/MyOffice-Setup-1.28.0.exe) | Uso pessoal. Assistente em português, com escolha dos programas; instala só para o utilizador atual, sem pedir administrador. |
+| [`MyOffice-1.28.0-x64.msi`](https://github.com/cadorio/myoffice/releases/download/v1.28.0/MyOffice-1.28.0-x64.msi) | Empresas. Instala para todos os utilizadores e pode ser distribuído por GPO, Intune ou `msiexec /i MyOffice-1.28.0-x64.msi /qn`. Instala todos os programas. |
+| [`MyOffice-1.28.0-x64-portatil.zip`](https://github.com/cadorio/myoffice/releases/download/v1.28.0/MyOffice-1.28.0-x64-portatil.zip) | Sem instalação. Extraia e abra `MyOffice.exe` (por exemplo, numa pen USB). Não cria atalhos nem associações. |
 
 1. Descarregue o formato que quer na [página de versões](https://github.com/cadorio/myoffice/releases/latest).
 2. Abra o ficheiro e siga o assistente de instalação, em português; é mostrada a licença Apache 2.0 antes de instalar.
 3. **Escolha os programas**: o instalador mostra uma lista com os dez programas, todos marcados. Desmarque os que não quer; ficam sem atalho e não aparecem na aplicação. Para mudar a escolha, volte a executar o instalador (a escolha anterior vem preenchida).
 4. **Aviso do Windows:** enquanto não houver assinatura digital, o SmartScreen mostra "O Windows protegeu o computador". Clique em **Mais informações** e depois em **Executar mesmo assim**.
 
-**Antivírus:** cada versão traz `SHA256SUMS.txt`. Confirme que o ficheiro descarregado é o original com `Get-FileHash .\MyOffice-Setup-1.27.0.exe` no PowerShell e compare o valor. Se o antivírus bloquear o MyOffice, é um falso positivo comum em programas novos sem assinatura; veja [docs/assinatura-windows.md](docs/assinatura-windows.md) para saber como o reportar.
+**Antivírus:** cada versão traz `SHA256SUMS.txt`. Confirme que o ficheiro descarregado é o original com `Get-FileHash .\MyOffice-Setup-1.28.0.exe` no PowerShell e compare o valor. Se o antivírus bloquear o MyOffice, é um falso positivo comum em programas novos sem assinatura; veja [docs/assinatura-windows.md](docs/assinatura-windows.md) para saber como o reportar.
 
 O instalador cria, no menu Iniciar (sem pasta) e no ambiente de trabalho, um atalho com ícone próprio para cada programa (MyOffice Texto, Folhas, Diapositivos, Desenho, Notas, Projetos, Imagem, PDF, Bases de dados e Assistente), cada um com a sua entrada na barra de tarefas. Não há menu inicial: abrir o `MyOffice.exe` diretamente (no ZIP portátil ou no MSI) abre o último programa usado. Os ficheiros `.modoc`, `.mosheet`, `.moslides`, `.modraw`, `.monotes`, `.moproj`, `.moimg` e `.modb` passam a abrir com o MyOffice; `.docx`, `.pptx` e `.pdf` ficam disponíveis em "Abrir com".
 
@@ -434,7 +435,7 @@ As datas escritas como `dd/mm/aaaa` entram nas contas: `=B2-A2` dá os dias entr
 
 **Posso instalar só alguns programas?** Sim, o instalador `.exe` deixa escolher. Volte a executá-lo para mudar a escolha.
 
-**Prefiro as ferramentas em cima, como no Office.** Clique no botão ⇆ no cabeçalho do painel até ficar em cima.
+**Prefiro as ferramentas ao lado.** Clique no botão ⇆ no cabeçalho das ferramentas e escolha À direita ou À esquerda.
 
 ## Desenvolvimento
 

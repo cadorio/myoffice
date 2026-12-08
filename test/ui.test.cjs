@@ -688,20 +688,21 @@ const cellText = (page, a) =>
     await page.waitForFunction(() => document.querySelector('#view-sheets') && document.querySelector('#view-sheets').textContent.includes('Resumo'));
   });
 
-  await test('Design: barra de ferramentas à direita, à esquerda ou em cima, e fica guardada', page, async () => {
+  await test('Design: ferramentas em cima por omissão; pode escolher à direita ou à esquerda', page, async () => {
     await go(page, 'writer');
     const inspectorBox = () => page.locator('#view-writer .ribbon.inspector').boundingBox();
     const pageBox = () => page.locator('#view-writer .studio-main').boundingBox();
-    await page.evaluate(() => MO.setToolbar('right', true));
-    assert.ok((await inspectorBox()).x > (await pageBox()).x, 'à direita');
-    await page.click('#view-writer .inspector-place');
-    assert.equal(await page.evaluate(() => document.body.dataset.toolbar), 'left');
-    assert.ok((await inspectorBox()).x < (await pageBox()).x, 'à esquerda');
-    await page.click('#view-writer .inspector-place');
-    assert.equal(await page.evaluate(() => document.body.dataset.toolbar), 'top');
-    const ib = await inspectorBox(), pb = await pageBox();
+    await page.evaluate(() => { localStorage.removeItem('mo-toolbar'); MO.setToolbar('top', true); });
+    let ib = await inspectorBox(), pb = await pageBox();
     assert.ok(ib.y < pb.y && ib.width > pb.width * 0.9, 'em cima, a toda a largura');
-    assert.equal(await page.evaluate(() => localStorage.getItem('mo-toolbar')), 'top');
+    const choose = async (pos) => { await page.click('#view-writer .inspector-place'); await page.click(`.place-menu .place-item[data-pos="${pos}"]`); };
+    await choose('right');
+    assert.equal(await page.evaluate(() => document.body.dataset.toolbar), 'right');
+    assert.ok((await inspectorBox()).x > (await pageBox()).x, 'à direita');
+    await choose('left');
+    assert.ok((await inspectorBox()).x < (await pageBox()).x, 'à esquerda');
+    assert.equal(await page.evaluate(() => localStorage.getItem('mo-toolbar')), 'left');
+    assert.equal(await page.locator('.place-menu').count(), 0, 'o menu fecha depois de escolher');
     await page.evaluate(() => MO.setToolbar('right', true));
   });
 

@@ -2630,3 +2630,32 @@ body:not([data-current="home"]) .rail-btn:hover .app-tile { filter: none; opacit
 .tool:has(> sup), .tool:has(> sub) { gap: 0; letter-spacing: 0; }
 .tool > sub { vertical-align: sub; position: relative; top: 3px; }
 .tool > sup { position: relative; top: -4px; }
+
+/* Menu da posição das ferramentas. */
+.place-menu { position: fixed; z-index: 1000; min-width: 200px; padding: 6px; border: 1px solid var(--studio-line, var(--line)); border-radius: 12px; background: var(--panel); box-shadow: 0 12px 32px rgba(20, 35, 28, .18); }
+.place-menu-title { padding: 6px 10px 4px; color: var(--studio-muted, var(--muted)); font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.place-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 0; border-radius: 8px; background: transparent; text-align: left; cursor: pointer; }
+.place-item:hover, .place-item:focus-visible { background: var(--hover); outline: none; }
+.place-item.on { background: color-mix(in srgb, var(--accent) 13%, transparent); color: var(--accent-ink); font-weight: 600; }
+.place-glyph { display: inline-block; width: 22px; height: 16px; border: 1.5px solid currentColor; border-radius: 3px; font-size: 0; position: relative; opacity: .8; }
+.place-glyph::after { content: ""; position: absolute; background: currentColor; border-radius: 1px; }
+.place-top::after { left: 2px; right: 2px; top: 2px; height: 3px; }
+.place-right::after { top: 2px; bottom: 2px; right: 2px; width: 5px; }
+.place-left::after { top: 2px; bottom: 2px; left: 2px; width: 5px; }
+.place-hint { margin-left: auto; color: var(--studio-muted, var(--muted)); font-size: 10px; font-weight: 500; }
+
+/* Ferramentas em cima: os botões de cada secção ficam lado a lado (antes ficavam em coluna e escondiam-se). */
+body[data-toolbar="top"] .inspector .ribbon-rows { flex-direction: column; gap: 4px; }
+body[data-toolbar="top"] .inspector .ribbon-row, body[data-toolbar="top"] .inspector .ribbon-row:has(> .tool.big) { width: auto; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 2px 4px; }
+body[data-toolbar="top"] .inspector .ribbon-group { max-width: 560px; }
+body[data-toolbar="top"] .inspector .tool.big { flex-direction: row; gap: 6px; padding: 4px 8px; white-space: nowrap; }
+/* Altura fixa: o documento não salta ao mudar de separador ou de seleção. */
+body[data-toolbar="top"] .inspector .ribbon-panel { height: 136px; }
+body[data-toolbar="top"] .inspector .ribbon-panel:has(.draw-props) { height: 150px; }
+body[data-toolbar="top"] .ribbon.inspector { max-height: none; }
+body[data-toolbar="top"] .inspector-collapsed .ribbon.inspector { max-height: 46px; }
+/* Desenho com as ferramentas em cima: o formulário de aspeto fica em colunas lado a lado. */
+body[data-toolbar="top"] .inspector .ribbon-group:has(.draw-props) { max-width: none; }
+body[data-toolbar="top"] .draw-node-props, body[data-toolbar="top"] .draw-link-props { grid-auto-flow: column; grid-template-rows: auto auto; grid-auto-columns: max-content; align-items: start; gap: 8px 22px; }
+body[data-toolbar="top"] .draw-props .draw-field select { min-width: 150px; }
+body[data-toolbar="top"] .draw-props .draw-row { gap: 10px; }
