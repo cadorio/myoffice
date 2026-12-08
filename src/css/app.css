@@ -2543,3 +2543,90 @@ body[data-toolbar="top"] .view.module.inspector-collapsed { grid-template-column
 body[data-toolbar="top"] .inspector-collapsed .ribbon.inspector { max-height: 46px; }
 body[data-toolbar="top"] .inspector-collapsed .inspector-head { flex-direction: row; }
 .inspector-place { font-size: 15px; }
+
+/* ---------- Acabamento (1.27): controlos, separadores, página e barra de aplicações ---------- */
+:root { --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236b766f' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); --ring: color-mix(in srgb, var(--accent) 24%, transparent); }
+:root[data-mode="dark"] { --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%239eaaa3' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+
+/* Listas pendentes com o mesmo aspeto em todo o lado. */
+.view select, .mo-dialog select, #backstage select {
+  appearance: none;
+  -webkit-appearance: none;
+  min-height: 32px;
+  padding: 5px 30px 5px 10px;
+  border: 1px solid var(--studio-line, var(--line));
+  border-radius: 9px;
+  background: var(--field) var(--chev) no-repeat right 11px center / 10px 6px;
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-color .12s, box-shadow .12s;
+}
+.view select:hover, .mo-dialog select:hover { border-color: var(--line-strong); }
+.view select:focus-visible, .mo-dialog select:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--ring); }
+.view input[type="text"]:focus-visible, .view input[type="number"]:focus-visible, .view input[type="search"]:focus-visible, .mo-dialog input:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--ring); }
+
+/* Separadores do painel: controlo segmentado, compacto. */
+.inspector .ribbon-tabs {
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 3px;
+  margin-bottom: 4px;
+  border-radius: 11px;
+  background: var(--studio-soft, var(--hover));
+}
+.inspector .ribbon-tab {
+  min-height: 28px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--studio-muted, var(--muted));
+  white-space: nowrap;
+}
+.inspector .ribbon-tab:hover { background: color-mix(in srgb, var(--panel) 70%, transparent); color: var(--ink); }
+.inspector .ribbon-tab.active { background: var(--panel); color: var(--ink); box-shadow: 0 1px 2px rgba(20, 35, 28, .12), 0 0 0 1px var(--studio-line, var(--line)); }
+:root[data-mode="dark"] .inspector .ribbon-tab.active { background: var(--hover); box-shadow: none; }
+
+/* Botões das ferramentas: estado ligado claro e foco visível. */
+.inspector .tool { min-width: 32px; min-height: 32px; }
+.inspector .tool.on, .inspector .tool[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent-ink); box-shadow: none; border-color: transparent; }
+.tool sup, .tool sub { font-size: 9px; margin-left: 1px; }
+.tool:focus-visible, .btn:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--ring); }
+
+/* Títulos das secções do painel. */
+.inspector .ribbon-label { color: var(--studio-muted, var(--muted)); font-size: 10px; font-weight: 700; letter-spacing: .08em; }
+
+/* A página parece papel: sombra suave em camadas. */
+.page { box-shadow: 0 0 0 1px rgba(20, 35, 28, .05), 0 2px 4px rgba(20, 35, 28, .05), 0 12px 32px rgba(20, 35, 28, .08); border-radius: 2px; }
+:root[data-mode="dark"] .page { box-shadow: 0 0 0 1px rgba(0, 0, 0, .4), 0 12px 32px rgba(0, 0, 0, .45); }
+
+/* Barra de aplicações: indicador discreto em vez do anel. */
+.rail-btn { position: relative; }
+:root body:not([data-current="home"]) .rail-btn.active { color: inherit; background: color-mix(in srgb, var(--accent) 13%, transparent); box-shadow: none; }
+body:not([data-current="home"]) .rail-btn.active::after {
+  content: "";
+  position: absolute;
+  left: -8px;
+  top: 11px;
+  bottom: 11px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--accent);
+}
+body:not([data-current="home"]) .rail-btn:not(.active) .app-tile { filter: saturate(.85); opacity: .92; }
+body:not([data-current="home"]) .rail-btn:hover .app-tile { filter: none; opacity: 1; transform: translateY(-1px); }
+.rail-btn .app-tile { transition: transform .15s, filter .15s, opacity .15s; }
+
+/* Título do documento mais legível. */
+#doc-title { color: var(--studio-ink, var(--ink)); font-weight: 600; }
+
+/* Barras de deslocamento finas. */
+.view *::-webkit-scrollbar { width: 10px; height: 10px; }
+.view *::-webkit-scrollbar-thumb { border: 3px solid transparent; border-radius: 10px; background: color-mix(in srgb, var(--ink) 22%, transparent) padding-box; }
+.view *::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--ink) 35%, transparent); }
+.view *::-webkit-scrollbar-track { background: transparent; }
+
+@media (prefers-reduced-motion: reduce) { .rail-btn .app-tile { transition: none; } }
+.tool:has(> sup), .tool:has(> sub) { gap: 0; letter-spacing: 0; }
+.tool > sub { vertical-align: sub; position: relative; top: 3px; }
+.tool > sup { position: relative; top: -4px; }
