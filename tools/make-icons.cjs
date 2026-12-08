@@ -1,4 +1,4 @@
-// Gera build/icons/<programa>.ico (16–256 px) a partir dos SVG em src/assets.
+// Gera build/icons/<programa>.ico (16–256 px) e <programa>.png (256 px, Linux) a partir dos SVG em src/assets.
 // Uso: node tools/make-icons.cjs  (precisa do Playwright)
 const fs = require('fs');
 const path = require('path');
@@ -52,6 +52,8 @@ function ico(pngs) {
       pngs.push([size, await page.screenshot({ omitBackground: true })]);
     }
     fs.writeFileSync(path.join(ROOT, 'build', 'icons', id + '.ico'), ico(pngs));
+    // PNG de 256 px para os atalhos de cada programa no Linux.
+    fs.writeFileSync(path.join(ROOT, 'build', 'icons', id + '.png'), pngs[pngs.length - 1][1]);
   }
   // Ícone principal (build/icon.ico) a partir de build/icon.png: o MSI e o executável usam-no.
   const png = fs.readFileSync(path.join(ROOT, 'build', 'icon.png')).toString('base64');

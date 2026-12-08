@@ -1,6 +1,6 @@
 {
   "name": "myoffice",
-  "version": "1.28.0",
+  "version": "1.29.0",
   "private": true,
   "description": "Suite de escritório local com texto, folhas de cálculo, apresentações, desenho vetorial e assistente independente.",
   "main": "main.js",
@@ -19,7 +19,9 @@
     "train:ai": "node tools/train-ai.js",
     "license": "node tools/license.js",
     "test:ui": "node test/ui.test.cjs",
-    "server": "node server/gateway.js"
+    "server": "node server/gateway.js",
+    "dist:mac": "electron-builder --mac --publish never",
+    "dist:linux": "electron-builder --linux --publish never"
   },
   "build": {
     "appId": "com.github.cadorio.myoffice",
@@ -183,10 +185,73 @@
         "from": "build/icons",
         "to": "icons",
         "filter": [
-          "*.ico"
+          "*.ico",
+          "*.png"
         ]
       }
-    ]
+    ],
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "category": "public.app-category.productivity",
+      "icon": "build/icon.png",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "artifactName": "MyOffice-${version}-mac-${arch}.${ext}",
+      "extendInfo": {
+        "CFBundleDevelopmentRegion": "pt-PT",
+        "NSHumanReadableCopyright": "Licença Apache 2.0"
+      }
+    },
+    "dmg": {
+      "title": "MyOffice ${version}",
+      "artifactName": "MyOffice-${version}-mac-${arch}.${ext}"
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "category": "Office",
+      "icon": "build/icon.png",
+      "maintainer": "MyOffice <noreply@github.com>",
+      "synopsis": "Suite de escritório simples, privada e leve",
+      "description": "Texto, Folhas, Diapositivos, Desenho, Notas, Projetos, Imagem, PDF, Bases de dados e Assistente.",
+      "artifactName": "MyOffice-${version}-linux-${arch}.${ext}",
+      "executableName": "myoffice"
+    },
+    "deb": {
+      "artifactName": "MyOffice-${version}-linux-${arch}.${ext}",
+      "packageName": "myoffice"
+    },
+    "appImage": {
+      "artifactName": "MyOffice-${version}-linux-${arch}.${ext}"
+    }
   },
   "devDependencies": {
     "buffer": "6.0.3",
