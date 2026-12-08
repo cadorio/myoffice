@@ -1564,8 +1564,8 @@
     },
 
     load(text, ext) {
-      const data = ext === 'pptx' ? { slides: MO.OOXML.importPptx(text) } : JSON.parse(text);
-      if (ext !== 'pptx' && (!data || data.format !== 'myoffice-slides')) throw new Error('Formato inválido');
+      const data = ext === 'pptx' ? { slides: MO.OOXML.importPptx(text) } : ext === 'odp' ? { slides: MO.Formats.importOdp(text) } : JSON.parse(text);
+      if (ext !== 'pptx' && ext !== 'odp' && (!data || data.format !== 'myoffice-slides')) throw new Error('Formato inválido');
       const next = cleanSlides(data.slides);
       this.newDoc();
       theme = T.slideLook(T.byId(data.theme), data.variant);

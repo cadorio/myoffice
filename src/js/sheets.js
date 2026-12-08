@@ -1896,6 +1896,10 @@
         const book = MO.OOXML.importXlsx(text, ROWS, COLS);
         nextSheets = normalizedSheets(book.sheets);
         clipped = book.clipped;
+      } else if (ext === 'ods') {
+        const book = MO.Formats.importOds(text, ROWS, COLS);
+        nextSheets = normalizedSheets(book.sheets);
+        clipped = book.clipped;
       } else if (ext === 'csv') {
         parseCSV(text).forEach((row, r) =>
           row.forEach((value, c) => {

@@ -12,7 +12,9 @@ const fsSync = require('fs');
 const NATIVE_EXT = ['modoc', 'mosheet', 'moslides', 'modraw', 'monotes', 'moproj', 'moimg', 'pdf', 'modb'];
 // Formatos do Word, Excel e PowerPoint: são binários (ZIP) e convertidos na interface.
 const BINARY_EXT = ['docx', 'xlsx', 'pptx', 'pdf', 'modb', 'accdb', 'mdb', 'png', 'jpg', 'jpeg', 'webp'];
-const OPEN_EXT = [...NATIVE_EXT, ...BINARY_EXT, 'html', 'htm', 'txt', 'csv'];
+// Só para abrir: OpenDocument, modelos e ficheiros com macros do Office, GIF e BMP.
+const BINARY_OPEN = [...BINARY_EXT, 'docm', 'dotx', 'dotm', 'xlsm', 'xltx', 'xltm', 'pptm', 'potx', 'potm', 'ppsx', 'ppsm', 'odt', 'ods', 'odp', 'gif', 'bmp'];
+const OPEN_EXT = [...NATIVE_EXT, ...BINARY_OPEN, 'html', 'htm', 'txt', 'csv', 'tsv', 'tab', 'rtf', 'md', 'markdown'];
 const MAX_FILE_BYTES = 64 * 1024 * 1024;
 const MAX_RECENT = 8;
 const APP_ROOT = path.join(__dirname, 'src') + path.sep;
@@ -21,7 +23,7 @@ const APP_ROOT = path.join(__dirname, 'src') + path.sep;
 // 'home' é o ecrã inicial; os restantes são os programas.
 const APPS = ['home', 'writer', 'sheets', 'slides', 'draw', 'notes', 'projects', 'image', 'pdf', 'db', 'assistant'];
 const APP_TITLE = { home: 'MyOffice', writer: 'MyOffice Texto', sheets: 'MyOffice Folhas', slides: 'MyOffice Diapositivos', draw: 'MyOffice Desenho', notes: 'MyOffice Notas', projects: 'MyOffice Projetos', image: 'MyOffice Imagem', pdf: 'MyOffice PDF', db: 'MyOffice Bases de dados', assistant: 'MyOffice Assistente' };
-const EXT_APP = { modoc: 'writer', docx: 'writer', html: 'writer', htm: 'writer', txt: 'writer', mosheet: 'sheets', xlsx: 'sheets', csv: 'sheets', moslides: 'slides', pptx: 'slides', modraw: 'draw', monotes: 'notes', moproj: 'projects', moimg: 'image', png: 'image', jpg: 'image', jpeg: 'image', webp: 'image', pdf: 'pdf', modb: 'db', accdb: 'db', mdb: 'db' };
+const EXT_APP = { modoc: 'writer', docx: 'writer', docm: 'writer', dotx: 'writer', dotm: 'writer', odt: 'writer', rtf: 'writer', md: 'writer', markdown: 'writer', xlsm: 'sheets', xltx: 'sheets', xltm: 'sheets', ods: 'sheets', tsv: 'sheets', tab: 'sheets', pptm: 'slides', potx: 'slides', potm: 'slides', ppsx: 'slides', ppsm: 'slides', odp: 'slides', gif: 'image', bmp: 'image', html: 'writer', htm: 'writer', txt: 'writer', mosheet: 'sheets', xlsx: 'sheets', csv: 'sheets', moslides: 'slides', pptx: 'slides', modraw: 'draw', monotes: 'notes', moproj: 'projects', moimg: 'image', png: 'image', jpg: 'image', jpeg: 'image', webp: 'image', pdf: 'pdf', modb: 'db', accdb: 'db', mdb: 'db' };
 const windows = new Map(); // app -> { win, dirty, ready, queue }
 let pendingFile = null;
 let pendingView = null;
@@ -115,7 +117,7 @@ async function readDocument(p) {
   try {
     const stat = await fs.stat(p);
     if (stat.size > MAX_FILE_BYTES) return { error: 'O ficheiro é demasiado grande.' };
-    const content = BINARY_EXT.includes(extOf(p)) ? new Uint8Array(await fs.readFile(p)) : await fs.readFile(p, 'utf8');
+    const content = BINARY_OPEN.includes(extOf(p)) ? new Uint8Array(await fs.readFile(p)) : await fs.readFile(p, 'utf8');
     approvedPaths.add(p);
     await addRecent(p);
     return { path: p, name: path.basename(p), content };
@@ -382,7 +384,7 @@ async function clearDrafts(id) {
   }
 }
 
-const SAVE_EXT = [...NATIVE_EXT, ...BINARY_EXT, 'html', 'txt', 'csv', 'svg'];
+const SAVE_EXT = [...NATIVE_EXT, ...BINARY_EXT, 'html', 'txt', 'csv', 'svg', 'md'];
 // Formatos gravados como bytes (os restantes são texto).
 const BINARY_SAVE = [...BINARY_EXT];
 function cleanExt(filters) {
@@ -503,7 +505,9 @@ function registerIpc() {
         { name: 'Documentos MyOffice', extensions: NATIVE_EXT },
         { name: 'PDF', extensions: ['pdf'] },
         { name: 'Bases de dados (MyOffice, Access)', extensions: ['modb', 'accdb', 'mdb'] },
-        { name: 'Word, Excel e PowerPoint', extensions: ['docx', 'xlsx', 'pptx'] }
+        { name: 'Word, Excel e PowerPoint', extensions: ['docx', 'docm', 'dotx', 'xlsx', 'xlsm', 'xltx', 'pptx', 'pptm', 'potx', 'ppsx'] },
+        { name: 'LibreOffice (OpenDocument)', extensions: ['odt', 'ods', 'odp'] },
+        { name: 'Outros documentos (RTF, Markdown)', extensions: ['rtf', 'md', 'markdown'] }
       ]
     });
     if (res.canceled || !res.filePaths[0]) return null;
