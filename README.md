@@ -6,11 +6,11 @@ Dez programas independentes — **Texto, Folhas, Diapositivos, Desenho, Notas, P
 
 > **Versão beta.** As versões publicadas são de teste (pre-release): estão completas, mas ainda não foram usadas por muitas pessoas. Reporte o que encontrar em [Issues](https://github.com/cadorio/myoffice/issues).
 
-**[⬇ Descarregar MyOffice 1.24.0 para Windows (64 bits)](https://github.com/cadorio/myoffice/releases/download/v1.24.0/MyOffice-Setup-1.24.0.exe)**
+**[⬇ Descarregar MyOffice 1.25.0 para Windows (64 bits)](https://github.com/cadorio/myoffice/releases/download/v1.25.0/MyOffice-Setup-1.25.0.exe)**
 
-Também disponível como [MSI para empresas](https://github.com/cadorio/myoffice/releases/download/v1.24.0/MyOffice-1.24.0-x64.msi) e [ZIP portátil](https://github.com/cadorio/myoffice/releases/download/v1.24.0/MyOffice-1.24.0-x64-portatil.zip) · [Somas SHA-256](https://github.com/cadorio/myoffice/releases/download/v1.24.0/SHA256SUMS.txt)
+Também disponível como [MSI para empresas](https://github.com/cadorio/myoffice/releases/download/v1.25.0/MyOffice-1.25.0-x64.msi) e [ZIP portátil](https://github.com/cadorio/myoffice/releases/download/v1.25.0/MyOffice-1.25.0-x64-portatil.zip) · [Somas SHA-256](https://github.com/cadorio/myoffice/releases/download/v1.25.0/SHA256SUMS.txt)
 
-[Notas da versão](https://github.com/cadorio/myoffice/releases/tag/v1.24.0) · [Versões anteriores](https://github.com/cadorio/myoffice/releases) · [Reportar um problema](https://github.com/cadorio/myoffice/issues)
+[Notas da versão](https://github.com/cadorio/myoffice/releases/tag/v1.25.0) · [Versões anteriores](https://github.com/cadorio/myoffice/releases) · [Reportar um problema](https://github.com/cadorio/myoffice/issues)
 
 ![MyOffice Bases de dados](docs/screenshots/bases-de-dados.png)
 
@@ -25,6 +25,7 @@ Também disponível como [MSI para empresas](https://github.com/cadorio/myoffice
 
 | Versão | O que trouxe |
 | --- | --- |
+| **1.25** | Abre ficheiros do LibreOffice (ODT, ODS, ODP), RTF e Markdown, modelos e ficheiros com macros do Office (DOTX, XLSM, POTX…), TSV, GIF e BMP; o Texto exporta Markdown |
 | **1.24** | Melhor compatibilidade com o Office (Excel com cores e datas, listas encaixadas e tipos de letra no Word, subníveis e cores por palavra no PowerPoint) e barra de ferramentas à direita, à esquerda ou em cima |
 | **1.23** | Programa **Imagem**: camadas, ajustes, filtros, pincel, texto e remoção de fundo |
 | **1.22** | Desenho: mapas mentais com Tab/Ctrl+Enter, arrumação automática, guias inteligentes e envio para o Texto |
@@ -283,16 +284,16 @@ Cada versão traz três formatos. Escolha um:
 
 | Ficheiro | Para quem |
 | --- | --- |
-| [`MyOffice-Setup-1.24.0.exe`](https://github.com/cadorio/myoffice/releases/download/v1.24.0/MyOffice-Setup-1.24.0.exe) | Uso pessoal. Assistente em português, com escolha dos programas; instala só para o utilizador atual, sem pedir administrador. |
-| [`MyOffice-1.24.0-x64.msi`](https://github.com/cadorio/myoffice/releases/download/v1.24.0/MyOffice-1.24.0-x64.msi) | Empresas. Instala para todos os utilizadores e pode ser distribuído por GPO, Intune ou `msiexec /i MyOffice-1.24.0-x64.msi /qn`. Instala todos os programas. |
-| [`MyOffice-1.24.0-x64-portatil.zip`](https://github.com/cadorio/myoffice/releases/download/v1.24.0/MyOffice-1.24.0-x64-portatil.zip) | Sem instalação. Extraia e abra `MyOffice.exe` (por exemplo, numa pen USB). Não cria atalhos nem associações. |
+| [`MyOffice-Setup-1.25.0.exe`](https://github.com/cadorio/myoffice/releases/download/v1.25.0/MyOffice-Setup-1.25.0.exe) | Uso pessoal. Assistente em português, com escolha dos programas; instala só para o utilizador atual, sem pedir administrador. |
+| [`MyOffice-1.25.0-x64.msi`](https://github.com/cadorio/myoffice/releases/download/v1.25.0/MyOffice-1.25.0-x64.msi) | Empresas. Instala para todos os utilizadores e pode ser distribuído por GPO, Intune ou `msiexec /i MyOffice-1.25.0-x64.msi /qn`. Instala todos os programas. |
+| [`MyOffice-1.25.0-x64-portatil.zip`](https://github.com/cadorio/myoffice/releases/download/v1.25.0/MyOffice-1.25.0-x64-portatil.zip) | Sem instalação. Extraia e abra `MyOffice.exe` (por exemplo, numa pen USB). Não cria atalhos nem associações. |
 
 1. Descarregue o formato que quer na [página de versões](https://github.com/cadorio/myoffice/releases/latest).
 2. Abra o ficheiro e siga o assistente de instalação, em português; é mostrada a licença Apache 2.0 antes de instalar.
 3. **Escolha os programas**: o instalador mostra uma lista com os dez programas, todos marcados. Desmarque os que não quer; ficam sem atalho e não aparecem na aplicação. Para mudar a escolha, volte a executar o instalador (a escolha anterior vem preenchida).
 4. **Aviso do Windows:** enquanto não houver assinatura digital, o SmartScreen mostra "O Windows protegeu o computador". Clique em **Mais informações** e depois em **Executar mesmo assim**.
 
-**Antivírus:** cada versão traz `SHA256SUMS.txt`. Confirme que o ficheiro descarregado é o original com `Get-FileHash .\MyOffice-Setup-1.24.0.exe` no PowerShell e compare o valor. Se o antivírus bloquear o MyOffice, é um falso positivo comum em programas novos sem assinatura; veja [docs/assinatura-windows.md](docs/assinatura-windows.md) para saber como o reportar.
+**Antivírus:** cada versão traz `SHA256SUMS.txt`. Confirme que o ficheiro descarregado é o original com `Get-FileHash .\MyOffice-Setup-1.25.0.exe` no PowerShell e compare o valor. Se o antivírus bloquear o MyOffice, é um falso positivo comum em programas novos sem assinatura; veja [docs/assinatura-windows.md](docs/assinatura-windows.md) para saber como o reportar.
 
 O instalador cria, no menu Iniciar (sem pasta) e no ambiente de trabalho, um atalho com ícone próprio para cada programa (MyOffice Texto, Folhas, Diapositivos, Desenho, Notas, Projetos, Imagem, PDF, Bases de dados e Assistente), cada um com a sua entrada na barra de tarefas. Não há menu inicial: abrir o `MyOffice.exe` diretamente (no ZIP portátil ou no MSI) abre o último programa usado. Os ficheiros `.modoc`, `.mosheet`, `.moslides`, `.modraw`, `.monotes`, `.moproj`, `.moimg` e `.modb` passam a abrir com o MyOffice; `.docx`, `.pptx` e `.pdf` ficam disponíveis em "Abrir com".
 
@@ -302,7 +303,7 @@ O instalador cria, no menu Iniciar (sem pasta) e no ambiente de trabalho, um ata
 
 ## Ficheiros do Microsoft Office
 
-O MyOffice abre e exporta `.docx`, `.xlsx` e `.pptx`. Ao abrir um destes ficheiros, avisa sobre o que pode não ser convertido e guarda a conversão num ficheiro próprio; **o original nunca é alterado**.
+O MyOffice abre e exporta `.docx`, `.xlsx` e `.pptx`, e abre também os formatos do LibreOffice, RTF e Markdown ([outros formatos](#outros-formatos)). Ao abrir um destes ficheiros, avisa sobre o que pode não ser convertido e guarda a conversão num ficheiro próprio; **o original nunca é alterado**.
 
 A conversão cobre o conteúdo e a formatação mais comuns, mas **não substitui o Microsoft Office** em documentos complexos:
 
@@ -311,6 +312,20 @@ A conversão cobre o conteúdo e a formatação mais comuns, mas **não substitu
 | **DOCX** | Títulos, parágrafos, alinhamento, espaçamentos e avanços, formatação de caracteres (incluindo expoente e índice), **tipos de letra**, listas **com vários níveis**, tabelas com células unidas, cabeçalho de tabela e cor das células, ligações, imagens, quebras de página, cabeçalho, rodapé, campos de página, **comentários, notas de rodapé, alterações controladas, configuração da página e colunas** (nos dois sentidos) | Caixas de texto e formas; marca de água; aspeto das caixas de destaque, legendas e letra capital (fica o texto); texto à volta das imagens (exportadas em linha); cabeçalhos e rodapés complexos; a formatação dos comentários e das notas (fica só o texto) |
 | **XLSX** | Até 100 folhas: valores, fórmulas (incluindo **referências a outras folhas**, como `Dados!A1`), estilos básicos, alinhamento, formatos de número e moeda, gráficos de colunas, barras, linhas, área, circular, anel e dispersão (com várias séries), bordas, células unidas, larguras de coluna, painéis fixos e **formatação condicional** (maior/menor que, entre, igual, contém texto, escala de cores) | Tabelas dinâmicas, gráficos avançados, alguns estilos, regras condicionais com fórmulas; funções não suportadas mostram `#NOME?` |
 | **PPTX** | Texto e posição das caixas, listas **com subníveis**, **cores diferentes dentro da mesma frase**, imagens, retângulos e elipses, **tabelas**, **cores do tema** do PowerPoint, fundo de cor ou **imagem**, notas do orador, transições e efeitos de entrada simples | Animações complexas, gráficos, SmartArt, células unidas e formatação dentro das tabelas |
+
+### Outros formatos
+
+| Formato | Abre em | O que é convertido |
+| --- | --- | --- |
+| **ODT** (LibreOffice Writer) | Texto | Títulos, parágrafos, alinhamento, negrito, itálico, sublinhado, rasurado, cores, realce, tipos de letra, listas, tabelas com células unidas, imagens, ligações, cabeçalho e rodapé |
+| **ODS** (LibreOffice Calc) | Folhas | Várias folhas, valores, fórmulas (convertidas da notação ODF), datas, percentagens, moeda, negrito, cores, alinhamento e células unidas. Gráficos não |
+| **ODP** (LibreOffice Impress) | Diapositivos | Caixas de texto com listas e subníveis, cores, imagens, retângulos e elipses, tabelas, fundo e notas do orador |
+| **RTF** | Texto | Parágrafos, alinhamento, negrito, itálico, sublinhado, rasurado, expoente e índice, cores e listas (as tabelas ficam como texto) |
+| **Markdown** (`.md`) | Texto | Títulos, ênfase, código, ligações, listas com níveis, tabelas e citações. O Texto também **exporta** para Markdown |
+| **DOCM, DOTX, XLSM, XLTX, PPTM, POTX, PPSX** | Texto, Folhas, Diapositivos | Como DOCX, XLSX e PPTX; as macros são ignoradas e nunca executadas |
+| **TSV**, **GIF**, **BMP** | Folhas, Imagem | Valores separados por tabulação; imagens |
+
+Estes formatos são só de abertura (exceto o Markdown): ao guardar, o MyOffice usa o seu formato ou exporta para Word, Excel, PowerPoint ou PDF.
 
 As imagens WebP são convertidas para PNG, para poderem seguir em DOCX e PPTX. Os ficheiros exportados foram verificados com o LibreOffice e com as bibliotecas python-docx, openpyxl e python-pptx; **ainda não foram testados no Microsoft Office**.
 
@@ -403,7 +418,7 @@ Também existem funções de estatística (mediana, moda, desvio padrão e vari�
 
 **Preciso de Internet?** Não. Tudo funciona sem ligação; a Internet só é usada se ligar a IA online ou um servidor de bases de dados.
 
-**Consigo abrir os meus ficheiros do Word, Excel e PowerPoint?** Sim, e voltar a gravá-los nesses formatos. Documentos muito complexos podem perder alguns elementos (ver [Ficheiros do Microsoft Office](#ficheiros-do-microsoft-office)); o original nunca é alterado.
+**Consigo abrir os meus ficheiros do Word, Excel e PowerPoint?** Sim, e voltar a gravá-los nesses formatos. Também abre ficheiros do LibreOffice (ODT, ODS, ODP), RTF e Markdown. Documentos muito complexos podem perder alguns elementos (ver [Ficheiros do Microsoft Office](#ficheiros-do-microsoft-office)); o original nunca é alterado.
 
 **Porque é que o Windows mostra um aviso ao instalar?** O instalador ainda não tem assinatura digital. Confirme o ficheiro com o `SHA256SUMS.txt` e escolha **Executar mesmo assim**.
 
@@ -423,7 +438,7 @@ npm start          # abre a aplicação
 npm test           # testes do motor de fórmulas, do assistente, da IA online e do servidor de créditos, das licenças e das ligações a servidores
 MO_TEST_MYSQL=utilizador:senha@127.0.0.1:3306/base MO_TEST_PG=utilizador:senha@127.0.0.1:5432/base node test/dbserver-live.test.js   # testes com servidores reais (opcional)
 npm run server     # servidor de IA (contas e créditos); ver docs/ia-online.md
-npm run test:ui    # 56 testes da interface no browser: Texto, Folhas, Desenho, Notas, Projetos, Imagem, Bases de dados… (requer o Playwright)
+npm run test:ui    # 57 testes da interface no browser: Texto, Folhas, Desenho, Notas, Projetos, Imagem, Bases de dados… (requer o Playwright)
 npm run dist:win   # cria o instalador Windows na pasta dist/
 npm run train:ai   # reconstrói o índice do Assistente depois de alterar este README
 npm run notices    # atualiza os avisos de licença de terceiros
@@ -460,6 +475,7 @@ server/gateway.js  Servidor de IA: contas, créditos, limites e fornecedores
   js/charts.js     Motor de gráficos (Folhas, Texto e Diapositivos)
   js/formula.js    Motor de fórmulas
   js/ooxml.js      Conversão DOCX, XLSX e PPTX
+  js/formats.js    Abrir ODT, ODS, ODP, RTF e Markdown; exportar Markdown
   js/themes.js     Temas partilhados
   js/assistant.js  Assistente: guias, fórmulas, rascunhos e análises
   vendor/          pdf.js, pdf-lib, sql.js, mdb-reader e fflate (gerados pelas ferramentas)

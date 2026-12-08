@@ -641,6 +641,53 @@ const cellText = (page, a) =>
     assert.notEqual(r.slide.color, '#c62828');
   });
 
+  await test('Compatibilidade: LibreOffice (ODT, ODS, ODP), RTF e Markdown abrem; o Texto exporta Markdown', page, async () => {
+    const read = (n) => [...require('fs').readFileSync(require('path').join(__dirname, 'fixtures', n))];
+    const r = await page.evaluate(([odt, ods, odp, rtf, md]) => {
+      const X = MO.Formats;
+      const d = X.importOdt(new Uint8Array(odt));
+      const x = X.importOds(new Uint8Array(ods), 1000, 52);
+      const p = X.importOdp(new Uint8Array(odp));
+      const rt = X.importRtf(new TextDecoder('latin1').decode(new Uint8Array(rtf)));
+      const mdHtml = X.importMarkdown(new TextDecoder().decode(new Uint8Array(md)));
+      const div = document.createElement('div'); div.innerHTML = mdHtml;
+      return { d, names: x.sheets.map((s) => s.name), cells: x.sheets[0].cells, body: p[1].els.find((e) => e.role === 'body'), images: p[2].els.filter((e) => e.type === 'image').length, rt, mdHtml, back: X.exportMarkdown(div), formula: X.odsFormula("of:=SUM([.A1:.B2];['Folha 2'.C3])"), alias: X.convert('xlsm', 1) };
+    }, [read('teste.odt'), read('teste.ods'), read('teste.odp'), read('teste.rtf'), read('teste.md')]);
+    // ODT: formatação, ligação, listas, tabela com células unidas, imagem, cabeçalho.
+    assert.match(r.d.html, /<b>Negrito <\/b><i>itálico <\/i><u>sublinhado <\/u><s>rasurado <\/s><span style="color: #c62828">/);
+    assert.match(r.d.html, /<ul><li>Primeiro ponto<\/li><li>Sub-ponto<\/li><\/ul><ol><li>Passo um<\/li><li>Passo dois<\/li><\/ol>/);
+    assert.match(r.d.html, /<a href="https:\/\/exemplo.pt">/);
+    assert.match(r.d.html, /colspan="2"/);
+    assert.match(r.d.html, /<img src="data:image\/png;base64,/);
+    assert.equal(r.d.header, 'Cabeçalho da Empresa');
+    // ODS: folhas, datas, percentagens, cores e fórmulas convertidas.
+    assert.deepEqual(r.names, ['Vendas', 'Resumo']);
+    assert.equal(r.cells.B2.v, '46053');
+    assert.equal(r.cells.B2.s.f, 'date');
+    assert.equal(r.cells.D2.s.f, 'pct');
+    assert.equal(r.cells.A1.s.bg, '#17806a');
+    assert.equal(r.cells.C6.v, '=SUM(C2:C4)');
+    assert.equal(r.formula, "=SUM(A1:B2;'Folha 2'!C3)");
+    // ODP: subníveis e cor por palavra, imagem.
+    assert.match(r.body.html, /Crescer 20%<\/span><ul><li><span[^>]*>Novos mercados/);
+    assert.match(r.body.html, /color: #c62828/);
+    assert.equal(r.images, 1);
+    // RTF e Markdown.
+    assert.match(r.rt, /<b>Negrito <\/b><i>itálico <\/i>/);
+    assert.match(r.rt, /<p style="text-align: center">Texto centrado.<\/p>/);
+    assert.match(r.mdHtml, /<ul><li>Primeiro<ul><li>Encaixado<\/li><\/ul><\/li><li>Segundo<\/li><\/ul>/);
+    assert.match(r.back, /^# Relatório\n\nTexto com \*\*negrito\*\*, \*itálico\*/);
+    assert.match(r.back, /\| Mês \| Vendas \|\n\| --- \| --- \|/);
+    assert.deepEqual(r.alias, { ext: 'xlsx', content: 1 });
+    // Pela aplicação: um ODS abre nas Folhas.
+    await go(page, 'sheets');
+    await page.evaluate((bytes) => { window.confirm = () => true; MO.openFileObject({ path: null, name: 'livro.ods', content: new Uint8Array(bytes) }); }, read('teste.ods'));
+    await page.waitForSelector('dialog.mo-dialog button', { timeout: 5000 }).catch(() => {});
+    const ok = page.locator('dialog.mo-dialog button', { hasText: 'Importar cópia' });
+    if (await ok.count()) await ok.first().click();
+    await page.waitForFunction(() => document.querySelector('#view-sheets') && document.querySelector('#view-sheets').textContent.includes('Resumo'));
+  });
+
   await test('Design: barra de ferramentas à direita, à esquerda ou em cima, e fica guardada', page, async () => {
     await go(page, 'writer');
     const inspectorBox = () => page.locator('#view-writer .ribbon.inspector').boundingBox();

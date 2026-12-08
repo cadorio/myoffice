@@ -1311,6 +1311,11 @@ hr.page-break { border: 0; margin: 0; break-after: page; }`;
         html = doc.html;
         docHeader = String(doc.header || '').slice(0, 180);
         docFooter = String(doc.footer || '').slice(0, 180);
+      } else if (ext === 'odt') {
+        docWatermark = ''; docComments = {}; docNotes = {}; docPage = cleanPage(null);
+        html = text.html;
+        docHeader = String(text.header || '').slice(0, 180);
+        docFooter = String(text.footer || '').slice(0, 180);
       } else if (ext === 'txt') {
         docWatermark = '';
         docHeader = ''; docFooter = ''; docComments = {}; docNotes = {}; docPage = cleanPage(null);
@@ -1334,7 +1339,8 @@ hr.page-break { border: 0; margin: 0; break-after: page; }`;
     exports: [
       { label: 'Documento do Word (.docx)', ext: 'docx', filterName: 'Documento do Word', mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', get: () => { renderNotes(); return MO.OOXML.exportDocx(editor, T.docLook(theme), { header: docHeader, footer: docFooter, comments: docComments, notes: docNotes, page: docPage }); } },
       { label: 'Página web (.html)', ext: 'html', filterName: 'Página web', mime: 'text/html', get: (title) => standaloneHTML(title) },
-      { label: 'Texto simples (.txt)', ext: 'txt', filterName: 'Texto simples', mime: 'text/plain', get: () => editor.innerText }
+      { label: 'Texto simples (.txt)', ext: 'txt', filterName: 'Texto simples', mime: 'text/plain', get: () => editor.innerText },
+      { label: 'Markdown (.md)', ext: 'md', filterName: 'Markdown', mime: 'text/markdown', get: () => MO.Formats.exportMarkdown(editor) }
     ],
 
     print() {

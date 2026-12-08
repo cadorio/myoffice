@@ -15,8 +15,8 @@
   MO.solo = SOLO;
 
   const ORDER = ['writer', 'sheets', 'slides', 'draw', 'notes', 'projects', 'image', 'pdf', 'db'];
-  const EXT_MODULE = { modoc: 'writer', html: 'writer', htm: 'writer', txt: 'writer', mosheet: 'sheets', csv: 'sheets', moslides: 'slides', modraw: 'draw', monotes: 'notes', moproj: 'projects', moimg: 'image', png: 'image', jpg: 'image', jpeg: 'image', webp: 'image', pdf: 'pdf', modb: 'db', accdb: 'db', mdb: 'db', docx: 'writer', xlsx: 'sheets', pptx: 'slides' };
-  const BINARY_EXT = ['docx', 'xlsx', 'pptx', 'pdf', 'modb', 'accdb', 'mdb', 'png', 'jpg', 'jpeg', 'webp'];
+  const EXT_MODULE = { modoc: 'writer', html: 'writer', htm: 'writer', txt: 'writer', mosheet: 'sheets', csv: 'sheets', moslides: 'slides', modraw: 'draw', monotes: 'notes', moproj: 'projects', moimg: 'image', png: 'image', jpg: 'image', jpeg: 'image', webp: 'image', pdf: 'pdf', modb: 'db', accdb: 'db', mdb: 'db', docx: 'writer', xlsx: 'sheets', pptx: 'slides', docm: 'writer', dotx: 'writer', dotm: 'writer', odt: 'writer', rtf: 'writer', md: 'writer', markdown: 'writer', xlsm: 'sheets', xltx: 'sheets', xltm: 'sheets', ods: 'sheets', tsv: 'sheets', tab: 'sheets', pptm: 'slides', potx: 'slides', potm: 'slides', ppsx: 'slides', ppsm: 'slides', odp: 'slides', gif: 'image', bmp: 'image' };
+  const BINARY_EXT = ['docx', 'xlsx', 'pptx', 'pdf', 'modb', 'accdb', 'mdb', 'png', 'jpg', 'jpeg', 'webp', 'docm', 'dotx', 'dotm', 'xlsm', 'xltx', 'xltm', 'pptm', 'potx', 'potm', 'ppsx', 'ppsm', 'odt', 'ods', 'odp', 'gif', 'bmp'];
   const APP_ICON = { writer: 'icon-text.svg', sheets: 'icon-sheets.svg', slides: 'icon-slides.svg', draw: 'icon-draw.svg', notes: 'icon-notes.svg', projects: 'icon-projects.svg', image: 'icon-image.svg', pdf: 'icon-pdf.svg', db: 'icon-db.svg', assistant: 'icon-assistant.svg' };
   const docs = {};
   let current = 'home';
@@ -109,15 +109,19 @@
       mdb: 'As tabelas e os dados do Access são importados para uma base de dados MyOffice. Consultas, formulários, relatórios e macros do Access não são convertidos. O original não será alterado.',
       pptx: 'Diapositivos importa texto, formas, imagens, transições simples e animações básicas por elemento. SmartArt e alguns elementos avançados podem não ser transferidos. O original não será alterado; a apresentação convertida será guardada como .moslides.'
     };
-    if (importNotices[ext]) {
-      const proceed = await MO.dialog({ title: 'Importar uma cópia do ficheiro Office?', message: importNotices[ext], okLabel: 'Importar cópia', cancelLabel: 'Voltar' });
+    const ODF = { odt: 'O Texto importa o texto, os títulos, as listas, as tabelas, as imagens e a formatação mais comum do documento do LibreOffice.', ods: 'As Folhas importam os valores, as fórmulas, as células unidas e a formatação mais comum do livro do LibreOffice. Gráficos e tabelas dinâmicas não são transferidos.', odp: 'Os Diapositivos importam o texto, as imagens, as formas, as tabelas e as notas da apresentação do LibreOffice. Animações e transições não são transferidas.', rtf: 'O Texto importa o texto, os parágrafos, as listas, as cores e a formatação de caracteres do ficheiro RTF.' };
+    const base = (MO.Formats && MO.Formats.ALIAS[ext]) || ext;
+    const notice = importNotices[base] || (ODF[base] && ODF[base] + ' O original não será alterado.');
+    if (notice) {
+      const proceed = await MO.dialog({ title: ODF[base] ? 'Importar uma cópia do ficheiro?' : 'Importar uma cópia do ficheiro Office?', message: notice, okLabel: 'Importar cópia', cancelLabel: 'Voltar' });
       if (!proceed) return;
     }
     if (!confirmDiscard(id)) return;
     const mod = MO.modules[id];
     try {
       if (BINARY_EXT.includes(ext) !== file.content instanceof Uint8Array) throw new Error('Tipo de conteúdo inesperado');
-      await mod.load(file.content, ext);
+      const converted = MO.Formats ? MO.Formats.convert(ext, file.content) : null;
+      await mod.load(converted ? converted.content : file.content, converted ? converted.ext : ext);
     } catch {
       return MO.toast(`Não foi possível abrir "${file.name}": o ficheiro não é válido.`);
     }

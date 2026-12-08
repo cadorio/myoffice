@@ -650,7 +650,7 @@
     async load(content, ext) {
       if (ext && ext !== 'moimg') {
         const bytes = content instanceof Uint8Array ? content : new Uint8Array(content);
-        const type = ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : 'image/jpeg';
+        const type = { png: 'image/png', webp: 'image/webp', gif: 'image/gif', bmp: 'image/bmp' }[ext] || 'image/jpeg';
         const url = URL.createObjectURL(new Blob([bytes], { type }));
         try { doc = await fromImage(await loadImage(url), 'Fundo'); } finally { URL.revokeObjectURL(url); }
       } else {
