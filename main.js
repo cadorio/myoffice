@@ -36,7 +36,10 @@ const recentFile = () => path.join(app.getPath('userData'), 'recent.json');
 
 // Ícone próprio de cada programa (resources/icons/<id>.ico no Windows instalado).
 function windowIcon(appId) {
-  if (process.platform === 'linux') return path.join(__dirname, 'build', 'icon.png');
+  if (process.platform === 'linux') {
+    const png = path.join(app.isPackaged ? path.join(process.resourcesPath, 'icons') : path.join(__dirname, 'build', 'icons'), appId + '.png');
+    return fsSync.existsSync(png) ? png : path.join(__dirname, 'build', 'icon.png');
+  }
   if (process.platform !== 'win32' || appId === 'home') return undefined;
   const dir = app.isPackaged ? path.join(process.resourcesPath, 'icons') : path.join(__dirname, 'build', 'icons');
   const file = path.join(dir, appId + '.ico');
@@ -627,6 +630,37 @@ app.on('web-contents-created', (_event, contents) => {
   contents.setWindowOpenHandler(() => ({ action: 'deny' }));
 });
 
+// macOS e Linux: cada programa abre-se do menu da Dock (macOS) ou tem o seu próprio atalho
+// no menu de aplicações (Linux, ~/.local/share/applications), como os atalhos do Windows.
+const DESKTOP_NAME = { writer: 'Texto', sheets: 'Folhas', slides: 'Diapositivos', draw: 'Desenho', notes: 'Notas', projects: 'Projetos', image: 'Imagem', pdf: 'PDF', db: 'Bases de dados', assistant: 'Assistente' };
+const DESKTOP_MIME = { writer: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document;application/vnd.oasis.opendocument.text;application/rtf;text/markdown;', sheets: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;application/vnd.oasis.opendocument.spreadsheet;text/csv;', slides: 'application/vnd.openxmlformats-officedocument.presentationml.presentation;application/vnd.oasis.opendocument.presentation;', image: 'image/png;image/jpeg;image/webp;image/gif;image/bmp;', pdf: 'application/pdf;' };
+function setupLaunchers() {
+  const ids = Object.keys(DESKTOP_NAME).filter((id) => isInstalled(id));
+  if (process.platform === 'darwin' && app.dock) {
+    app.dock.setMenu(Menu.buildFromTemplate(ids.map((id) => ({ label: APP_TITLE[id], click: () => openApp(id) }))));
+  }
+  if (process.platform !== 'linux' || !app.isPackaged) return;
+  try {
+    // AppImage: o executável real é o próprio ficheiro .AppImage.
+    const exec = process.env.APPIMAGE || process.execPath;
+    const dir = path.join(app.getPath('home'), '.local', 'share', 'applications');
+    fsSync.mkdirSync(dir, { recursive: true });
+    const quote = (p) => '"' + p.replace(/(["`$\\])/g, '\\$1') + '"';
+    for (const id of Object.keys(DESKTOP_NAME)) {
+      const file = path.join(dir, `myoffice-${id}.desktop`);
+      if (!ids.includes(id)) { fsSync.rmSync(file, { force: true }); continue; }
+      // Os ícones vão para a pasta de ícones do utilizador (no AppImage, resources muda a cada arranque).
+      const iconDir = path.join(app.getPath('home'), '.local', 'share', 'icons', 'hicolor', '256x256', 'apps');
+      fsSync.mkdirSync(iconDir, { recursive: true });
+      const src = path.join(process.resourcesPath, 'icons', id + '.png');
+      const icon = 'myoffice-' + id;
+      if (fsSync.existsSync(src)) fsSync.copyFileSync(src, path.join(iconDir, icon + '.png'));
+      const body = ['[Desktop Entry]', 'Type=Application', `Name=MyOffice ${DESKTOP_NAME[id]}`, `Comment=${APP_TITLE[id]}`, `Exec=${quote(exec)} --${id} %F`, `Icon=${icon}`, 'Terminal=false', 'Categories=Office;', `StartupWMClass=MyOffice`, DESKTOP_MIME[id] ? `MimeType=${DESKTOP_MIME[id]}` : null, ''].filter((l) => l !== null).join('\n');
+      if (!fsSync.existsSync(file) || fsSync.readFileSync(file, 'utf8') !== body) fsSync.writeFileSync(file, body, { mode: 0o644 });
+    }
+  } catch { /* sem atalhos: a aplicação continua a funcionar */ }
+}
+
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
@@ -652,6 +686,7 @@ if (!app.requestSingleInstanceLock()) {
     await loadRecent();
     registerIpc();
     buildMenu();
+    setupLaunchers();
     if (pendingFile) openInRenderer(pendingFile);
     else openApp(pendingView || lastApp());
     pendingFile = null;
