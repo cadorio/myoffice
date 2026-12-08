@@ -403,7 +403,7 @@
   // presentes na pergunta; as expressões com várias palavras valem mais.
   const GUIDES = [
     ['bordas borda linhas celulas contorno grelha', 'Pôr bordas em células (Folhas)', ['Selecione as células.', 'No painel Ferramentas › Base, secção Bordas, escolha Todas as bordas, Bordas exteriores, Borda inferior ou Sem bordas.', 'As bordas seguem para o Excel ao exportar em XLSX.']],
-    ['unir juntar fundir celulas merge centrar', 'Unir células (Folhas)', ['Selecione o intervalo a unir.', 'Em Base › Alinhamento, clique em Unir e centrar.', 'Para desfazer, selecione a célula unida e clique em Separar.']],
+    ['unir juntar fundir celulas merge centrar uno une junto', 'Unir células (Folhas)', ['Selecione o intervalo a unir.', 'Em Base › Alinhamento, clique em Unir e centrar.', 'Para desfazer, selecione a célula unida e clique em Separar.']],
     ['fixar congelar paineis linha cabecalho coluna rolar', 'Fixar linhas ou colunas (Folhas)', ['Abra Esquema de página › Fixar painéis.', 'Escolha Fixar linha superior, Fixar primeira coluna ou Fixar até à célula ativa.', 'Para voltar ao normal, use Libertar painéis.']],
     ['largura coluna ajustar alargar redimensionar', 'Mudar a largura de uma coluna (Folhas)', ['Aponte para a linha entre duas letras de coluna, no cabeçalho.', 'Arraste para alargar ou estreitar.', 'Faça duplo clique nessa linha para ajustar ao conteúdo.']],
     ['preencher preenchimento automatico serie arrastar sequencia meses dias numerar', 'Preenchimento automático (Folhas)', ['Escreva o início da série (por exemplo 1 e 2, Janeiro, ou segunda).', 'Selecione essas células e arraste o pequeno quadrado no canto inferior direito.', 'Números, meses, dias da semana e fórmulas continuam automaticamente.']],
@@ -469,9 +469,29 @@
     ['ortografia ortografica erros revisao', 'Revisão ortográfica (Texto)', ['As palavras com erro ficam sublinhadas a vermelho, quando o Windows tem o dicionário de português.', 'Clique com o botão direito para ver sugestões.']]
   ].map(([keys, title, steps]) => ({ keys: keys.split(' '), title, steps }));
 
+  // Distância de edição limitada (para tolerar uma letra trocada, a mais ou a menos).
+  function near1(a, b) {
+    if (Math.abs(a.length - b.length) > 1) return false;
+    let i = 0, j = 0, edits = 0;
+    while (i < a.length && j < b.length) {
+      if (a[i] === b[j]) { i++; j++; continue; }
+      if (++edits > 1) return false;
+      if (a.length > b.length) i++;
+      else if (b.length > a.length) j++;
+      else if (a[i + 1] === b[j] && a[i] === b[j + 1]) { i += 2; j += 2; }
+      else { i++; j++; }
+    }
+    return edits + (a.length - i) + (b.length - j) <= 1;
+  }
+  // A palavra existe na pergunta, com a mesma raiz ou com um erro de escrita (em palavras com 5+ letras).
+  function hasWord(list, key) {
+    const stem = key.length > 5 ? key.slice(0, key.length - 2) : key;
+    return list.some((w) => w.startsWith(stem) || (key.length >= 6 && w.length >= 5 && near1(w, key)));
+  }
+
   function findGuide(query) {
     const list = query.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
-    const has = (key) => { const stem = key.length > 5 ? key.slice(0, key.length - 2) : key; return list.some((w) => w.startsWith(stem)); };
+    const has = (key) => hasWord(list, key);
     let best = null;
     let bestScore = 0;
     for (const guide of GUIDES) {
@@ -486,7 +506,7 @@
   // Pontuação do melhor guia (para exigir mais certeza quando a pergunta não é um pedido de ajuda).
   function guideScore(query, guide) {
     const list = query.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
-    const has = (key) => { const stem = key.length > 5 ? key.slice(0, key.length - 2) : key; return list.some((w) => w.startsWith(stem)); };
+    const has = (key) => hasWord(list, key);
     return guide.keys.reduce((n, key) => n + (key[0] === '!' ? (has(key.slice(1)) ? 5 : 0) : has(key) ? (key.length > 6 ? 2 : 1) : 0), 0);
   }
 
@@ -594,6 +614,79 @@
         return days >= 0 ? `Faltam ${fmt(days)} dias para ${m[1]}.\n\nNas Folhas: =DATA(…)-HOJE()` : `${m[1]} foi há ${fmt(-days)} dias.`;
       }
     }
+    // Prestação de um empréstimo: "prestação de 150000 a 3,5% a 30 anos".
+    if (/\b(prestacao|emprestimo|credito|mensalidade)\b/.test(q) && (m = q.match(/(\d[\d.\s]*(?:,\d+)?)\s*(?:€|euros?|mil)?\s+(?:a|com|com uma taxa de|taxa de|com juro de)\s+(\d+(?:,\d+)?)\s*%.*?(\d+)\s*(anos?|meses)/))) {
+      const pv = numIn(m[1]) * (/\bmil\b/.test(q) && numIn(m[1]) < 1000 ? 1000 : 1);
+      const rate = numIn(m[2]) / 100 / 12;
+      const n = Number(m[3]) * (/^ano/.test(m[4]) ? 12 : 1);
+      const pay = rate ? (pv * rate) / (1 - Math.pow(1 + rate, -n)) : pv / n;
+      return `Empréstimo de ${money(pv)} a ${fmt(numIn(m[2]))}% ao ano, em ${n} prestações mensais:\nPrestação: ${money(pay)}\nTotal pago: ${money(pay * n)} (juros: ${money(pay * n - pv)})\n\nNas Folhas: =PGTO(${fmt(numIn(m[2])).replace(',', '.')}%/12;${n};-${pv})\nValor indicativo: não inclui comissões, seguros nem impostos.`;
+    }
+    // Juros compostos: "1000 euros a 3% durante 5 anos".
+    if (/\b(juros?|render|rende|poupanca|investimento|investir|deposito|capitaliz)/.test(q) && (m = q.match(/(\d[\d.\s]*(?:,\d+)?)\s*(?:€|euros?)?\s+(?:a|com|taxa de)\s+(\d+(?:,\d+)?)\s*%.*?(\d+)\s*anos?/))) {
+      const pv = numIn(m[1]);
+      const rate = numIn(m[2]) / 100;
+      const years = Number(m[3]);
+      const fv = pv * Math.pow(1 + rate, years);
+      return `${money(pv)} a ${fmt(numIn(m[2]))}% ao ano durante ${years} anos (juros compostos):\nValor final: ${money(fv)} (juros: ${money(fv - pv)})\n\nNas Folhas: =${pv}*(1+${fmt(numIn(m[2])).replace(',', '.')}%)^${years}\nAntes de impostos (em Portugal, 28% sobre os juros).`;
+    }
+    // Regra de três: "se 3 custam 12 quanto custam 7".
+    if ((m = q.match(/(?:se\s+)?(\d+(?:,\d+)?)\s+[a-z\s]*?(?:custam|custa|sao|valem|vale|fazem|faz|dao|da|pesam|pesa|levam|leva)\s+(\d+(?:,\d+)?)\D*?quant[oa]s?\s+[a-z\s]*?(\d+(?:,\d+)?)/))) {
+      const a = numIn(m[1]), b = numIn(m[2]), c = numIn(m[3]);
+      if (a) return `Regra de três: ${fmt(a)} → ${fmt(b)}, então ${fmt(c)} → ${fmt((b / a) * c)}.\n\nNas Folhas: =B1/A1*C1`;
+    }
+    // Conversões de unidades.
+    const UNITS = [
+      [/^(km|quilometros?)$/, /^(milhas?)$/, 0.621371, 'km', 'milhas'],
+      [/^(kg|quilos?|quilogramas?)$/, /^(libras?|lb)$/, 2.20462, 'kg', 'libras'],
+      [/^(cm|centimetros?)$/, /^(polegadas?)$/, 1 / 2.54, 'cm', 'polegadas'],
+      [/^(m|metros?)$/, /^(pes|pe)$/, 3.28084, 'm', 'pés'],
+      [/^(litros?|l)$/, /^(galoes|galao)$/, 0.264172, 'litros', 'galões'],
+      [/^(horas?|h)$/, /^(minutos?|min)$/, 60, 'horas', 'minutos'],
+      [/^(minutos?|min)$/, /^(segundos?|s)$/, 60, 'minutos', 'segundos'],
+      [/^(dias?)$/, /^(horas?)$/, 24, 'dias', 'horas'],
+      [/^(km|quilometros?)$/, /^(m|metros?)$/, 1000, 'km', 'metros'],
+      [/^(kg|quilos?|quilogramas?)$/, /^(g|gramas?)$/, 1000, 'kg', 'gramas'],
+      [/^(m2|metros quadrados)$/, /^(hectares?|ha)$/, 0.0001, 'm²', 'hectares']
+    ];
+    if ((m = q.match(/(-?\d[\d.\s]*(?:,\d+)?)\s*(?:º|°)?\s*([a-z0-9]+(?: quadrados)?)\s+(?:em|para|a|são quantos|sao quantos|quantos? sao)\s+([a-z]+)/))) {
+      const v = numIn(m[1]);
+      const from = m[2], to = m[3];
+      if (/^(c|celsius|graus)$/.test(from) && /^(f|fahrenheit)$/.test(to)) return `${fmt(v)} °C = ${fmt(v * 9 / 5 + 32)} °F\n\nNas Folhas: =A2*9/5+32`;
+      if (/^(f|fahrenheit)$/.test(from) && /^(c|celsius)$/.test(to)) return `${fmt(v)} °F = ${fmt((v - 32) * 5 / 9)} °C\n\nNas Folhas: =(A2-32)*5/9`;
+      for (const [a, b, k, na, nb] of UNITS) {
+        if (a.test(from) && b.test(to)) return `${fmt(v)} ${na} = ${fmt(v * k)} ${nb}`;
+        if (b.test(from) && a.test(to)) return `${fmt(v)} ${nb} = ${fmt(v / k)} ${na}`;
+      }
+    }
+    // Datas: "daqui a 90 dias", "01/02/2026 mais 30 dias", "que dia da semana é 25/12/2026".
+    const WEEK = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
+    const dmy = (d) => `${String(d.getUTCDate()).padStart(2, '0')}/${String(d.getUTCMonth() + 1).padStart(2, '0')}/${d.getUTCFullYear()}`;
+    if ((m = q.match(/(?:daqui a|dentro de|depois de)\s+(\d+)\s+(dias?|semanas?|meses|mes)/)) || (m = q.match(/(\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4})\s+(mais|menos|\+|-)\s+(\d+)\s+(dias?|semanas?|meses|mes)/))) {
+      let base, n, unit;
+      if (m.length === 3) { const t = new Date(); base = new Date(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate())); n = Number(m[1]); unit = m[2]; }
+      else { base = parseDate(m[1]); n = Number(m[3]) * (/menos|-/.test(m[2]) ? -1 : 1); unit = m[4]; }
+      if (base) {
+        const d = new Date(base);
+        if (/^mes/.test(unit)) d.setUTCMonth(d.getUTCMonth() + n);
+        else d.setUTCDate(d.getUTCDate() + n * (/^semana/.test(unit) ? 7 : 1));
+        return `${dmy(d)} (${WEEK[d.getUTCDay()]}).\n\nNas Folhas: =A2+${/^semana/.test(unit) ? n * 7 : n}${/^mes/.test(unit) ? ' (para meses: =DATA(ANO(A2);MÊS(A2)+' + n + ';DIA(A2)))' : ''}`;
+      }
+    }
+    if (/\bdia da semana\b|\bque dia (?:e|foi|calha|sera)\b/.test(q) && (m = q.match(/(\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4})/))) {
+      const d = parseDate(m[1]);
+      if (d) return `${m[1]} é ${WEEK[d.getUTCDay()]}.\n\nNas Folhas: =DIA.SEMANA(A2;2) dá 1 para segunda-feira … 7 para domingo.`;
+    }
+    // Soma ou média de uma lista: "média de 12, 15 e 18".
+    if ((m = q.match(/^(?:qual (?:e|a|o)\s+)?(?:a\s+|o\s+)?(media|soma|total|maximo|minimo)\s+(?:de|entre)\s+((?:-?\d+(?:,\d+)?\s*(?:,|;|e)\s*)+-?\d+(?:,\d+)?)$/))) {
+      const list = m[2].split(/\s*(?:;|\se\s|,\s)\s*/).map(numIn).filter(Number.isFinite);
+      if (list.length >= 2) {
+        const kind = m[1];
+        const v = kind === 'media' ? list.reduce((a, b) => a + b, 0) / list.length : kind === 'maximo' ? Math.max(...list) : kind === 'minimo' ? Math.min(...list) : list.reduce((a, b) => a + b, 0);
+        const name = { media: 'Média', soma: 'Soma', total: 'Total', maximo: 'Máximo', minimo: 'Mínimo' }[kind];
+        return `${name} de ${list.map(fmt).join('; ')} = ${fmt(v)}`;
+      }
+    }
     // Conta simples: "quanto é 12*3+4", "(250-30)/4", "2^10".
     const expr = q.replace(/^(?:quanto (?:e|sao|da|dá)|calcula(?:r)?|calcule|resultado de|resolve)\s+/, '').replace(/\bvezes\b/g, '*').replace(/\bmais\b/g, '+').replace(/\bmenos\b/g, '-').replace(/\b(?:a dividir por|dividido por)\b/g, '/').replace(/\belevado a\b/g, '^');
     if (/^[\d\s.,+\-*/x×÷^()%]+$/.test(expr) && /\d\s*[+\-*/x×÷^]\s*[\d(]/.test(expr)) {
@@ -626,6 +719,17 @@
     const crit = condition ? `"${op}${condition[2].replace(',', '.')}"` : '';
     const word = question.match(/["«“]([^"»”]+)["»”]/);
     const pick = (name, explain) => ({ formula: `=${name}`, explain });
+    if (/\b(prestacao|emprestimo|credito|mensalidade|pgto)\b/.test(q)) return pick('PGTO(B1/12;B2*12;-B3)', 'dá a prestação mensal de um empréstimo, com a taxa anual em B1, os anos em B2 e o valor em B3.');
+    if (/\b(dias uteis|dias de trabalho)\b/.test(q)) return pick('DIATRABALHOTOTAL(A2;B2)', 'conta os dias úteis (segunda a sexta) entre a data em A2 e a data em B2. Pode indicar feriados num 3.º argumento.');
+    if (/\b(dia da semana)\b/.test(q)) return pick('DIA.SEMANA(A2;2)', 'dá o dia da semana da data em A2 (1 = segunda-feira … 7 = domingo).');
+    if (/\b(ano|mes|dia) (?:de|da|duma) (?:uma )?data\b|\b(?:extrair|tirar) o (ano|mes|dia)\b/.test(q)) { const part = (q.match(/\b(ano|mes|dia)\b/) || [])[1]; return pick(`${{ ano: 'ANO', mes: 'MÊS', dia: 'DIA' }[part] || 'ANO'}(A2)`, `devolve o ${part === 'mes' ? 'mês' : part || 'ano'} da data em A2.`); }
+    if (/\b(procx|xlookup)\b/.test(q) || (/\b(procurar|buscar|encontrar)\b/.test(q) && /\b(esquerda|qualquer coluna|outra coluna)\b/.test(q))) return pick(`PROCX(${word ? `"${word[1]}"` : 'E2'};A2:A100;B2:B100;"Não encontrado")`, 'procura o valor na coluna A e devolve o da mesma linha na coluna B; funciona em qualquer direção e mostra "Não encontrado" se não existir.');
+    if (/\b(primeiras?|primeiros?) (\d+ )?(letras|caracteres)\b|\besquerda\b/.test(q)) return pick(`ESQUERDA(A2;${(q.match(/(\d+) (?:letras|caracteres)/) || [])[1] || 3})`, 'devolve os primeiros caracteres do texto em A2.');
+    if (/\b(ultimas?|ultimos?) (\d+ )?(letras|caracteres)\b|\bdireita\b/.test(q)) return pick(`DIREITA(A2;${(q.match(/(\d+) (?:letras|caracteres)/) || [])[1] || 3})`, 'devolve os últimos caracteres do texto em A2.');
+    if (/\b(substituir|trocar) (?:texto|palavra|caracter)/.test(q)) return pick('SUBSTITUIR(A2;"antigo";"novo")', 'troca todas as ocorrências de um texto por outro.');
+    if (/\b(arredondar para cima|arredonda para cima)\b/.test(q)) return pick('ARRED.PARA.CIMA(A2;0)', 'arredonda sempre para cima (aqui sem casas decimais).');
+    if (/\b(arredondar para baixo|arredonda para baixo|truncar)\b/.test(q)) return pick('ARRED.PARA.BAIXO(A2;0)', 'arredonda sempre para baixo (aqui sem casas decimais).');
+    if (/\b(indice|corresp)\b/.test(q)) return pick('ÍNDICE(B2:B100;CORRESP(E2;A2:A100;0))', 'encontra a posição de E2 na coluna A e devolve o valor dessa linha na coluna B.');
     if (/\b(procv|procurar|buscar|encontrar o valor)\b/.test(q)) return pick(`PROCV(${word ? `"${word[1]}"` : 'A2'};${range};2;FALSO)`, 'procura o valor na primeira coluna do intervalo e devolve a coluna indicada (aqui a 2.ª).');
     if (/\b(percentagem|percent|%)\b/.test(q)) return pick('B2/SOMA(B$2:B$10)', 'dá o peso de cada linha no total; formate a célula como percentagem.');
     if (/\b(se|caso|quando)\b/.test(q) && /\b(aprovado|reprovado|sim|nao|mostrar|escrever|aparecer)\b/.test(q)) return pick(`SE(A2>=10;"Aprovado";"Reprovado")`, 'mostra um texto se a condição for verdadeira e outro se for falsa.');
@@ -645,7 +749,7 @@
     if (/\b(dias entre|diferenca entre (?:duas )?datas|idade|anos entre)\b/.test(q)) return /\bidade|anos\b/.test(q) ? pick('DATADIF(A2;HOJE();"Y")', 'calcula os anos completos desde a data em A2 (por exemplo a idade).') : pick('B2-A2', 'dá o número de dias entre a data em A2 e a data em B2.');
     if (/\b(erro|#n\/d|#div)\b/.test(q)) return pick('SE.ERRO(A2/B2;0)', 'mostra 0 (ou o que indicar) em vez de um erro.');
     if (/\b(maiusculas)\b/.test(q)) return pick('MAIÚSCULAS(A2)', 'passa o texto para maiúsculas. MINÚSCULAS faz o contrário.');
-    if (/\b(posicao|classificacao|ranking|ordem)\b/.test(q)) return pick(`ORDEM(A2;${range.replace(/(\D+)(\d+):(\D+)(\d+)/, '$$$1$$$2:$$$3$$$4')})`, 'dá a posição do valor (1 = o maior) no intervalo.');
+    if (/\b(posicao|classificacao|ranking|ordem)\b/.test(q)) return pick(`ORDEM(${range.split(':')[0]};${range.replace(/(\D+)(\d+):(\D+)(\d+)/, '$$$1$$$2:$$$3$$$4')})`, 'dá a posição do valor (1 = o maior) no intervalo.');
     if (/\b(iva)\b/.test(q)) return pick('A2*23%', 'calcula o IVA à taxa normal de 23%; para o total com IVA use =A2*(1+23%).');
     if (/\b(soma|somar|total|adicionar)\b/.test(q)) return condition || word ? pick(`SOMA.SE(${range};${word ? `"${word[1]}"` : crit})`, 'soma só os valores que cumprem a condição.') : pick(`SOMA(${range})`, 'soma os valores do intervalo.');
     return null;
@@ -702,7 +806,7 @@
   // Outros guias parecidos com a pergunta, para sugerir a seguir (no máximo 3).
   function relatedGuides(query, except) {
     const list = query.split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 2);
-    const has = (key) => { const stem = key.length > 5 ? key.slice(0, key.length - 2) : key; return list.some((w) => w.startsWith(stem)); };
+    const has = (key) => hasWord(list, key);
     return GUIDES.filter((g) => g !== except && g.keys[0] !== 'limitacoes')
       .map((g) => ({ g, score: g.keys.filter((k) => has(k.replace(/^!/, ''))).length }))
       .filter((x) => x.score > 0)
@@ -727,7 +831,7 @@
     if (/^(ola|bom dia|boa tarde|boa noite|oi|obrigad[oa])\b/.test(query) && words(query).length <= 4) {
       return { answer: /obrigad/.test(query) ? 'De nada! Se precisar de mais alguma coisa, é só perguntar.' : 'Olá! Pergunte-me como fazer algo no MyOffice, peça uma fórmula (por exemplo "soma de B2 a B10") ou a estrutura de uma apresentação.' };
     }
-    if (/\b(formula|calcular|somar|soma|media|procv|contar|quantos|maximo|minimo|percentagem|arredondar)\b/.test(query) && !/\b(apresentacao|diapositivos|slides)\b/.test(query)) {
+    if (/\b(formula|calcular|somar|soma|media|procv|procx|indice|corresp|contar|quantos|maximo|minimo|percentagem|arredondar|prestacao|dias uteis|dia da semana|esquerda|direita|substituir|extrair|idade|posicao|ranking|classificacao|mediana|maiusculas|minusculas)\b/.test(query) && !/\b(apresentacao|diapositivos|slides)\b/.test(query)) {
       const built = buildFormula(question);
       if (built) {
         const where = rangeIn(question) ? '' : ' Substitua o intervalo pelo das suas células.';

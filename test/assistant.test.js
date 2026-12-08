@@ -116,3 +116,30 @@ assert.ok(ask('como ponho um carimbo de pago').startsWith('Números de página, 
 console.log('Testes dos guias do PDF passaram.');
 assert.ok(ask('como recorto uma fotografia?').startsWith('Editar imagens'));
 console.log('Testes do guia da Imagem passaram.');
+
+// Contas novas.
+assert.match(ask('prestação de 150000 a 3,5% a 30 anos'), /Prestação: 673,57 €/);
+assert.match(ask('1000 euros a 3% durante 5 anos de juros'), /Valor final: 1159,27 €/);
+assert.match(ask('se 3 cadernos custam 12 quanto custam 7'), /7 → 28/);
+assert.match(ask('100 km em milhas'), /62,1371 milhas/);
+assert.match(ask('30 graus em fahrenheit'), /86 °F/);
+assert.match(ask('01/02/2026 mais 30 dias'), /03\/03\/2026 \(terça-feira\)/);
+assert.match(ask('que dia da semana é 25/12/2026'), /sexta-feira/);
+assert.match(ask('média de 12, 15 e 18'), /= 15$/);
+// Erros de escrita.
+assert.ok(ask('como uno celulas').startsWith('Unir células'));
+assert.ok(ask('como faço umha tabela dinamica').startsWith('Tabela dinâmica'));
+assert.ok(ask('como imprmir').startsWith('Imprimir'));
+// Todas as fórmulas que o Assistente sugere existem nas Folhas (nenhuma dá #NOME?).
+{
+  const F = require('../src/js/formula.js');
+  const asks = ['soma de B2 a B10', 'média da coluna C', 'quantos valores maiores que 100 na coluna C', 'procv de "pera"', 'percentagem do total', 'fórmula se maior que 10 mostrar aprovado', 'contar vazias de A2 a A9', 'máximo de A2 a A9', 'mínimo de A2 a A9', 'mediana de A2 a A9', 'arredondar a 2 casas decimais', 'fórmula para juntar nome completo', 'fórmula da data de hoje', 'idade a partir da data de nascimento', 'fórmula dos dias entre datas', 'fórmula para evitar erro #div', 'fórmula para maiúsculas', 'ranking das vendas de B2 a B20', 'fórmula do iva', 'fórmula da prestação do empréstimo', 'fórmula para dias úteis', 'fórmula do dia da semana', 'fórmula do ano de uma data', 'fórmula para as primeiras 3 letras', 'fórmula para as últimas 2 letras', 'fórmula para substituir texto', 'arredondar para cima', 'arredondar para baixo', 'fórmula procx', 'fórmula índice corresp'];
+  for (const q of asks) {
+    const r = A.assist({ module: 'assistant', task: 'chat', content: 'Utilizador: ' + q });
+    assert.ok(r.action && r.action.kind === 'formula', 'sem fórmula: ' + q);
+    const cells = { A2: { v: '15/06/1990' }, B2: { v: '20/06/2026' }, B1: { v: '0,05' }, B3: { v: '1000' }, E2: { v: 'x' }, Z1: { v: r.action.value } };
+    const out = F.compute(cells, 200, 30).get('Z1');
+    assert.ok(!(out && out.code === '#NOME?'), `${q}: ${r.action.value} dá #NOME?`);
+  }
+}
+console.log('Testes das contas, dos erros de escrita e das fórmulas sugeridas passaram.');

@@ -60,7 +60,30 @@
     'MÉDIA.SE': 'AVERAGEIF',
     'MEDIA.SE': 'AVERAGEIF',
     SOMARPRODUTO: 'SUMPRODUCT',
-    PROCV: 'VLOOKUP'
+    PROCV: 'VLOOKUP',
+    PROCX: 'XLOOKUP',
+    'ÍNDICE': 'INDEX',
+    INDICE: 'INDEX',
+    CORRESP: 'MATCH',
+    ORDEM: 'RANK',
+    'ORDEM.EQ': 'RANK',
+    'RANK.EQ': 'RANK',
+    DATADIF: 'DATEDIF',
+    DATA: 'DATE',
+    ANO: 'YEAR',
+    'MÊS': 'MONTH',
+    MES: 'MONTH',
+    DIA: 'DAY',
+    'DIA.SEMANA': 'WEEKDAY',
+    AGORA: 'NOW',
+    'DIATRABALHOTOTAL': 'NETWORKDAYS',
+    ESQUERDA: 'LEFT',
+    DIREITA: 'RIGHT',
+    'SEG.TEXTO': 'MID',
+    SUBSTITUIR: 'SUBSTITUTE',
+    PGTO: 'PMT',
+    'ARRED.PARA.CIMA': 'ROUNDUP',
+    'ARRED.PARA.BAIXO': 'ROUNDDOWN'
   };
 
   function colName(c) {
@@ -264,9 +287,27 @@
     if (typeof v === 'number') return v;
     if (typeof v === 'boolean') return v ? 1 : 0;
     const n = parseNumber(v);
-    if (n === null) throw new FError('#VALOR!');
-    return n;
+    if (n !== null) return n;
+    const d = dateSerial(v);
+    if (d === null) throw new FError('#VALOR!');
+    return d;
   }
+
+  // Datas: número de série do Excel (dias desde 30/12/1899). Aceita números e texto dd/mm/aaaa.
+  const EPOCH = Date.UTC(1899, 11, 30);
+  function dateSerial(v) {
+    const m = /^\s*(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})(?:\s+(\d{1,2}):(\d{2}))?\s*$/.exec(String(v));
+    if (!m) return null;
+    const t = Date.UTC(Number(m[3]), Number(m[2]) - 1, Number(m[1]), Number(m[4] || 0), Number(m[5] || 0));
+    const d = new Date(t);
+    if (d.getUTCDate() !== Number(m[1])) return null;
+    return (t - EPOCH) / 86400000;
+  }
+  function dateOf(v) {
+    const n = typeof v === 'string' && dateSerial(v) !== null ? dateSerial(v) : num(v);
+    return new Date(EPOCH + Math.floor(n) * 86400000);
+  }
+  const dateText = (d) => `${String(d.getUTCDate()).padStart(2, '0')}/${String(d.getUTCMonth() + 1).padStart(2, '0')}/${d.getUTCFullYear()}`;
 
   function text(v) {
     v = scalar(v);
@@ -497,7 +538,84 @@
     UPPER: (a) => text(a[0]).toUpperCase(),
     LOWER: (a) => text(a[0]).toLowerCase(),
     TRIM: (a) => text(a[0]).trim().replace(/\s+/g, ' '),
-    TODAY: () => new Date().toLocaleDateString('pt-PT')
+    TODAY: () => new Date().toLocaleDateString('pt-PT'),
+    NOW: () => { const d = new Date(); return d.toLocaleDateString('pt-PT') + ' ' + d.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' }); },
+    DATE: (a) => { const d = new Date(Date.UTC(num(a[0]), num(a[1]) - 1, num(a[2]))); if (Number.isNaN(d.getTime())) throw new FError('#NUM!'); return dateText(d); },
+    YEAR: (a) => dateOf(a[0]).getUTCFullYear(),
+    MONTH: (a) => dateOf(a[0]).getUTCMonth() + 1,
+    DAY: (a) => dateOf(a[0]).getUTCDate(),
+    // Tipo 1 (por omissão): domingo = 1; tipo 2: segunda = 1.
+    WEEKDAY: (a) => { const w = dateOf(a[0]).getUTCDay(); return a.length > 1 && num(a[1]) === 2 ? ((w + 6) % 7) + 1 : w + 1; },
+    DATEDIF: (a) => {
+      const x = dateOf(a[0]), y = dateOf(a[1]);
+      if (y < x) throw new FError('#NUM!');
+      const unit = text(a[2]).toUpperCase();
+      let months = (y.getUTCFullYear() - x.getUTCFullYear()) * 12 + y.getUTCMonth() - x.getUTCMonth();
+      if (y.getUTCDate() < x.getUTCDate()) months--;
+      if (unit === 'D') return Math.round((y - x) / 86400000);
+      if (unit === 'M') return months;
+      if (unit === 'Y') return Math.floor(months / 12);
+      if (unit === 'YM') return months % 12;
+      throw new FError('#NUM!');
+    },
+    NETWORKDAYS: (a) => {
+      let x = dateOf(a[0]), y = dateOf(a[1]);
+      const sign = y < x ? -1 : 1;
+      if (sign < 0) [x, y] = [y, x];
+      const holidays = new Set((a.length > 2 ? flat([a[2]]) : []).filter((v) => v !== null).map((v) => +dateOf(v)));
+      let n = 0;
+      for (let d = +x; d <= +y && n < 100000; d += 86400000) { const w = new Date(d).getUTCDay(); if (w !== 0 && w !== 6 && !holidays.has(d)) n++; }
+      return sign * n;
+    },
+    RANK: (a) => {
+      const v = num(a[0]);
+      const list = nums([needRange(a[1])]);
+      if (!list.includes(v)) throw new FError('#N/D');
+      const asc = a.length > 2 && num(a[2]) !== 0;
+      return 1 + list.filter((x) => (asc ? x < v : x > v)).length;
+    },
+    MATCH: (a) => {
+      const key = scalar(a[0]);
+      const list = needRange(a[1]);
+      const type = a.length > 2 ? num(a[2]) : 1;
+      if (type === 0) { const i = list.findIndex((v) => v !== null && compare(v, key) === 0); if (i < 0) throw new FError('#N/D'); return i + 1; }
+      let hit = -1;
+      list.forEach((v, i) => { if (v !== null && (type > 0 ? compare(v, key) <= 0 : compare(v, key) >= 0)) hit = i; });
+      if (hit < 0) throw new FError('#N/D');
+      return hit + 1;
+    },
+    INDEX: (a) => {
+      const t = needRange(a[0]);
+      const cols = t.cols || 1;
+      let r = Math.trunc(num(a[1]));
+      let c = a.length > 2 ? Math.trunc(num(a[2])) : 1;
+      if (cols > 1 && t.length === cols && a.length === 2) { c = r; r = 1; }
+      const i = (r - 1) * cols + (c - 1);
+      if (r < 1 || c < 1 || c > cols || i >= t.length) throw new FError('#REF!');
+      return t[i] === null ? 0 : t[i];
+    },
+    XLOOKUP: (a) => {
+      const key = scalar(a[0]);
+      const look = needRange(a[1]);
+      const back = needRange(a[2]);
+      const i = look.findIndex((v) => v !== null && compare(v, key) === 0);
+      if (i < 0) { if (a.length > 3) return scalar(a[3]); throw new FError('#N/D'); }
+      return back[i] === null || back[i] === undefined ? 0 : back[i];
+    },
+    LEFT: (a) => text(a[0]).slice(0, a.length > 1 ? Math.max(0, num(a[1])) : 1),
+    RIGHT: (a) => { const t = text(a[0]); const n = a.length > 1 ? Math.max(0, num(a[1])) : 1; return n ? t.slice(-n) : ''; },
+    MID: (a) => text(a[0]).substr(Math.max(0, num(a[1]) - 1), Math.max(0, num(a[2]))),
+    SUBSTITUTE: (a) => { const t = text(a[0]); const from = text(a[1]); return from ? t.split(from).join(text(a[2])) : t; },
+    // Prestação constante de um empréstimo: taxa por período, n.º de períodos, valor atual.
+    PMT: (a) => {
+      const rate = num(a[0]), n = num(a[1]), pv = num(a[2]), fv = a.length > 3 ? num(a[3]) : 0;
+      if (n === 0) throw new FError('#NUM!');
+      if (rate === 0) return -(pv + fv) / n;
+      const f = Math.pow(1 + rate, n);
+      return -(rate * (pv * f + fv)) / (f - 1);
+    },
+    ROUNDUP: (a) => { const k = Math.pow(10, a.length > 1 ? num(a[1]) : 0); const x = num(a[0]); return (x < 0 ? -Math.ceil(-x * k - 1e-9) : Math.ceil(x * k - 1e-9)) / k; },
+    ROUNDDOWN: (a) => { const k = Math.pow(10, a.length > 1 ? num(a[1]) : 0); const x = num(a[0]); return (x < 0 ? -Math.floor(-x * k + 1e-9) : Math.floor(x * k + 1e-9)) / k; }
   };
 
   function deviation(args, sample, variance = false) {
@@ -509,7 +627,7 @@
     return variance ? result : Math.sqrt(result);
   }
 
-  const MIN_ARGS = { SUMIF: 2, COUNTIF: 2, COUNTBLANK: 1, AVERAGEIF: 2, SUMIFS: 3, COUNTIFS: 2, SUMPRODUCT: 1, VLOOKUP: 3, MEDIAN: 1, MODE: 1, STDEV_S: 1, STDEV_P: 1, VAR_S: 1, VAR_P: 1, ROUND: 1, INT: 1, ABS: 1, SQRT: 1, POWER: 2, MOD: 2, NOT: 1, LEN: 1, UPPER: 1, LOWER: 1, TRIM: 1 };
+  const MIN_ARGS = { SUMIF: 2, COUNTIF: 2, COUNTBLANK: 1, AVERAGEIF: 2, SUMIFS: 3, COUNTIFS: 2, SUMPRODUCT: 1, VLOOKUP: 3, MEDIAN: 1, MODE: 1, STDEV_S: 1, STDEV_P: 1, VAR_S: 1, VAR_P: 1, ROUND: 1, INT: 1, ABS: 1, SQRT: 1, POWER: 2, MOD: 2, NOT: 1, LEN: 1, UPPER: 1, LOWER: 1, TRIM: 1, DATE: 3, YEAR: 1, MONTH: 1, DAY: 1, WEEKDAY: 1, DATEDIF: 3, NETWORKDAYS: 2, RANK: 2, MATCH: 2, INDEX: 2, XLOOKUP: 3, LEFT: 1, RIGHT: 1, MID: 3, SUBSTITUTE: 3, PMT: 3, ROUNDUP: 1, ROUNDDOWN: 1 };
 
   function evaluate(n, ctx) {
     switch (n.k) {

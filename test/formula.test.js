@@ -175,4 +175,29 @@ test('procura e funções condicionais', () => {
   assert.equal(v('E8'), '#REF!');
 });
 
+test('datas, procuras, texto e finanças', () => {
+  const v = sheet({
+    A1: '10', A2: '20', A3: '30', B1: 'a', B2: 'b', B3: 'c', D1: '01/02/1990', D2: '15/06/2026',
+    E1: '=DATADIF(D1;D2;"Y")', E2: '=ORDEM(30;A1:A3)', E3: '=DATA(2026;2;29)', E4: '=ANO(D2)', E5: '=DIA.SEMANA("08/12/2026";2)',
+    E6: '=PROCX("b";B1:B3;A1:A3)', E7: '=ÍNDICE(A1:A3;CORRESP(30;A1:A3;0))', E8: '=ESQUERDA("Lisboa";3)&DIREITA("Lisboa";2)',
+    E9: '=ARRED(PGTO(5%/12;12;1000);2)', E10: '=D2-D1', E11: '=DIATRABALHOTOTAL("01/12/2026";"08/12/2026")', E12: '=PROCX("z";B1:B3;A1:A3;"nada")',
+    E13: '=SUBSTITUIR("a-b";"-";"+")', E14: '=ARRED.PARA.CIMA(1.21;1)', E15: '=MÊS(D2)'
+  });
+  assert.equal(v('E1'), 36);
+  assert.equal(v('E2'), 1);
+  assert.equal(v('E3'), '01/03/2026');
+  assert.equal(v('E4'), 2026);
+  assert.equal(v('E5'), 2);
+  assert.equal(v('E6'), 20);
+  assert.equal(v('E7'), 30);
+  assert.equal(v('E8'), 'Lisoa');
+  assert.equal(v('E9'), -85.61);
+  assert.equal(v('E10'), 13283);
+  assert.equal(v('E11'), 6);
+  assert.equal(v('E12'), 'nada');
+  assert.equal(v('E13'), 'a+b');
+  assert.equal(v('E14'), 1.3);
+  assert.equal(v('E15'), 6);
+});
+
 console.log(`${count} grupos de testes passaram.`);

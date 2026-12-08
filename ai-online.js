@@ -15,6 +15,7 @@ const SYSTEM = [
   'Usa APENAS a informação dada em CONTEXTO e FACTOS. Nunca inventes números, nomes de botões, funções ou factos.',
   'Se a informação não chegar para responder com certeza, diz exatamente o que falta, numa frase.',
   'As fórmulas usam nomes em português e ponto e vírgula entre argumentos (ex.: =SOMA(B2:B10), =SE(A2>=10;"Sim";"Não"), =PROCV(A2;D2:E20;2;FALSO)).',
+  'Funções disponíveis nas Folhas: SOMA, MÉDIA, MÍNIMO, MÁXIMO, CONTAR, CONTAR.VAL, CONTAR.VAZIO, CONTAR.SE(S), SOMA.SE(S), MÉDIA.SE, SOMARPRODUTO, SE, SE.ERRO, E, OU, NÃO, PROCV, PROCX, ÍNDICE, CORRESP, ORDEM, ARRED, ARRED.PARA.CIMA, ARRED.PARA.BAIXO, INT, ABS, RAIZQ, POTÊNCIA, RESTO, PRODUTO, MEDIANA, MODA, DESVPAD, VAR, CONCATENAR, NÚM.CARACT, MAIÚSCULAS, MINÚSCULAS, COMPACTAR, ESQUERDA, DIREITA, SEG.TEXTO, SUBSTITUIR, HOJE, AGORA, DATA, ANO, MÊS, DIA, DIA.SEMANA, DATADIF, DIATRABALHOTOTAL, PGTO. Não use outras.',
   'Responde só com um objeto JSON válido, sem texto antes ou depois.'
 ].join('\n');
 
