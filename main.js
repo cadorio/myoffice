@@ -5,6 +5,7 @@ const { fileURLToPath } = require('url');
 const license = require('./license.js').createManager(app);
 const ai = require('./ai');
 const dbServers = require('./dbserver.js').createManager(app, safeStorage);
+const spell = require('./spell.js').createManager(app.getPath('userData'));
 const path = require('path');
 const fs = require('fs/promises');
 const fsSync = require('fs');
@@ -262,8 +263,8 @@ function createWindow(appId) {
       nodeIntegration: false,
       webviewTag: false,
       devTools: !app.isPackaged,
-      // Fora do macOS o corretor descarregaria dicionários da Internet; a aplicação não faz pedidos de rede.
-      spellcheck: process.platform === 'darwin'
+      // O corretor próprio (spell.js) funciona igual em todos os sistemas e sem Internet.
+      spellcheck: false
     }
   });
   const entry = { win, appId, dirty: false, ready: false, queue: [] };
@@ -399,6 +400,9 @@ function cleanExt(filters) {
 // fora da pasta da interface, mesmo que algum conteúdo malicioso chegasse a ser carregado.
 function lockDownSession() {
   const ses = session.defaultSession;
+  // O corretor do Chromium descarregaria dicionários da Google; o MyOffice usa o seu (spell.js).
+  ses.setSpellCheckerEnabled(false);
+  if (process.platform !== 'darwin') ses.setSpellCheckerDictionaryDownloadURL('https://localhost.invalid/');
   ses.webRequest.onBeforeRequest((details, callback) => {
     let allowed = /^(data|blob|devtools|chrome-devtools):/i.test(details.url);
     if (!allowed && details.url.startsWith('file:')) {
@@ -420,6 +424,10 @@ function registerIpc() {
   ai.register(ipcMain, fromOurWindow, { app, safeStorage });
   // Ligações a servidores de bases de dados: só a janela do programa Bases de dados as pode usar.
   dbServers.register(ipcMain, (event) => fromOurWindow(event) && entryOf(event).appId === 'db');
+  ipcMain.handle('spell:languages', (event) => (fromOurWindow(event) ? spell.languages() : []));
+  ipcMain.handle('spell:check', (event, lang, words) => (fromOurWindow(event) ? spell.check(lang, words) : []));
+  ipcMain.handle('spell:suggest', (event, lang, word) => (fromOurWindow(event) ? spell.suggest(lang, word) : []));
+  ipcMain.handle('spell:add', (event, word) => (fromOurWindow(event) ? spell.addWord(word) : false));
   ipcMain.handle('license:status', (event) => (fromOurWindow(event) ? license.status() : null));
   ipcMain.handle('license:activate', (event, key) => (fromOurWindow(event) ? license.activate(key) : null));
 

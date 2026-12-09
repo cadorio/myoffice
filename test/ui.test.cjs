@@ -1511,6 +1511,39 @@ const cellText = (page, a) =>
     assert.match(html, /Total geral: Preço 673,15/);
   });
 
+  await test('Corretor ortográfico: sublinha, sugere, corrige e muda de idioma', page, async () => {
+    await go(page, 'writer');
+    await page.evaluate(() => {
+      const bad = { 'pt-PT': ['casaa', 'erradu'], en: ['casaa', 'erradu', 'texto'] };
+      MO.Spell._api = {
+        check: async (lang, words) => words.filter((w) => (bad[lang] || []).includes(w)),
+        suggest: async () => ['casas', 'casa'],
+        add: async () => true
+      };
+      MO.Spell.setLang('pt-PT', true);
+      const ed = document.querySelector('#view-writer .page[contenteditable]');
+      ed.innerHTML = '<p>Uma casaa com texto erradu e 2024 ONU.</p>';
+      ed.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await page.waitForFunction(() => MO.Spell._ranges().length === 2);
+    assert.deepEqual(await page.evaluate(() => MO.Spell._ranges().map((r) => r.word)), ['casaa', 'erradu']);
+    assert.ok(await page.evaluate(() => CSS.highlights.get('mo-spell').size === 2));
+    // Botão direito sobre a palavra: sugestões; escolher substitui no texto.
+    const box = await page.evaluate(() => { const r = MO.Spell._ranges()[0].getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+    await page.mouse.click(box.x, box.y, { button: 'right' });
+    await page.waitForSelector('.spell-menu .spell-sug');
+    assert.deepEqual(await page.$$eval('.spell-menu .spell-sug', (b) => b.map((x) => x.textContent)), ['casas', 'casa']);
+    await page.click('.spell-menu .spell-sug');
+    assert.match(await page.evaluate(() => document.querySelector('#view-writer .page').textContent), /Uma casas com/);
+    await page.waitForFunction(() => MO.Spell._ranges().length === 1);
+    // Mudar de idioma volta a verificar.
+    await page.evaluate(() => MO.Spell.setLang('en', true));
+    await page.waitForFunction(() => MO.Spell._ranges().length === 2);
+    await page.evaluate(() => { MO.Spell.setEnabled(false); });
+    await page.waitForFunction(() => !CSS.highlights.has('mo-spell'));
+    await page.evaluate(() => { MO.Spell.setEnabled(true); MO.Spell.setLang('pt-PT', true); document.querySelector('#view-writer .page').innerHTML = '<p></p>'; });
+  });
+
   await test('Sem erros na consola da página', page, async () => {
     assert.deepEqual(errors, []);
   });

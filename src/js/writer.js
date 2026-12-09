@@ -890,6 +890,13 @@ hr.page-break { border: 0; margin: 0; break-after: page; }`;
     return {
       label: 'Rever',
       groups: [
+        {
+          label: 'Ortografia',
+          rows: [[bigButton('accept', 'Corretor', 'Idioma do corretor ortográfico (Português, English, Español, Français, Deutsch, Italiano) e ligar ou desligar. Clique com o botão direito numa palavra sublinhada para ver sugestões.', (e) => {
+            const r = (e && e.currentTarget ? e.currentTarget : document.activeElement).getBoundingClientRect();
+            if (MO.Spell) MO.Spell.openMenu(r.left, r.bottom + 6);
+          })]]
+        },
         { label: 'Comentários', rows: [[bigButton('comment', 'Novo comentário', 'Comentar o texto selecionado', addComment)], [commentsBox]] },
         {
           label: 'Controlar alterações',

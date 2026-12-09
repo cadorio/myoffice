@@ -26,6 +26,12 @@ contextBridge.exposeInMainWorld('api', {
     list: () => ipcRenderer.invoke('draft:list'),
     clear: (id) => ipcRenderer.invoke('draft:clear', id)
   },
+  spell: {
+    languages: () => ipcRenderer.invoke('spell:languages'),
+    check: (lang, words) => ipcRenderer.invoke('spell:check', lang, words),
+    suggest: (lang, word) => ipcRenderer.invoke('spell:suggest', lang, word),
+    add: (word) => ipcRenderer.invoke('spell:add', word)
+  },
   setDirty: (value) => ipcRenderer.send('app:dirty', Boolean(value)),
   ready: () => ipcRenderer.send('app:ready'),
   license: {

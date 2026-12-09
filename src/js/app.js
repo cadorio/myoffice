@@ -668,6 +668,10 @@
     }
     out.push({ label: 'Mudar entre modo claro e escuro', hint: 'Aparência', run: () => $('#mode-toggle').click() });
     for (const [pos, label] of Object.entries(TOOLBAR_LABEL)) out.push({ label: `Ferramentas ${label}`, hint: 'Aparência', run: () => setToolbar(pos) });
+    if (MO.Spell) {
+      out.push({ label: MO.Spell.enabled() ? 'Desligar o corretor ortográfico' : 'Ligar o corretor ortográfico', hint: 'Corretor', run: () => MO.Spell.setEnabled(!MO.Spell.enabled()) });
+      for (const [id, name] of MO.Spell.LANGS) out.push({ label: `Idioma do corretor: ${name}`, hint: 'Corretor', run: () => MO.Spell.setLang(id) });
+    }
     if (view) out.push({ label: 'Mostrar ou esconder as ferramentas', hint: 'Aparência', run: () => toggleInspector(view) });
     return out;
   }

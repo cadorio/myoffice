@@ -3333,4 +3333,24 @@ Apache License
    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
    See the License for the specific language governing permissions and
    limitations under the License.
+
+------------------------------------------------------------------------
+
+hunspell-asm 4.0.2 (Hunspell compilado para WebAssembly)
+https://github.com/kwonoj/hunspell-asm
+Licença MIT. Inclui o Hunspell (https://hunspell.github.io), sob MPL 1.1 / GPL 2.0 / LGPL 2.1; usado sem modificações.
+Dependências: emscripten-wasm-loader (MIT) e nanoid (MIT).
+
+Dicionários do corretor ortográfico (pacotes dictionary-* de https://github.com/wooorm/dictionaries),
+distribuídos sem modificações, cada um com a sua licença (escolhida, quando há alternativa, a menos restritiva):
+- Português (Portugal), dictionary-pt 4.0.0 — LGPL-3.0 ou MPL-2.0 (Projeto Natura, Universidade do Minho)
+- Português (Brasil), dictionary-pt-br 2.0.1 — LGPL-3.0 ou MPL-2.0 (VERO, Raimundo Santos Moura)
+- English, dictionary-en 4.0.0 — MIT e BSD (SCOWL)
+- Español, dictionary-es 4.0.0 — GPL-3.0, LGPL-3.0 ou MPL-1.1 (RLA-ES)
+- Français, dictionary-fr 3.0.0 — MPL-2.0 (Grammalecte)
+- Deutsch, dictionary-de 3.0.0 — GPL-2.0 ou GPL-3.0 (igerman98)
+- Italiano, dictionary-it 2.0.0 — GPL-3.0
+Os dicionários são ficheiros de dados lidos pelo programa; o texto completo de cada licença está no ficheiro
+"license" do respetivo pacote, em resources/app.asar/node_modules/dictionary-*/license, e o código-fonte em
+https://github.com/wooorm/dictionaries.
 ```

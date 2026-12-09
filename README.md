@@ -34,12 +34,12 @@ Gratuito e de código aberto. Somas SHA-256: [Windows](https://github.com/cadori
 
 | Versão | O que trouxe |
 | --- | --- |
+| **1.30** | **Corretor ortográfico** em todos os sistemas e sem Internet, em 7 línguas (PT, BR, EN, ES, FR, DE, IT), com sugestões no botão direito e dicionário pessoal |
 | **1.29** | **Versões para macOS** (Apple Silicon e Intel, DMG) **e Linux** (AppImage e .deb), com atalho para cada programa |
 | **1.28** | As ferramentas passam a estar em cima por omissão; menu ⇆ para escolher em cima, à direita ou à esquerda. Corrigidas secções cortadas e o documento a saltar com as ferramentas em cima |
 | **1.27** | Design mais cuidado: listas pendentes e separadores próprios, página com sombra de papel, barra de aplicações com indicador discreto, foco visível e barras de deslocamento finas |
 | **1.26** | Assistente mais inteligente: empréstimos, juros, regra de três, conversões e datas; percebe erros de escrita. 20 funções novas nas Folhas (PROCX, ÍNDICE, CORRESP, DATADIF, ORDEM, datas, texto, PGTO) |
 | **1.25** | Abre ficheiros do LibreOffice (ODT, ODS, ODP), RTF e Markdown, modelos e ficheiros com macros do Office (DOTX, XLSM, POTX…), TSV, GIF e BMP; o Texto exporta Markdown |
-| **1.24** | Melhor compatibilidade com o Office (Excel com cores e datas, listas encaixadas e tipos de letra no Word, subníveis e cores por palavra no PowerPoint) e barra de ferramentas à direita, à esquerda ou em cima |
 
 Todas as versões em [Releases](https://github.com/cadorio/myoffice/releases).
 
@@ -98,7 +98,7 @@ Tons calmos de verde e papel, com modo claro e escuro.
 - Estilos de título, tipos de letra, cores, listas, tabelas, ligações e imagens.
 - Cabeçalhos e rodapés com número da página e total de páginas, também no PDF e no DOCX.
 - Localizar e substituir, quebras de página e contagem de palavras com tempo de leitura.
-- Revisão ortográfica em português no macOS, com o corretor do sistema (no Windows e no Linux ainda não: o corretor do Electron teria de descarregar dicionários da Internet).
+- **Corretor ortográfico** em Windows, macOS e Linux, sem Internet, em 7 línguas: Português (Portugal), Português (Brasil), English, Español, Français, Deutsch e Italiano. Sublinha as palavras erradas no Texto, Notas e Diapositivos; o botão direito mostra sugestões, «Adicionar ao dicionário» e «Ignorar». O idioma escolhe-se em Rever › Corretor ou na paleta (Ctrl+K).
 - **Gráficos** (Inserir › Gráfico): escolha o tipo e escreva ou cole os dados.
 - **Parágrafo**: espaçamento entre linhas (1,0 a 3,0), espaço antes e depois, avanço da primeira linha e **colunas** de texto (2 ou 3).
 - **Letra**: expoente e índice (x², H₂O), MAIÚSCULAS / minúsculas / Primeira Letra Maiúscula e **pincel de formatação**.
@@ -436,7 +436,6 @@ As datas escritas como `dd/mm/aaaa` entram nas contas: `=B2-A2` dá os dias entr
 - Do Access importam-se tabelas e dados; consultas, formulários, relatórios e macros não são convertidos, e ficheiros Access protegidos por palavra-passe não são suportados.
 - A ligação ao SQL Server ainda não foi testada com um servidor real. Nas tabelas do servidor não há diagrama de relações nem subformulários, e as perguntas em português não seguem ligações entre tabelas.
 - A IA online precisa do servidor de IA do MyOffice a funcionar (não vem com a aplicação; ver [docs/ia-online.md](docs/ia-online.md)).
-- Corretor ortográfico no Windows e no Linux (só existe no macOS).
 - Coautoria em tempo real e armazenamento na nuvem.
 - Correio eletrónico e calendário.
 - As versões para macOS e Linux são novas e ainda não foram testadas em computadores reais; no macOS ainda não há certificado da Apple (é preciso abrir com o botão direito na 1.ª vez). A escolha dos programas no instalador só existe no Windows.

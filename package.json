@@ -1,6 +1,6 @@
 {
   "name": "myoffice",
-  "version": "1.29.0",
+  "version": "1.30.0",
   "private": true,
   "description": "Suite de escritório local com texto, folhas de cálculo, apresentações, desenho vetorial e assistente independente.",
   "main": "main.js",
@@ -12,7 +12,7 @@
   "license": "Apache-2.0",
   "scripts": {
     "start": "electron .",
-    "test": "node test/formula.test.js && node test/assistant.test.js && node test/ai-online.test.js && node test/license.test.js && node test/dbserver.test.js",
+    "test": "node test/formula.test.js && node test/assistant.test.js && node test/ai-online.test.js && node test/license.test.js && node test/dbserver.test.js && node test/spell.test.js",
     "dist": "electron-builder --publish never",
     "dist:win": "electron-builder --win --publish never",
     "notices": "node tools/notices.js",
@@ -36,6 +36,7 @@
       "ai-online.js",
       "dbserver.js",
       "license.js",
+      "spell.js",
       "license-public.pem",
       "preload.js",
       "src/**/*",
@@ -266,6 +267,14 @@
   },
   "desktopName": "myoffice.desktop",
   "dependencies": {
+    "dictionary-de": "3.0.0",
+    "dictionary-en": "4.0.0",
+    "dictionary-es": "4.0.0",
+    "dictionary-fr": "3.0.0",
+    "dictionary-it": "2.0.0",
+    "dictionary-pt": "4.0.0",
+    "dictionary-pt-br": "2.0.1",
+    "hunspell-asm": "4.0.2",
     "mysql2": "3.24.6",
     "pg": "8.23.1",
     "tedious": "20.3.9"
