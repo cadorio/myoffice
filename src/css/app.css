@@ -2659,3 +2659,10 @@ body[data-toolbar="top"] .inspector .ribbon-group:has(.draw-props) { max-width: 
 body[data-toolbar="top"] .draw-node-props, body[data-toolbar="top"] .draw-link-props { grid-auto-flow: column; grid-template-rows: auto auto; grid-auto-columns: max-content; align-items: start; gap: 8px 22px; }
 body[data-toolbar="top"] .draw-props .draw-field select { min-width: 150px; }
 body[data-toolbar="top"] .draw-props .draw-row { gap: 10px; }
+
+/* Corretor ortográfico */
+::highlight(mo-spell) { text-decoration: underline wavy #e5484d; text-decoration-thickness: 1.5px; text-decoration-skip-ink: none; }
+.spell-menu { min-width: 210px; max-height: calc(100vh - 16px); overflow: auto; }
+.spell-menu hr { border: 0; border-top: 1px solid var(--line, rgba(127,127,127,.25)); margin: 4px 2px; }
+.spell-menu .spell-sug { font-weight: 600; }
+.spell-menu .spell-none { padding: 6px 10px; opacity: .65; font-size: 13px; }

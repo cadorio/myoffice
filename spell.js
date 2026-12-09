@@ -1,0 +1,98 @@
+'use strict';
+
+// Corretor ortográfico: Hunspell (WebAssembly) com dicionários livres, sem acesso à Internet.
+const path = require('path');
+const fs = require('fs');
+
+const LANGS = {
+  'pt-PT': { name: 'Português (Portugal)', pkg: 'dictionary-pt' },
+  'pt-BR': { name: 'Português (Brasil)', pkg: 'dictionary-pt-br' },
+  'en': { name: 'English', pkg: 'dictionary-en' },
+  'es': { name: 'Español', pkg: 'dictionary-es' },
+  'fr': { name: 'Français', pkg: 'dictionary-fr' },
+  'de': { name: 'Deutsch', pkg: 'dictionary-de' },
+  'it': { name: 'Italiano', pkg: 'dictionary-it' }
+};
+const MAX_WORDS = 5000;
+const MAX_LEN = 60;
+
+function createManager(userDir) {
+  let factory = null;
+  const checkers = new Map();
+  const personalFile = userDir ? path.join(userDir, 'dicionario-pessoal.txt') : null;
+  let personal = null;
+
+  function personalWords() {
+    if (personal) return personal;
+    personal = new Set();
+    try {
+      for (const w of fs.readFileSync(personalFile, 'utf8').split(/\r?\n/)) if (w.trim()) personal.add(w.trim());
+    } catch { /* ainda não existe */ }
+    return personal;
+  }
+
+  async function checker(lang) {
+    if (!Object.hasOwn(LANGS, lang)) throw new Error('Idioma desconhecido');
+    if (checkers.has(lang)) return checkers.get(lang);
+    const p = (async () => {
+      if (!factory) factory = await require('hunspell-asm').loadModule();
+      const dir = path.join(__dirname, 'node_modules', LANGS[lang].pkg);
+      let aff = fs.readFileSync(path.join(dir, 'index.aff'), 'utf8');
+      // O dicionário do Brasil usa marcas em UTF-8 sem o declarar.
+      if (!/^FLAG /m.test(aff) && /^SET UTF-8/m.test(aff) && lang === 'pt-BR') aff = aff.replace(/^SET UTF-8\r?\n/m, 'SET UTF-8\nFLAG UTF-8\n');
+      const affPath = factory.mountBuffer(Buffer.from(aff, 'utf8'), lang + '.aff');
+      const dicPath = factory.mountBuffer(fs.readFileSync(path.join(dir, 'index.dic')), lang + '.dic');
+      return factory.create(affPath, dicPath);
+    })();
+    checkers.set(lang, p);
+    p.catch(() => checkers.delete(lang));
+    return p;
+  }
+
+  const clean = (w) => (typeof w === 'string' ? w.normalize('NFC').slice(0, MAX_LEN) : '');
+
+  function known(h, w) {
+    if (personalWords().has(w) || personalWords().has(w.toLowerCase())) return true;
+    if (h.spell(w)) return true;
+    // Apóstrofo tipográfico (d’água) e palavras com hífen.
+    const plain = w.replace(/’/g, "'");
+    if (plain !== w && h.spell(plain)) return true;
+    if (w.includes('-')) return w.split('-').every((p) => !p || h.spell(p) || personalWords().has(p));
+    return false;
+  }
+
+  return {
+    languages: () => Object.entries(LANGS).map(([id, l]) => ({ id, name: l.name })),
+    // Devolve as palavras desconhecidas.
+    async check(lang, words) {
+      if (!Array.isArray(words)) return [];
+      const h = await checker(lang);
+      const out = [];
+      for (const raw of words.slice(0, MAX_WORDS)) {
+        const w = clean(raw);
+        if (w && !known(h, w)) out.push(raw);
+      }
+      return out;
+    },
+    async suggest(lang, word) {
+      const w = clean(word);
+      if (!w) return [];
+      const h = await checker(lang);
+      return h.suggest(w).slice(0, 6);
+    },
+    addWord(word) {
+      const w = clean(word).trim();
+      if (!w || /\s/.test(w)) return false;
+      personalWords().add(w);
+      if (personalFile) {
+        try {
+          fs.mkdirSync(path.dirname(personalFile), { recursive: true });
+          fs.writeFileSync(personalFile, [...personalWords()].sort().join('\n') + '\n', 'utf8');
+        } catch { return false; }
+      }
+      return true;
+    }
+  };
+}
+
+module.exports = { createManager, LANGS };
