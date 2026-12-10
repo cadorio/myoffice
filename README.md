@@ -35,6 +35,7 @@ Gratuito e de código aberto. Somas SHA-256: [Windows](https://github.com/cadori
 
 | Versão | O que trouxe |
 | --- | --- |
+| **1.35** | **Compatibilidade com o Office**: mais 75 funções do Excel (SE.S, TEXTO, SUBTOTAL, FIMMÊS, DESLOCAMENTO, INDIRETO, TIR…), colunas inteiras (`A:A`), tabelas do Excel, nomes definidos e fórmulas arrastadas; no Word, caixas de texto, equações, notas de fim e tabelas dentro de tabelas; no PowerPoint, gráficos, SmartArt e formas agrupadas |
 | **1.34** | **Estatística para teses**: regressão logística, testes post hoc da ANOVA (Tukey e Bonferroni), alfa de Cronbach, teste de normalidade (Shapiro-Wilk), Kruskal-Wallis e Wilcoxon — resultados conferidos com o SciPy e o statsmodels |
 | **1.33** | **Versão para Chromebook e Chrome**: aplicação web instalável que funciona sem Internet, guarda no próprio ficheiro e abre ficheiros com duplo clique no ChromeOS |
 | **1.32** | **Mais leve e mais rápido**: cada programa abre em cerca de metade do tempo e usa 3× menos memória (só prepara o próprio programa; o leitor de PDF e o SQLite só carregam quando são precisos), instalação mais pequena e corretor ortográfico numa thread própria |
@@ -121,7 +122,7 @@ Tons calmos de verde e papel, com modo claro e escuro.
 ![MyOffice Folhas](docs/screenshots/folhas.png)
 
 - Até 100 000 linhas × 256 colunas por folha e até 100 folhas por livro, com separadores que se podem renomear.
-- Mais de 30 funções, em português e em inglês (ver [Fórmulas](#fórmulas)).
+- Mais de 110 funções, em português e em inglês, com os mesmos resultados do Excel (ver [Fórmulas](#fórmulas)).
 - **Gráficos** de 8 tipos (colunas, colunas empilhadas, barras, linhas, área, circular, anel e dispersão), com várias séries, título, legenda, valores e paletas de cores. Selecione a tabela, abra **Dados › Gráfico** e o gráfico fica **sobre a folha**: arraste para mover, mude o tamanho pelo canto e faça duplo clique para editar. Acompanha as alterações aos dados e vai para o Excel como gráfico nativo.
 - **Tabela dinâmica**: clique numa célula dos dados e escolha o campo das linhas, o das colunas (opcional), o dos valores e o resumo (soma, contagem, média, máximo ou mínimo). Fica numa folha nova ou ao lado dos dados, com totais por linha, por coluna e geral, e atualiza-se quando os dados mudam. Não é exportada para o Excel como tabela dinâmica (vão os valores).
 - Bordas, unir e centrar células, fixar linhas e colunas, larguras de coluna (arrastar ou duplo clique para ajustar).
@@ -361,9 +362,9 @@ A conversão cobre o conteúdo e a formatação mais comuns, mas **não substitu
 
 | Formato | É convertido | Perde-se |
 | --- | --- | --- |
-| **DOCX** | Títulos, parágrafos, alinhamento, espaçamentos e avanços, formatação de caracteres (incluindo expoente e índice), **tipos de letra**, listas **com vários níveis**, tabelas com células unidas, cabeçalho de tabela e cor das células, ligações, imagens, quebras de página, cabeçalho, rodapé, campos de página, **comentários, notas de rodapé, alterações controladas, configuração da página e colunas** (nos dois sentidos) | Caixas de texto e formas; marca de água; aspeto das caixas de destaque, legendas e letra capital (fica o texto); texto à volta das imagens (exportadas em linha); cabeçalhos e rodapés complexos; a formatação dos comentários e das notas (fica só o texto) |
-| **XLSX** | Até 100 folhas: valores, fórmulas (incluindo **referências a outras folhas**, como `Dados!A1`), estilos básicos, alinhamento, formatos de número e moeda, gráficos de colunas, barras, linhas, área, circular, anel e dispersão (com várias séries), bordas, células unidas, larguras de coluna, painéis fixos e **formatação condicional** (maior/menor que, entre, igual, contém texto, escala de cores) | Tabelas dinâmicas, gráficos avançados, alguns estilos, regras condicionais com fórmulas; funções não suportadas mostram `#NOME?` |
-| **PPTX** | Texto e posição das caixas, listas **com subníveis**, **cores diferentes dentro da mesma frase**, imagens, retângulos e elipses, **tabelas**, **cores do tema** do PowerPoint, fundo de cor ou **imagem**, notas do orador, transições e efeitos de entrada simples | Animações complexas, gráficos, SmartArt, células unidas e formatação dentro das tabelas |
+| **DOCX** | Títulos, parágrafos, alinhamento, espaçamentos e avanços, formatação de caracteres (incluindo expoente e índice), **tipos de letra**, listas **com vários níveis**, tabelas com células unidas, cabeçalho de tabela e cor das células, ligações, imagens, quebras de página, cabeçalho, rodapé, campos de página, **comentários, notas de rodapé, alterações controladas, configuração da página e colunas** (nos dois sentidos), **caixas de texto** (como caixas de destaque), **equações** (em texto, p. ex. `x=(-b±√(b²-4ac))/(2a)`), **notas de fim** (como notas), **tabelas dentro de tabelas**, índices e ligações de campos, estilos de título próprios | Formas e desenhos; marca de água; aspeto das caixas de destaque, legendas e letra capital (fica o texto); texto à volta das imagens (exportadas em linha); cabeçalhos e rodapés complexos; a formatação dos comentários e das notas (fica só o texto) |
+| **XLSX** | Até 100 folhas: valores, fórmulas (incluindo **referências a outras folhas**, como `Dados!A1`), estilos básicos, alinhamento, formatos de número e moeda, gráficos de colunas, barras, linhas, área, circular, anel e dispersão (com várias séries), bordas, células unidas, larguras de coluna, painéis fixos, **formatação condicional** (maior/menor que, entre, igual, contém texto, escala de cores), **tabelas do Excel** (`Vendas[Total]`, `[@Preço]`), **nomes definidos**, **fórmulas arrastadas** (partilhadas) e funções recentes (`XLOOKUP`, `IFS`, `MAXIFS`…) | Tabelas dinâmicas, gráficos avançados, alguns estilos, regras condicionais com fórmulas; matrizes dinâmicas (`FILTRAR`, `ÚNICOS`, `ORDENAR`) e outras funções não suportadas mostram `#NOME?` |
+| **PPTX** | Texto e posição das caixas, listas **com subníveis**, **cores diferentes dentro da mesma frase**, imagens, retângulos e elipses (com as **cores do estilo da forma**), **formas agrupadas**, **SmartArt**, **gráficos** (redesenhados a partir dos dados), **tabelas**, **cores do tema** do PowerPoint, fundo de cor ou **imagem**, notas do orador, transições e efeitos de entrada simples | Animações complexas, linhas e conectores, células unidas e formatação dentro das tabelas; os gráficos e o SmartArt deixam de ser editáveis como tal |
 
 ### Outros formatos
 
@@ -379,7 +380,7 @@ A conversão cobre o conteúdo e a formatação mais comuns, mas **não substitu
 
 Estes formatos são só de abertura (exceto o Markdown): ao guardar, o MyOffice usa o seu formato ou exporta para Word, Excel, PowerPoint ou PDF.
 
-As imagens WebP são convertidas para PNG, para poderem seguir em DOCX e PPTX. Os ficheiros exportados foram verificados com o LibreOffice e com as bibliotecas python-docx, openpyxl e python-pptx; **ainda não foram testados no Microsoft Office**.
+As imagens WebP são convertidas para PNG, para poderem seguir em DOCX e PPTX. Os ficheiros exportados foram verificados com o LibreOffice e com as bibliotecas python-docx, openpyxl e python-pptx; **ainda não foram testados no Microsoft Office**. Os testes de compatibilidade (`test/compat.test.cjs`) abrem ficheiros com as estruturas que o Word, o Excel e o PowerPoint gravam (gerados por `tools/make-compat-fixtures.py`) e comparam os resultados das fórmulas com os do LibreOffice.
 
 ## Assistente
 
@@ -443,8 +444,17 @@ As fórmulas começam por `=`. Os argumentos separam-se com `;` ou `,`; dentro d
 | `ESQUERDA`, `DIREITA`, `SEG.TEXTO`, `SUBSTITUIR` | `LEFT`, `RIGHT`, `MID`, `SUBSTITUTE` | `=ESQUERDA(A2;3)` |
 | `ARRED.PARA.CIMA`, `ARRED.PARA.BAIXO` | `ROUNDUP`, `ROUNDDOWN` | `=ARRED.PARA.CIMA(A2;0)` |
 | `PGTO` | `PMT` | `=PGTO(3,5%/12;360;-150000)` (prestação) |
+| `SE.S`, `PARÂMETRO`, `SELECIONAR`, `SEND`, `LET` | `IFS`, `SWITCH`, `CHOOSE`, `IFNA`, `LET` | `=SE.S(A2>=18;"Adulto";A2>=13;"Jovem";VERDADEIRO;"Criança")` |
+| `MÉDIA.SE.S`, `MÁXIMO.SE.S`, `MÍNIMO.SE.S`, `SUBTOTAL`, `MAIOR`, `MENOR` | `AVERAGEIFS`, `MAXIFS`, `MINIFS`, `SUBTOTAL`, `LARGE`, `SMALL` | `=MAIOR(B2:B50;3)` (3.º maior) |
+| `PROCH`, `PROC`, `DESLOCAMENTO`, `INDIRETO`, `LIN`, `COL`, `LINS`, `COLS` | `HLOOKUP`, `LOOKUP`, `OFFSET`, `INDIRECT`, `ROW`, `COLUMN`, `ROWS`, `COLUMNS` | `=SOMA(DESLOCAMENTO(A1;1;0;12;1))` |
+| `TEXTO`, `VALOR`, `PROCURAR`, `LOCALIZAR`, `MUDAR`, `REPETIR`, `INICIAL.MAIÚSCULA`, `UNIRTEXTO`, `EXATO`, `CARÁT`, `CÓDIGO`, `LIMPARB`, `FIXA` | `TEXT`, `VALUE`, `FIND`, `SEARCH`, `REPLACE`, `REPT`, `PROPER`, `TEXTJOIN`, `EXACT`, `CHAR`, `CODE`, `CLEAN`, `FIXED` | `=TEXTO(A2;"dd/mm/aaaa")` |
+| `É.CÉL.VAZIA`, `É.NÚM`, `É.TEXTO`, `É.ERROS`, `É.ERRO`, `É.NÃO.DISP`, `É.PAR`, `É.ÍMPAR`, `NÃO.DISP` | `ISBLANK`, `ISNUMBER`, `ISTEXT`, `ISERROR`, `ISERR`, `ISNA`, `ISEVEN`, `ISODD`, `NA` | `=SE(É.CÉL.VAZIA(B2);"falta";B2)` |
+| `ARRED.EXCESSO`, `ARRED.DEFEITO`, `TRUNCAR`, `MARRED`, `PAR`, `ÍMPAR`, `SINAL`, `EXP`, `LN`, `LOG`, `LOG10`, `SOMARQUAD`, `ALEATÓRIO`, `ALEATÓRIOENTRE` | `CEILING`, `FLOOR`, `TRUNC`, `MROUND`, `EVEN`, `ODD`, `SIGN`, `EXP`, `LN`, `LOG`, `LOG10`, `SUMSQ`, `RAND`, `RANDBETWEEN` | `=MARRED(A2;0,05)` |
+| `FIMMÊS`, `DATAM`, `DIATRABALHO`, `DIAS`, `FRAÇÃOANO`, `NÚMSEMANA`, `HORA`, `MINUTO`, `SEGUNDO`, `TEMPO`, `DATA.VALOR` | `EOMONTH`, `EDATE`, `WORKDAY`, `DAYS`, `YEARFRAC`, `WEEKNUM`, `HOUR`, `MINUTE`, `SECOND`, `TIME`, `DATEVALUE` | `=FIMMÊS(HOJE();0)` (último dia do mês) |
+| `VF`, `VA`, `VAL`, `TIR`, `TAXA`, `NPER` | `FV`, `PV`, `NPV`, `IRR`, `RATE`, `NPER` | `=TIR(B2:B8)` |
+| `PERCENTIL`, `QUARTIL`, `CORREL` | `PERCENTILE`, `QUARTILE`, `CORREL` | `=QUARTIL(B2:B99;3)` |
 
-As datas escritas como `dd/mm/aaaa` entram nas contas: `=B2-A2` dá os dias entre duas datas. Também existem funções de estatística (mediana, moda, desvio padrão e variância). Operadores: `+ - * / ^ %`, `&` para juntar texto e `= <> < > <= >=` para comparar.
+Também aceitam colunas e linhas inteiras (`=SOMA(A:A)`, `=SOMA(2:2)`) e os nomes com ou sem acentos (`MAXIMO.SE.S`). As datas escritas como `dd/mm/aaaa` entram nas contas: `=B2-A2` dá os dias entre duas datas. Também existem funções de estatística (mediana, moda, desvio padrão e variância). Operadores: `+ - * / ^ %`, `&` para juntar texto e `= <> < > <= >=` para comparar.
 
 ## Privacidade e segurança
 
@@ -461,12 +471,13 @@ As datas escritas como `dd/mm/aaaa` entram nas contas: `=B2-A2` dá os dias entr
 ## O que ainda não faz
 
 - Exportar tabelas dinâmicas para o Excel como tabelas dinâmicas (vão como valores).
-- No Texto: referências cruzadas, bibliografia, formas soltas na página e comparar documentos. A marca de água não vai para o DOCX, e as caixas de destaque, legendas e letra capital vão como texto normal.
+- No Texto: referências cruzadas, bibliografia, formas soltas na página, editar equações e comparar documentos. A marca de água não vai para o DOCX, e as caixas de destaque, legendas e letra capital vão como texto normal.
 - Na Imagem: seleções à mão (laço, varinha), clonar, abrir ficheiros PSD e camadas de ajuste; remover fundo só funciona com fundos de cor uniforme.
 - Nos Projetos: abrir ficheiros do Microsoft Project (.mpp), recursos com custos e cargas de trabalho, e dependências que não sejam "fim para início".
 - Na Estatística: modelos lineares gerais, regressão logística multinomial, análise fatorial, filtros de casos, pesos e sintaxe do SPSS; ficheiros .zsav (compressão ZLIB) ainda não abrem.
 - Nas Notas: abrir ficheiros do OneNote, sincronizar entre computadores e gravar áudio. Os traços à mão não vão quando envia a página para o Texto.
-- Animações complexas e gráficos nativos do PowerPoint (os gráficos dos Diapositivos são imagens).
+- Animações complexas e gráficos nativos do PowerPoint (os gráficos dos Diapositivos são imagens; os do PowerPoint são redesenhados a partir dos dados).
+- Nas Folhas: matrizes dinâmicas (`FILTRAR`, `ÚNICOS`, `ORDENAR`, `SEQUÊNCIA`), `LAMBDA` e funções de bases de dados (`BDSOMA`…).
 - Do Access importam-se tabelas e dados; consultas, formulários, relatórios e macros não são convertidos, e ficheiros Access protegidos por palavra-passe não são suportados.
 - A ligação ao SQL Server ainda não foi testada com um servidor real. Nas tabelas do servidor não há diagrama de relações nem subformulários, e as perguntas em português não seguem ligações entre tabelas.
 - A IA online precisa do servidor de IA do MyOffice a funcionar (não vem com a aplicação; ver [docs/ia-online.md](docs/ia-online.md)).

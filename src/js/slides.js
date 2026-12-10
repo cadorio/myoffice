@@ -138,6 +138,8 @@
         } else if (el.type === 'image') {
           if (typeof el.src !== 'string' || !MO.IMAGE_DATA_URL.test(el.src)) continue;
           clean.src = el.src;
+          // Gráfico vindo do PowerPoint: é desenhado (em imagem) logo depois de abrir o ficheiro.
+          if (el.chart && typeof el.chart === 'object' && MO.Charts) Object.defineProperty(clean, 'chart', { value: MO.Charts.normalize(el.chart), enumerable: false, configurable: true });
         } else if (el.type === 'table') {
           const rows = (Array.isArray(el.rows) ? el.rows : []).slice(0, MAX_TABLE_ROWS).map((row) => (Array.isArray(row) ? row : []).slice(0, MAX_TABLE_COLS).map((v) => String(v ?? '').slice(0, 500)));
           const cols = Math.max(1, ...rows.map((r) => r.length));
@@ -496,6 +498,25 @@
   }
 
   // Gráfico: escolher o tipo e escrever ou colar os dados; entra no diapositivo como imagem.
+  // Os gráficos de um PowerPoint aberto chegam como dados; passam a imagem como os gráficos inseridos aqui.
+  let chartJob = null;
+  function drawImportedCharts() {
+    const todo = slides.flatMap((s) => s.els.filter((el) => el.chart));
+    if (!todo.length) return null;
+    chartJob = (async () => {
+      for (const el of todo) {
+        try {
+          const w = Math.max(240, Math.min(1600, Math.round(el.w * 1.5)));
+          const hh = Math.max(160, Math.min(1200, Math.round(el.h * 1.5)));
+          el.src = await MO.Charts.toPng(MO.Charts.render(el.chart, { width: w, height: hh }));
+        } catch { /* fica a imagem vazia */ }
+        delete el.chart;
+      }
+      renderAll();
+    })();
+    return chartJob;
+  }
+
   async function addChart() {
     const spec = await MO.Charts.dialog({ title: 'Inserir gráfico', okLabel: 'Inserir', editableData: true, spec: { ...{ type: 'column', title: 'Vendas por trimestre', categories: ['T1', 'T2', 'T3', 'T4'], series: [{ name: '2025', values: [120, 150, 170, 160] }, { name: '2026', values: [140, 165, 190, 210] }] }, palette: 'myoffice' } });
     if (!spec) return;
@@ -1468,6 +1489,8 @@
 
   MO.modules.slides = {
     id: 'slides',
+    // Promessa dos gráficos importados de um PowerPoint (ainda a ser desenhados), para os testes.
+    chartsReady: () => chartJob || Promise.resolve(),
     label: 'Diapositivos',
     ext: 'moslides',
     filterName: 'Apresentação MyOffice',
@@ -1572,6 +1595,7 @@
       syncThemeUI();
       slides = next;
       renderAll();
+      drawImportedCharts();
     },
 
     exports: [

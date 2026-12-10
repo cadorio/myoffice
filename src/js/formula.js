@@ -83,8 +83,99 @@
     SUBSTITUIR: 'SUBSTITUTE',
     PGTO: 'PMT',
     'ARRED.PARA.CIMA': 'ROUNDUP',
-    'ARRED.PARA.BAIXO': 'ROUNDDOWN'
+    'ARRED.PARA.BAIXO': 'ROUNDDOWN',
+    // Nomes do Excel em português (pt-PT) das funções acrescentadas na 1.35.
+    'SE.S': 'IFS',
+    'PARÂMETRO': 'SWITCH',
+    'MÉDIA.SE.S': 'AVERAGEIFS',
+    'MÁXIMO.SE.S': 'MAXIFS',
+    'MÍNIMO.SE.S': 'MINIFS',
+    PROCH: 'HLOOKUP',
+    PROC: 'LOOKUP',
+    SELECIONAR: 'CHOOSE',
+    TEXTO: 'TEXT',
+    VALOR: 'VALUE',
+    PROCURAR: 'FIND',
+    LOCALIZAR: 'SEARCH',
+    MUDAR: 'REPLACE',
+    REPETIR: 'REPT',
+    'INICIAL.MAIÚSCULA': 'PROPER',
+    UNIRTEXTO: 'TEXTJOIN',
+    EXATO: 'EXACT',
+    'É.CÉL.VAZIA': 'ISBLANK',
+    'ÉNÚM': 'ISNUMBER',
+    'É.NÚM': 'ISNUMBER',
+    'É.TEXTO': 'ISTEXT',
+    'É.LÓGICO': 'ISLOGICAL',
+    'É.ERROS': 'ISERROR',
+    'É.ERRO': 'ISERR',
+    'É.NÃO.DISP': 'ISNA',
+    'É.PAR': 'ISEVEN',
+    'É.ÍMPAR': 'ISODD',
+    SEND: 'IFNA',
+    'NÃO.DISP': 'NA',
+    'ARRED.EXCESSO': 'CEILING',
+    'ARRED.DEFEITO': 'FLOOR',
+    'ARRED.EXCESSO.MAT': 'CEILING.MATH',
+    'ARRED.DEFEITO.MAT': 'FLOOR.MATH',
+    TRUNCAR: 'TRUNC',
+    SINAL: 'SIGN',
+    'ALEATÓRIO': 'RAND',
+    'ALEATÓRIOENTRE': 'RANDBETWEEN',
+    MAIOR: 'LARGE',
+    MENOR: 'SMALL',
+    'FIMMÊS': 'EOMONTH',
+    DATAM: 'EDATE',
+    HORA: 'HOUR',
+    MINUTO: 'MINUTE',
+    SEGUNDO: 'SECOND',
+    TEMPO: 'TIME',
+    'DATA.VALOR': 'DATEVALUE',
+    'NÚMSEMANA': 'WEEKNUM',
+    'NUMSEMANAISO': 'ISOWEEKNUM',
+    'NÚMSEMANAISO': 'ISOWEEKNUM',
+    DIATRABALHO: 'WORKDAY',
+    'FRAÇÃOANO': 'YEARFRAC',
+    DIAS: 'DAYS',
+    VF: 'FV',
+    VA: 'PV',
+    VAL: 'NPV',
+    TIR: 'IRR',
+    TAXA: 'RATE',
+    INDIRETO: 'INDIRECT',
+    DESLOCAMENTO: 'OFFSET',
+    LIN: 'ROW',
+    COL: 'COLUMN',
+    LINS: 'ROWS',
+    COLS: 'COLUMNS',
+    PERCENTIL: 'PERCENTILE',
+    'PERCENTIL.INC': 'PERCENTILE',
+    'PERCENTILE.INC': 'PERCENTILE',
+    QUARTIL: 'QUARTILE',
+    'QUARTIL.INC': 'QUARTILE',
+    'QUARTILE.INC': 'QUARTILE',
+    FIXA: 'FIXED',
+    'CARÁT': 'CHAR',
+    'CÓDIGO': 'CODE',
+    LIMPARB: 'CLEAN',
+    'ÍMPAR': 'ODD',
+    PAR: 'EVEN',
+    MARRED: 'MROUND',
+    SOMARQUAD: 'SUMSQ',
+    'MÉDIAA': 'AVERAGEA',
+    OUEXCL: 'XOR',
+    'HIPERLIGAÇÃO': 'HYPERLINK',
+    STDEV: 'STDEV_S',
+    STDEVP: 'STDEV_P'
   };
+  // Os mesmos nomes sem acentos (quem escreve «MAXIMO.SE.S» ou «INICIAL.MAIUSCULA»).
+  const plain = (name) => name.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  for (const key of Object.keys(ALIASES)) if (!(plain(key) in ALIASES)) ALIASES[plain(key)] = ALIASES[key];
+  // Nome interno de uma função: tira os prefixos que o Excel grava nas funções recentes (_xlfn.IFS).
+  function canonical(name) {
+    const n = name.replace(/^(_XLFN\.|_XLWS\.)+/, '');
+    return Object.prototype.hasOwnProperty.call(ALIASES, n) ? ALIASES[n] : n;
+  }
 
   function colName(c) {
     let s = '';
@@ -155,8 +246,15 @@
       }
       const rest = src.slice(i);
       let m;
-      if ((m = /^(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?/.exec(rest))) {
+      if ((m = /^\$?(\d+):\$?(\d+)(?![0-9.])/.exec(rest))) {
+        out.push({ t: 'span', c0: 0, c1: Infinity, r0: Number(m[1]) - 1, r1: Number(m[2]) - 1 });
+      } else if ((m = /^(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?/.exec(rest))) {
         out.push({ t: 'num', v: Number(m[0]) });
+      } else if ((m = /^(?:(?:'((?:[^']|'')+)'|([A-Za-zÀ-ÿ_][A-Za-zÀ-ÿ0-9_.]*))!)?(?:\$?([A-Za-z]{1,3}):\$?([A-Za-z]{1,3})(?![A-Za-zÀ-ÿ0-9_.(!])|\$?(\d+):\$?(\d+)(?![0-9.]))/.exec(rest))) {
+        // Coluna ou linha inteira: A:A, B:D, 1:1, Folha2!A:A
+        const sheet = m[1] != null ? m[1].replace(/''/g, "'").toLowerCase() : m[2] != null ? m[2].toLowerCase() : undefined;
+        if (m[3]) out.push({ t: 'span', sheet, c0: colIndex(m[3]), c1: colIndex(m[4]), r0: 0, r1: Infinity });
+        else out.push({ t: 'span', sheet, c0: 0, c1: Infinity, r0: Number(m[5]) - 1, r1: Number(m[6]) - 1 });
       } else if ((m = /^(?:'((?:[^']|'')+)'|([A-Za-zÀ-ÿ_][A-Za-zÀ-ÿ0-9_.]*))!\$?([A-Za-z]{1,2})\$?(\d+)(?![A-Za-zÀ-ÿ0-9_.(])/.exec(rest))) {
         // Referência a outra folha: Folha2!A1 ou 'Vendas 2026'!B3
         out.push({ t: 'ref', sheet: (m[1] != null ? m[1].replace(/''/g, "'") : m[2]).toLowerCase(), c: colIndex(m[3]), r: Number(m[4]) - 1 });
@@ -201,6 +299,7 @@
       p++;
       if (tok.t === 'num') return { k: 'lit', v: tok.v };
       if (tok.t === 'str') return { k: 'lit', v: tok.v };
+      if (tok.t === 'span') return { k: 'range', a: { r: tok.r0, c: tok.c0 }, b: { r: tok.r1, c: tok.c1 }, sheet: tok.sheet, open: true };
       if (tok.t === 'ref') {
         if (isOp(':')) {
           p++;
@@ -220,11 +319,12 @@
             } while ((isOp(',') || isOp(';')) && ++p);
           }
           expect(')');
-          return { k: 'call', name: Object.prototype.hasOwnProperty.call(ALIASES, tok.v) ? ALIASES[tok.v] : tok.v, args };
+          return { k: 'call', name: canonical(tok.v), args };
         }
         if (tok.v === 'VERDADEIRO' || tok.v === 'TRUE') return { k: 'lit', v: true };
         if (tok.v === 'FALSO' || tok.v === 'FALSE') return { k: 'lit', v: false };
-        throw new FError('#NOME?');
+        if (tok.v[0] === '#') throw new FError('#NOME?');
+        return { k: 'name', v: tok.v }; // nome definido com LET (ou desconhecido: #NOME? ao calcular)
       }
       if (tok.t === 'op' && tok.v === '(') {
         const inner = expr();
@@ -615,8 +715,267 @@
       return -(rate * (pv * f + fv)) / (f - 1);
     },
     ROUNDUP: (a) => { const k = Math.pow(10, a.length > 1 ? num(a[1]) : 0); const x = num(a[0]); return (x < 0 ? -Math.ceil(-x * k - 1e-9) : Math.ceil(x * k - 1e-9)) / k; },
-    ROUNDDOWN: (a) => { const k = Math.pow(10, a.length > 1 ? num(a[1]) : 0); const x = num(a[0]); return (x < 0 ? -Math.floor(-x * k + 1e-9) : Math.floor(x * k + 1e-9)) / k; }
+    ROUNDDOWN: (a) => { const k = Math.pow(10, a.length > 1 ? num(a[1]) : 0); const x = num(a[0]); return (x < 0 ? -Math.floor(-x * k + 1e-9) : Math.floor(x * k + 1e-9)) / k; },
+
+    // ---------- Acrescentadas na 1.35 (compatibilidade com o Excel) ----------
+    AVERAGEIFS: (a) => { const v = ifsValues(a); if (!v.length) throw new FError('#DIV/0!'); return v.reduce((x, y) => x + y, 0) / v.length; },
+    MAXIFS: (a) => { const v = ifsValues(a); return v.length ? Math.max(...v) : 0; },
+    MINIFS: (a) => { const v = ifsValues(a); return v.length ? Math.min(...v) : 0; },
+    HLOOKUP: (a) => {
+      const table = needRange(a[1]); const cols = table.cols || table.length; const rows = table.length / cols;
+      const row = Math.trunc(num(a[2]));
+      if (row < 1 || row > rows) throw new FError('#REF!');
+      const exact = a.length > 3 && !truthy(a[3]); const key = scalar(a[0]);
+      let hit = -1;
+      for (let c = 0; c < cols; c++) {
+        const v = table[c]; if (v === null) continue;
+        const k = compare(v, key);
+        if (k === 0) { hit = c; break; }
+        if (!exact && k < 0) hit = c; else if (!exact) break;
+      }
+      if (hit < 0) throw new FError('#N/D');
+      const out = table[(row - 1) * cols + hit];
+      return out === null ? 0 : out;
+    },
+    LOOKUP: (a) => {
+      const look = needRange(a[1]); const key = scalar(a[0]);
+      let back = a.length > 2 ? needRange(a[2]) : look;
+      let keys = look;
+      // Forma de matriz: procura na primeira coluna (ou linha) e devolve a última.
+      if (a.length < 3 && look.cols > 1) {
+        const cols = look.cols; const rows = look.length / cols;
+        if (rows >= cols) { keys = look.filter((_, i) => i % cols === 0); back = look.filter((_, i) => i % cols === cols - 1); }
+        else { keys = look.slice(0, cols); back = look.slice(look.length - cols); }
+      }
+      let hit = -1;
+      keys.forEach((v, i) => { if (v !== null && compare(v, key) <= 0) hit = i; });
+      if (hit < 0) throw new FError('#N/D');
+      return back[hit] === null || back[hit] === undefined ? 0 : back[hit];
+    },
+    TEXT: (a) => formatText(scalar(a[0]), text(a[1])),
+    VALUE: (a) => { const v = scalar(a[0]); if (typeof v === 'number') return v; const t = text(v); const n = parseNumber(t.replace(/\s/g, '')); if (n !== null) return n; const d = dateSerial(t); if (d !== null) return d; throw new FError('#VALOR!'); },
+    FIND: (a) => { const i = text(a[1]).indexOf(text(a[0]), a.length > 2 ? num(a[2]) - 1 : 0); if (i < 0) throw new FError('#VALOR!'); return i + 1; },
+    SEARCH: (a) => {
+      const pat = text(a[0]).replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/~\\\*/g, '\u0001').replace(/~\?/g, '\u0002').replace(/\*/g, '.*').replace(/\?/g, '.').replace(/\u0001/g, '\\*').replace(/\u0002/g, '\\?');
+      const from = a.length > 2 ? num(a[2]) - 1 : 0;
+      const m = new RegExp(pat, 'i').exec(text(a[1]).slice(from));
+      if (!m) throw new FError('#VALOR!');
+      return m.index + from + 1;
+    },
+    REPLACE: (a) => { const t = text(a[0]); const at = Math.max(0, num(a[1]) - 1); return t.slice(0, at) + text(a[3]) + t.slice(at + Math.max(0, num(a[2]))); },
+    REPT: (a) => { const n = Math.trunc(num(a[1])); if (n < 0 || n > 32767) throw new FError('#VALOR!'); return text(a[0]).repeat(n); },
+    PROPER: (a) => text(a[0]).toLowerCase().replace(/(^|[^\p{L}])(\p{L})/gu, (_m, p, c) => p + c.toUpperCase()),
+    TEXTJOIN: (a) => { const sep = text(a[0]); const skip = truthy(a[1]); return flat(a.slice(2)).map(text).filter((t) => !skip || t !== '').join(sep); },
+    EXACT: (a) => text(a[0]) === text(a[1]),
+    ISBLANK: (a) => scalar(a[0]) === null,
+    ISNUMBER: (a) => typeof scalar(a[0]) === 'number',
+    ISTEXT: (a) => typeof scalar(a[0]) === 'string',
+    ISLOGICAL: (a) => typeof scalar(a[0]) === 'boolean',
+    ISEVEN: (a) => Math.trunc(num(a[0])) % 2 === 0,
+    ISODD: (a) => Math.abs(Math.trunc(num(a[0])) % 2) === 1,
+    NA: () => { throw new FError('#N/D'); },
+    CEILING: (a) => { const x = num(a[0]); const s = a.length > 1 ? num(a[1]) : 1; if (s === 0) return 0; if (x > 0 && s < 0) throw new FError('#NUM!'); return Math.ceil(x / s - 1e-12) * s; },
+    FLOOR: (a) => { const x = num(a[0]); const s = a.length > 1 ? num(a[1]) : 1; if (s === 0) throw new FError('#DIV/0!'); if (x > 0 && s < 0) throw new FError('#NUM!'); return Math.floor(x / s + 1e-12) * s; },
+    'CEILING.MATH': (a) => { const x = num(a[0]); const s = Math.abs(a.length > 1 ? num(a[1]) : 1) || 1; const away = a.length > 2 && num(a[2]) !== 0 && x < 0; return (away ? Math.floor(x / s + 1e-12) : Math.ceil(x / s - 1e-12)) * s; },
+    'FLOOR.MATH': (a) => { const x = num(a[0]); const s = Math.abs(a.length > 1 ? num(a[1]) : 1) || 1; const away = a.length > 2 && num(a[2]) !== 0 && x < 0; return (away ? Math.ceil(x / s - 1e-12) : Math.floor(x / s + 1e-12)) * s; },
+    TRUNC: (a) => { const k = Math.pow(10, a.length > 1 ? Math.trunc(num(a[1])) : 0); return Math.trunc(num(a[0]) * k) / k; },
+    SIGN: (a) => Math.sign(num(a[0])),
+    EXP: (a) => Math.exp(num(a[0])),
+    LN: (a) => { const x = num(a[0]); if (x <= 0) throw new FError('#NUM!'); return Math.log(x); },
+    LOG: (a) => { const x = num(a[0]); const b = a.length > 1 ? num(a[1]) : 10; if (x <= 0 || b <= 0 || b === 1) throw new FError('#NUM!'); return Math.log(x) / Math.log(b); },
+    LOG10: (a) => { const x = num(a[0]); if (x <= 0) throw new FError('#NUM!'); return Math.log10(x); },
+    RAND: () => Math.random(),
+    RANDBETWEEN: (a) => { const lo = Math.ceil(num(a[0])); const hi = Math.floor(num(a[1])); if (hi < lo) throw new FError('#NUM!'); return lo + Math.floor(Math.random() * (hi - lo + 1)); },
+    LARGE: (a) => { const n = nums([a[0]]).sort((x, y) => y - x); const k = Math.trunc(num(a[1])); if (k < 1 || k > n.length) throw new FError('#NUM!'); return n[k - 1]; },
+    SMALL: (a) => { const n = nums([a[0]]).sort((x, y) => x - y); const k = Math.trunc(num(a[1])); if (k < 1 || k > n.length) throw new FError('#NUM!'); return n[k - 1]; },
+    SUBTOTAL: (a) => {
+      const code = Math.trunc(num(a[0])) % 100;
+      const fn = { 1: 'AVERAGE', 2: 'COUNT', 3: 'COUNTA', 4: 'MAX', 5: 'MIN', 6: 'PRODUCT', 7: 'STDEV_S', 8: 'STDEV_P', 9: 'SUM', 10: 'VAR_S', 11: 'VAR_P' }[code];
+      if (!fn) throw new FError('#VALOR!');
+      return FUNCS[fn](a.slice(1));
+    },
+    EOMONTH: (a) => { const d = dateOf(a[0]); return dateText(new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + Math.trunc(num(a[1])) + 1, 0))); },
+    EDATE: (a) => {
+      const d = dateOf(a[0]); const m = d.getUTCMonth() + Math.trunc(num(a[1]));
+      const last = new Date(Date.UTC(d.getUTCFullYear(), m + 1, 0)).getUTCDate();
+      return dateText(new Date(Date.UTC(d.getUTCFullYear(), m, Math.min(d.getUTCDate(), last))));
+    },
+    HOUR: (a) => Math.floor(dayFraction(a[0]) * 24 + 1e-9),
+    MINUTE: (a) => Math.floor(dayFraction(a[0]) * 1440 + 1e-9) % 60,
+    SECOND: (a) => Math.round(dayFraction(a[0]) * 86400) % 60,
+    TIME: (a) => { const t = (num(a[0]) * 3600 + num(a[1]) * 60 + num(a[2])) / 86400; return t - Math.floor(t); },
+    DATEVALUE: (a) => { const t = text(a[0]); const d = dateSerial(t); if (d !== null) return Math.floor(d); const m = /^\s*(\d{4})-(\d{1,2})-(\d{1,2})/.exec(t); if (m) return (Date.UTC(+m[1], +m[2] - 1, +m[3]) - EPOCH) / 86400000; throw new FError('#VALOR!'); },
+    WEEKNUM: (a) => {
+      const d = dateOf(a[0]); const type = a.length > 1 ? num(a[1]) : 1;
+      if (type === 21) return isoWeek(d);
+      const start = type === 2 || type === 11 ? 1 : 0; // dia em que começa a semana
+      const jan1 = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+      const offset = (jan1.getUTCDay() - start + 7) % 7;
+      return Math.floor(((d - jan1) / 86400000 + offset) / 7) + 1;
+    },
+    ISOWEEKNUM: (a) => isoWeek(dateOf(a[0])),
+    WORKDAY: (a) => {
+      let d = +dateOf(a[0]); let left = Math.trunc(num(a[1])); const step = left < 0 ? -1 : 1;
+      const holidays = new Set((a.length > 2 ? flat([a[2]]) : []).filter((v) => v !== null).map((v) => +dateOf(v)));
+      for (let guard = 0; left !== 0 && guard < 1e6; guard++) {
+        d += step * 86400000;
+        const w = new Date(d).getUTCDay();
+        if (w !== 0 && w !== 6 && !holidays.has(d)) left -= step;
+      }
+      return dateText(new Date(d));
+    },
+    YEARFRAC: (a) => {
+      let x = dateOf(a[0]); let y = dateOf(a[1]); if (y < x) [x, y] = [y, x];
+      const basis = a.length > 2 ? Math.trunc(num(a[2])) : 0;
+      const days = (y - x) / 86400000;
+      if (basis === 1) { const yrs = y.getUTCFullYear() - x.getUTCFullYear() + 1; let total = 0; for (let k = x.getUTCFullYear(); k <= y.getUTCFullYear(); k++) total += (k % 4 === 0 && k % 100 !== 0) || k % 400 === 0 ? 366 : 365; return days / (total / yrs); }
+      if (basis === 2) return days / 360;
+      if (basis === 3) return days / 365;
+      let [d1, m1, y1, d2, m2, y2] = [x.getUTCDate(), x.getUTCMonth(), x.getUTCFullYear(), y.getUTCDate(), y.getUTCMonth(), y.getUTCFullYear()];
+      if (basis === 4) { d1 = Math.min(d1, 30); d2 = Math.min(d2, 30); } else { if (d1 === 31) d1 = 30; if (d2 === 31 && d1 >= 30) d2 = 30; }
+      return ((y2 - y1) * 360 + (m2 - m1) * 30 + (d2 - d1)) / 360;
+    },
+    DAYS: (a) => Math.round((dateOf(a[0]) - dateOf(a[1])) / 86400000),
+    FV: (a) => { const [r, n, pmt] = [num(a[0]), num(a[1]), num(a[2])]; const pv = a.length > 3 ? num(a[3]) : 0; const t = a.length > 4 ? num(a[4]) : 0; if (r === 0) return -(pv + pmt * n); const f = Math.pow(1 + r, n); return -(pv * f + (pmt * (1 + r * t) * (f - 1)) / r); },
+    PV: (a) => { const [r, n, pmt] = [num(a[0]), num(a[1]), num(a[2])]; const fv = a.length > 3 ? num(a[3]) : 0; const t = a.length > 4 ? num(a[4]) : 0; if (r === 0) return -(fv + pmt * n); const f = Math.pow(1 + r, n); return -(fv + (pmt * (1 + r * t) * (f - 1)) / r) / f; },
+    NPV: (a) => { const r = num(a[0]); return nums(a.slice(1)).reduce((s, v, i) => s + v / Math.pow(1 + r, i + 1), 0); },
+    IRR: (a) => { const v = nums([a[0]]); return solve((r) => v.reduce((s, x, i) => s + x / Math.pow(1 + r, i), 0), a.length > 1 ? num(a[1]) : 0.1); },
+    RATE: (a) => {
+      const [n, pmt, pv] = [num(a[0]), num(a[1]), num(a[2])]; const fv = a.length > 3 ? num(a[3]) : 0; const t = a.length > 4 ? num(a[4]) : 0;
+      return solve((r) => (Math.abs(r) < 1e-12 ? pv + pmt * n + fv : pv * Math.pow(1 + r, n) + (pmt * (1 + r * t) * (Math.pow(1 + r, n) - 1)) / r + fv), a.length > 5 ? num(a[5]) : 0.1);
+    },
+    NPER: (a) => {
+      const [r, pmt, pv] = [num(a[0]), num(a[1]), num(a[2])]; const fv = a.length > 3 ? num(a[3]) : 0; const t = a.length > 4 ? num(a[4]) : 0;
+      if (r === 0) { if (pmt === 0) throw new FError('#NUM!'); return -(pv + fv) / pmt; }
+      const k = pmt * (1 + r * t) / r; const x = (k - fv) / (k + pv);
+      if (x <= 0) throw new FError('#NUM!');
+      return Math.log(x) / Math.log(1 + r);
+    },
+    PERCENTILE: (a) => percentile(nums([a[0]]), num(a[1])),
+    QUARTILE: (a) => { const q = Math.trunc(num(a[1])); if (q < 0 || q > 4) throw new FError('#NUM!'); return percentile(nums([a[0]]), q / 4); },
+    CORREL: (a) => {
+      const x = needRange(a[0]); const y = needRange(a[1]);
+      if (x.length !== y.length) throw new FError('#N/D');
+      const p = []; x.forEach((v, i) => { if (typeof v === 'number' && typeof y[i] === 'number') p.push([v, y[i]]); });
+      if (p.length < 2) throw new FError('#DIV/0!');
+      const mx = p.reduce((s, q) => s + q[0], 0) / p.length; const my = p.reduce((s, q) => s + q[1], 0) / p.length;
+      let sxy = 0; let sxx = 0; let syy = 0;
+      for (const [u, v] of p) { sxy += (u - mx) * (v - my); sxx += (u - mx) ** 2; syy += (v - my) ** 2; }
+      if (!sxx || !syy) throw new FError('#DIV/0!');
+      return sxy / Math.sqrt(sxx * syy);
+    },
+    FIXED: (a) => { const d = a.length > 1 ? Math.trunc(num(a[1])) : 2; const x = round(num(a[0]), d); return new Intl.NumberFormat('pt-PT', { minimumFractionDigits: Math.max(0, d), maximumFractionDigits: Math.max(0, d), useGrouping: !(a.length > 2 && truthy(a[2])) }).format(x); },
+    CHAR: (a) => { const n = Math.trunc(num(a[0])); if (n < 1 || n > 255) throw new FError('#VALOR!'); return String.fromCharCode(n); },
+    CODE: (a) => { const t = text(a[0]); if (!t) throw new FError('#VALOR!'); return t.charCodeAt(0); },
+    CLEAN: (a) => text(a[0]).replace(/[\x00-\x1f]/g, ''),
+    ODD: (a) => { const x = num(a[0]); const s = x < 0 ? -1 : 1; let v = Math.ceil(Math.abs(x)); if (v % 2 === 0) v++; return s * v; },
+    EVEN: (a) => { const x = num(a[0]); const s = x < 0 ? -1 : 1; let v = Math.ceil(Math.abs(x)); if (v % 2) v++; return s * v; },
+    MROUND: (a) => { const x = num(a[0]); const m = num(a[1]); if (m === 0) return 0; if (x * m < 0) throw new FError('#NUM!'); return round(x / m, 0) * m; },
+    SUMSQ: (a) => nums(a).reduce((s, v) => s + v * v, 0),
+    AVERAGEA: (a) => {
+      const v = []; for (const x of a) { if (Array.isArray(x)) { for (const y of x) if (y !== null) v.push(typeof y === 'number' ? y : y === true ? 1 : 0); } else if (x !== null) v.push(num(x)); }
+      if (!v.length) throw new FError('#DIV/0!');
+      return v.reduce((s, y) => s + y, 0) / v.length;
+    },
+    XOR: (a) => flat(a).filter((v) => v !== null).filter(truthy).length % 2 === 1,
+    TRUE: () => true,
+    FALSE: () => false,
+    HYPERLINK: (a) => (a.length > 1 ? scalar(a[1]) : text(a[0]))
   };
+
+  // Valores de MÉDIA.SE.S / MÁXIMO.SE.S / MÍNIMO.SE.S: os números do 1.º intervalo que cumprem todas as condições.
+  function ifsValues(a) {
+    if (a.length < 3 || a.length % 2 !== 1) throw new FError('#ERRO!');
+    const values = needRange(a[0]); const conditions = [];
+    for (let i = 1; i < a.length; i += 2) {
+      const range = needRange(a[i]);
+      if (range.length !== values.length) throw new FError('#VALOR!');
+      conditions.push({ range, test: criterion(a[i + 1]) });
+    }
+    return values.filter((v, i) => typeof v === 'number' && conditions.every(({ range, test }) => test(range[i])));
+  }
+  function dayFraction(v) {
+    v = scalar(v);
+    if (typeof v === 'string') {
+      const m = /(\d{1,2}):(\d{2})(?::(\d{2}))?/.exec(v);
+      if (m) return (Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3] || 0)) / 86400;
+    }
+    const n = num(v);
+    return n - Math.floor(n);
+  }
+  function isoWeek(d) {
+    const t = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+    t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7));
+    return Math.ceil(((t - Date.UTC(t.getUTCFullYear(), 0, 1)) / 86400000 + 1) / 7);
+  }
+  function percentile(n, p) {
+    if (!n.length || p < 0 || p > 1) throw new FError('#NUM!');
+    n.sort((x, y) => x - y);
+    const h = (n.length - 1) * p; const lo = Math.floor(h);
+    return lo + 1 < n.length ? n[lo] + (h - lo) * (n[lo + 1] - n[lo]) : n[lo];
+  }
+  // Raiz de f pelo método da secante (TIR, TAXA).
+  function solve(f, guess) {
+    let x0 = guess; let x1 = guess + 0.01; let f0 = f(x0);
+    for (let i = 0; i < 100; i++) {
+      const f1 = f(x1);
+      if (!Number.isFinite(f1)) break;
+      if (Math.abs(f1) < 1e-10) return x1;
+      const x2 = x1 - (f1 * (x1 - x0)) / (f1 - f0);
+      if (!Number.isFinite(x2)) break;
+      x0 = x1; f0 = f1; x1 = x2;
+      if (Math.abs(x1 - x0) < 1e-12) return x1;
+    }
+    throw new FError('#NUM!');
+  }
+
+  // TEXTO(valor; formato): os formatos mais usados de números, percentagens, datas e horas.
+  const MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  const WEEKDAYS = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
+  function formatText(v, fmt) {
+    const f = fmt.replace(/\[[^\]]*\]/g, '').split(';')[0];
+    if (/[dmyhsaDMYHSA]/.test(f.replace(/"[^"]*"/g, ''))) {
+      let serial;
+      if (typeof v === 'number') serial = v;
+      else { serial = dateSerial(text(v)); if (serial === null) { const t = /(\d{1,2}):(\d{2})/.exec(text(v)); if (!t) return text(v); serial = (Number(t[1]) * 60 + Number(t[2])) / 1440; } }
+      const d = new Date(EPOCH + Math.round(serial * 86400000));
+      const pad = (x, n = 2) => String(x).padStart(n, '0');
+      const hasTime = /h/i.test(f);
+      return f.replace(/"([^"]*)"|yyyy|aaaa|yy|aa|mmmm|mmm|dddd|ddd|dd|d|hh|h|ss|s|mm|m/gi, (tok, lit, offset, all) => {
+        if (lit != null) return lit;
+        const t = tok.toLowerCase();
+        if (t === 'yyyy' || t === 'aaaa') return String(d.getUTCFullYear());
+        if (t === 'yy' || t === 'aa') return pad(d.getUTCFullYear() % 100);
+        if (t === 'mmmm') return MONTHS[d.getUTCMonth()];
+        if (t === 'mmm') return MONTHS[d.getUTCMonth()].slice(0, 3);
+        if (t === 'dddd') return WEEKDAYS[d.getUTCDay()];
+        if (t === 'ddd') return WEEKDAYS[d.getUTCDay()].slice(0, 3);
+        if (t === 'dd') return pad(d.getUTCDate());
+        if (t === 'd') return String(d.getUTCDate());
+        if (t === 'hh') return pad(d.getUTCHours());
+        if (t === 'h') return String(d.getUTCHours());
+        if (t === 'ss') return pad(d.getUTCSeconds());
+        if (t === 's') return String(d.getUTCSeconds());
+        // "mm" depois de horas (ou antes de segundos) são minutos; senão, mês.
+        const before = all.slice(0, offset).replace(/"[^"]*"/g, '');
+        const minutes = hasTime && (/h[^dmy]*$/i.test(before) || /^[^dmy]*s/i.test(all.slice(offset + tok.length)));
+        if (minutes) return t === 'mm' ? pad(d.getUTCMinutes()) : String(d.getUTCMinutes());
+        return t === 'mm' ? pad(d.getUTCMonth() + 1) : String(d.getUTCMonth() + 1);
+      });
+    }
+    let x = typeof v === 'number' ? v : parseNumber(text(v));
+    if (x === null) return text(v);
+    const pct = f.includes('%');
+    if (pct) x *= 100;
+    const body = f.replace(/"[^"]*"/g, '');
+    const dec = /[.,]([0#]+)/.exec(body.replace(/#,##|# ##|#\.##/, '##'));
+    const digits = dec ? dec[1].length : 0;
+    const group = /#[,. ]##0|0[,. ]000/.test(body);
+    const out = new Intl.NumberFormat('pt-PT', { minimumFractionDigits: digits, maximumFractionDigits: digits, useGrouping: group }).format(Math.abs(x) < 1e-12 ? 0 : x);
+    const prefix = (/^"([^"]*)"/.exec(f) || [])[1] || (/^([^0#.,"]+)/.exec(f) || [])[1] || '';
+    const suffix = (/"([^"]*)"$/.exec(f) || [])[1] || (/[0#]([^0#.,%"]+)%?$/.exec(f) || [])[1] || '';
+    return prefix + out + (pct ? '%' : '') + suffix;
+  }
 
   function deviation(args, sample, variance = false) {
     const n = nums(args);
@@ -627,7 +986,7 @@
     return variance ? result : Math.sqrt(result);
   }
 
-  const MIN_ARGS = { SUMIF: 2, COUNTIF: 2, COUNTBLANK: 1, AVERAGEIF: 2, SUMIFS: 3, COUNTIFS: 2, SUMPRODUCT: 1, VLOOKUP: 3, MEDIAN: 1, MODE: 1, STDEV_S: 1, STDEV_P: 1, VAR_S: 1, VAR_P: 1, ROUND: 1, INT: 1, ABS: 1, SQRT: 1, POWER: 2, MOD: 2, NOT: 1, LEN: 1, UPPER: 1, LOWER: 1, TRIM: 1, DATE: 3, YEAR: 1, MONTH: 1, DAY: 1, WEEKDAY: 1, DATEDIF: 3, NETWORKDAYS: 2, RANK: 2, MATCH: 2, INDEX: 2, XLOOKUP: 3, LEFT: 1, RIGHT: 1, MID: 3, SUBSTITUTE: 3, PMT: 3, ROUNDUP: 1, ROUNDDOWN: 1 };
+  const MIN_ARGS = { SUMIF: 2, COUNTIF: 2, COUNTBLANK: 1, AVERAGEIF: 2, SUMIFS: 3, COUNTIFS: 2, SUMPRODUCT: 1, VLOOKUP: 3, MEDIAN: 1, MODE: 1, STDEV_S: 1, STDEV_P: 1, VAR_S: 1, VAR_P: 1, ROUND: 1, INT: 1, ABS: 1, SQRT: 1, POWER: 2, MOD: 2, NOT: 1, LEN: 1, UPPER: 1, LOWER: 1, TRIM: 1, DATE: 3, YEAR: 1, MONTH: 1, DAY: 1, WEEKDAY: 1, DATEDIF: 3, NETWORKDAYS: 2, RANK: 2, MATCH: 2, INDEX: 2, XLOOKUP: 3, LEFT: 1, RIGHT: 1, MID: 3, SUBSTITUTE: 3, PMT: 3, ROUNDUP: 1, ROUNDDOWN: 1, AVERAGEIFS: 3, MAXIFS: 3, MINIFS: 3, HLOOKUP: 3, LOOKUP: 2, TEXT: 2, VALUE: 1, FIND: 2, SEARCH: 2, REPLACE: 4, REPT: 2, PROPER: 1, TEXTJOIN: 3, EXACT: 2, ISBLANK: 1, ISNUMBER: 1, ISTEXT: 1, ISLOGICAL: 1, ISEVEN: 1, ISODD: 1, CEILING: 1, FLOOR: 1, 'CEILING.MATH': 1, 'FLOOR.MATH': 1, TRUNC: 1, SIGN: 1, EXP: 1, LN: 1, LOG: 1, LOG10: 1, RANDBETWEEN: 2, LARGE: 2, SMALL: 2, SUBTOTAL: 2, EOMONTH: 2, EDATE: 2, HOUR: 1, MINUTE: 1, SECOND: 1, TIME: 3, DATEVALUE: 1, WEEKNUM: 1, ISOWEEKNUM: 1, WORKDAY: 2, YEARFRAC: 2, DAYS: 2, FV: 3, PV: 3, NPV: 2, IRR: 1, RATE: 3, NPER: 3, PERCENTILE: 2, QUARTILE: 2, CORREL: 2, FIXED: 1, CHAR: 1, CODE: 1, CLEAN: 1, ODD: 1, EVEN: 1, MROUND: 2, SUMSQ: 1, AVERAGEA: 1, XOR: 1, HYPERLINK: 1 };
 
   function evaluate(n, ctx) {
     switch (n.k) {
@@ -635,12 +994,22 @@
         return n.v;
       case 'ref':
         return ctx.get(n.c, n.r, n.sheet);
+      case 'name': {
+        if (ctx.env && Object.prototype.hasOwnProperty.call(ctx.env, n.v)) return ctx.env[n.v];
+        throw new FError('#NOME?');
+      }
       case 'range': {
         const out = [];
         const r0 = Math.min(n.a.r, n.b.r);
-        const r1 = Math.max(n.a.r, n.b.r);
         const c0 = Math.min(n.a.c, n.b.c);
-        const c1 = Math.max(n.a.c, n.b.c);
+        let r1 = Math.max(n.a.r, n.b.r);
+        let c1 = Math.max(n.a.c, n.b.c);
+        // Colunas ou linhas inteiras: só até à última célula usada da folha.
+        if (n.open) {
+          const used = ctx.used ? ctx.used(n.sheet) : { rows: 1000, cols: 26 };
+          r1 = Math.min(r1, Math.max(r0, used.rows - 1));
+          c1 = Math.min(c1, Math.max(c0, used.cols - 1));
+        }
         for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) out.push(ctx.get(c, r, n.sheet));
         out.cols = c1 - c0 + 1;
         return out;
@@ -698,6 +1067,8 @@
             throw e;
           }
         }
+        const special = SPECIAL[n.name];
+        if (special) return special(n.args, ctx);
         const fn = Object.prototype.hasOwnProperty.call(FUNCS, n.name) ? FUNCS[n.name] : null;
         if (!fn) throw new FError('#NOME?');
         if (n.args.length < (MIN_ARGS[n.name] || 0)) throw new FError('#ERRO!');
@@ -707,6 +1078,85 @@
         throw new FError('#ERRO!');
     }
   }
+
+  // Funções que precisam dos argumentos por avaliar: só calculam o ramo necessário, apanham erros
+  // ou trabalham com a própria referência (LIN, DESLOCAMENTO).
+  const isErr = (e) => e instanceof FError;
+  function tryEval(node, ctx) {
+    try { return { v: evaluate(node, ctx) }; } catch (e) { if (isErr(e)) return { e }; throw e; }
+  }
+  function refBounds(node, ctx) {
+    if (node && node.k === 'ref') return { r0: node.r, c0: node.c, r1: node.r, c1: node.c, sheet: node.sheet };
+    if (node && node.k === 'range') {
+      let r1 = Math.max(node.a.r, node.b.r); let c1 = Math.max(node.a.c, node.b.c);
+      if (node.open) { const used = ctx.used ? ctx.used(node.sheet) : { rows: 1000, cols: 26 }; r1 = Math.min(r1, used.rows - 1); c1 = Math.min(c1, used.cols - 1); }
+      return { r0: Math.min(node.a.r, node.b.r), c0: Math.min(node.a.c, node.b.c), r1, c1, sheet: node.sheet };
+    }
+    if (node && node.k === 'call' && (node.name === 'OFFSET' || node.name === 'INDIRECT')) return SPECIAL[node.name](node.args, ctx, true);
+    throw new FError('#VALOR!');
+  }
+  function readBounds(b, ctx) {
+    if (b.r0 === b.r1 && b.c0 === b.c1) return ctx.get(b.c0, b.r0, b.sheet);
+    const out = [];
+    for (let r = b.r0; r <= b.r1; r++) for (let c = b.c0; c <= b.c1; c++) out.push(ctx.get(c, r, b.sheet));
+    out.cols = b.c1 - b.c0 + 1;
+    return out;
+  }
+  const SPECIAL = {
+    IFS: (args, ctx) => {
+      for (let i = 0; i + 1 < args.length; i += 2) if (truthy(evaluate(args[i], ctx))) return evaluate(args[i + 1], ctx);
+      throw new FError('#N/D');
+    },
+    SWITCH: (args, ctx) => {
+      if (args.length < 3) throw new FError('#ERRO!');
+      const v = evaluate(args[0], ctx);
+      let i = 1;
+      for (; i + 1 < args.length; i += 2) if (compare(v, evaluate(args[i], ctx)) === 0) return evaluate(args[i + 1], ctx);
+      if (i < args.length) return evaluate(args[i], ctx);
+      throw new FError('#N/D');
+    },
+    CHOOSE: (args, ctx) => {
+      const i = Math.trunc(num(evaluate(args[0], ctx)));
+      if (i < 1 || i >= args.length) throw new FError('#VALOR!');
+      return evaluate(args[i], ctx);
+    },
+    IFNA: (args, ctx) => { const r = tryEval(args[0], ctx); if (r.e && r.e.code === '#N/D') return evaluate(args[1], ctx); if (r.e) throw r.e; return r.v; },
+    ISERROR: (args, ctx) => Boolean(tryEval(args[0], ctx).e),
+    ISERR: (args, ctx) => { const r = tryEval(args[0], ctx); return Boolean(r.e) && r.e.code !== '#N/D'; },
+    ISNA: (args, ctx) => { const r = tryEval(args[0], ctx); return Boolean(r.e) && r.e.code === '#N/D'; },
+    ROW: (args, ctx) => (args.length ? refBounds(args[0], ctx).r0 : ctx.cur ? ctx.cur.r : 0) + 1,
+    COLUMN: (args, ctx) => (args.length ? refBounds(args[0], ctx).c0 : ctx.cur ? ctx.cur.c : 0) + 1,
+    ROWS: (args, ctx) => { const b = refBounds(args[0], ctx); return b.r1 - b.r0 + 1; },
+    COLUMNS: (args, ctx) => { const b = refBounds(args[0], ctx); return b.c1 - b.c0 + 1; },
+    OFFSET: (args, ctx, asBounds) => {
+      if (args.length < 3) throw new FError('#ERRO!');
+      const b = refBounds(args[0], ctx);
+      const dr = Math.trunc(num(evaluate(args[1], ctx))); const dc = Math.trunc(num(evaluate(args[2], ctx)));
+      const h = args.length > 3 && args[3] ? Math.trunc(num(evaluate(args[3], ctx))) : b.r1 - b.r0 + 1;
+      const w = args.length > 4 && args[4] ? Math.trunc(num(evaluate(args[4], ctx))) : b.c1 - b.c0 + 1;
+      if (h < 1 || w < 1 || b.r0 + dr < 0 || b.c0 + dc < 0) throw new FError('#REF!');
+      const out = { r0: b.r0 + dr, c0: b.c0 + dc, r1: b.r0 + dr + h - 1, c1: b.c0 + dc + w - 1, sheet: b.sheet };
+      return asBounds ? out : readBounds(out, ctx);
+    },
+    INDIRECT: (args, ctx, asBounds) => {
+      const t = text(evaluate(args[0], ctx)).trim();
+      let node;
+      try { node = parse(t); } catch (e) { throw new FError('#REF!'); }
+      if (node.k !== 'ref' && node.k !== 'range') throw new FError('#REF!');
+      const b = refBounds(node, ctx);
+      return asBounds ? b : readBounds(b, ctx);
+    },
+    LET: (args, ctx) => {
+      if (args.length < 3 || args.length % 2 === 0) throw new FError('#ERRO!');
+      const env = Object.assign(Object.create(null), ctx.env || {});
+      const inner = Object.create(ctx); inner.env = env;
+      for (let i = 0; i + 1 < args.length; i += 2) {
+        if (args[i].k !== 'name') throw new FError('#VALOR!');
+        env[args[i].v] = evaluate(args[i + 1], inner);
+      }
+      return evaluate(args[args.length - 1], inner);
+    }
+  };
 
   // As fórmulas são reanalisadas a cada recálculo; guardar a árvore de cada texto evita repetir esse trabalho.
   const parsed = new Map();
@@ -725,6 +1175,8 @@
     if (ast instanceof Error) throw new FError('#ERRO!');
     return ast;
   }
+
+  const F_POS = (a) => parseAddr(a);
 
   // Calcula o valor de todas as células. Devolve um Map endereço -> valor
   // (número, texto, booleano ou FError).
@@ -746,7 +1198,9 @@
         if (visiting.has(key) || visiting.size > 5000) return new FError('#CICLO!');
         visiting.add(key);
         try {
-          val = scalar(evaluate(parseCached(raw.slice(1)), contextFor(sheet)));
+          const ctx = Object.create(contextFor(sheet));
+          ctx.cur = F_POS(a);
+          val = scalar(evaluate(parseCached(raw.slice(1)), ctx));
           if (val === null) val = 0;
           if (typeof val === 'number' && !Number.isFinite(val)) val = new FError('#NUM!');
         } catch (e) {
@@ -762,9 +1216,21 @@
 
     // As referências sem folha dizem respeito à folha onde a fórmula está.
     const contexts = new Map();
+    const usedCache = new Map();
+    function used(sheet) {
+      const key = sheet || '';
+      if (!usedCache.has(key)) {
+        const source = key ? book && Object.prototype.hasOwnProperty.call(book, key) ? book[key] : null : cells;
+        let r = 0; let c = 0;
+        for (const k of Object.keys(source || {})) { const p = parseAddr(k); if (p) { if (p.r >= r) r = p.r + 1; if (p.c >= c) c = p.c + 1; } }
+        usedCache.set(key, { rows: Math.min(rows, Math.max(1, r)), cols: Math.min(cols, Math.max(1, c)) });
+      }
+      return usedCache.get(key);
+    }
     function contextFor(home) {
       if (!contexts.has(home)) {
         contexts.set(home, {
+          used: (sheet) => used(sheet != null ? sheet : home),
           get(c, r, sheet) {
             if (c < 0 || r < 0 || c >= cols || r >= rows) throw new FError('#REF!');
             const target = sheet != null ? sheet : home;
@@ -812,6 +1278,10 @@
       .join('');
   }
 
+  // Nomes com que o Excel grava as funções: as mais recentes levam o prefixo _xlfn.
+  const EXCEL_NAME = { STDEV_S: '_xlfn.STDEV.S', STDEV_P: '_xlfn.STDEV.P', VAR_S: '_xlfn.VAR.S', VAR_P: '_xlfn.VAR.P' };
+  for (const f of ['IFS', 'SWITCH', 'MAXIFS', 'MINIFS', 'TEXTJOIN', 'CONCAT', 'XLOOKUP', 'IFNA', 'DAYS', 'ISOWEEKNUM', 'CEILING.MATH', 'FLOOR.MATH', 'XOR', 'LET']) EXCEL_NAME[f] = '_xlfn.' + f;
+
   // Converte uma fórmula para a forma que o Excel guarda nos ficheiros: nomes em inglês e
   // argumentos separados por vírgulas. Devolve o texto sem o "=" inicial.
   function toExcel(raw) {
@@ -822,8 +1292,8 @@
         if (i % 2) return part;
         return part
           .replace(/[A-Za-zÀ-ÿ_][A-Za-zÀ-ÿ0-9_.]*(?=\s*\()/g, (name) => {
-            const upper = name.toUpperCase();
-            return Object.prototype.hasOwnProperty.call(ALIASES, upper) ? ALIASES[upper] : upper;
+            const inner = canonical(name.toUpperCase());
+            return EXCEL_NAME[inner] || inner;
           })
           .replace(/;/g, ',')
           .replace(/(?<![A-Za-zÀ-ÿ0-9_.])VERDADEIRO(?![A-Za-zÀ-ÿ0-9_.(])/gi, 'TRUE')
