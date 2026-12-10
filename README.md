@@ -74,10 +74,12 @@ O MyOffice não imita o Office: cada aplicação é um **estúdio** limpo, com o
 
 - **O documento ao centro**, com espaço para trabalhar e sem barras a ocupar o ecrã.
 - **Ferramentas em cima**, numa faixa horizontal de altura fixa (o documento não salta ao mudar de separador). Quem preferir pode pô-las **à direita** ou **à esquerda**: botão ⇆ no cabeçalho das ferramentas (ou Ctrl+K › "Ferramentas à direita"); a escolha vale para todos os programas. Esconde-se com **Ctrl+.** quando precisa de mais espaço.
-- **Cada programa na sua janela**: abre logo num documento em branco, sem menus pelo meio. Os modelos e os ficheiros recentes desse tipo estão em **Ficheiro › Novo**.
+- **Cada programa na sua janela**, separado dos outros (sem barra com os outros programas): abre logo num documento em branco, sem menus pelo meio. Os modelos e os ficheiros recentes desse tipo estão em **Ficheiro › Novo**.
 - **Procura de comandos (Ctrl+K)**: escreva o que quer fazer, como "borda", "gráfico" ou "PDF", e carregue em Enter. Não precisa de saber onde está cada botão.
 
 ![Procura de comandos nas Folhas](docs/screenshots/comandos.png)
+
+*As imagens são da versão web, que reúne todos os programas numa página e por isso mostra a barra à esquerda; na aplicação instalada, cada janela mostra só o seu programa.*
 
 Tons calmos de verde e papel, com modo claro e escuro.
 
