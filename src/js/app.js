@@ -129,7 +129,7 @@
     }
     // Ficheiros importados (HTML, TXT, CSV) são guardados depois no formato próprio.
     const native = ext === mod.ext;
-    docs[id] = { path: native ? file.path : null, name: file.name, dirty: false };
+    docs[id] = { path: native ? file.path : null, name: file.name, dirty: false, handle: native ? file.handle || null : null };
     dropDraft(id);
     hideStart();
     show(id);
@@ -138,8 +138,21 @@
   // Um ficheiro largado numa janela (por exemplo um PDF arrastado) segue o caminho normal.
   MO.openFileObject = (file) => loadFile(file);
 
+  // Chrome e Chromebook (versão web): abre e guarda no próprio ficheiro, como na aplicação instalada.
+  const FSA = !api && 'showOpenFilePicker' in window && 'showSaveFilePicker' in window;
+  async function fromHandle(handle) {
+    const file = await handle.getFile();
+    const ext = file.name.split('.').pop().toLowerCase();
+    const content = BINARY_EXT.includes(ext) ? new Uint8Array(await file.arrayBuffer()) : await file.text();
+    return { path: null, name: file.name, content, handle };
+  }
   async function openFile() {
     if (api) return loadFile(await api.open());
+    if (FSA) {
+      let handles;
+      try { handles = await window.showOpenFilePicker({ multiple: false, types: [{ description: 'Documentos', accept: { 'application/octet-stream': Object.keys(EXT_MODULE).map((e) => '.' + e) } }], excludeAcceptAllOption: false }); } catch { return; }
+      return loadFile(await fromHandle(handles[0]));
+    }
     const picked = await MO.pickFile({ accept: Object.keys(EXT_MODULE).map((e) => '.' + e).join(','), binaryExt: BINARY_EXT });
     if (picked) loadFile({ path: null, name: picked.name, content: picked.content });
   }
@@ -188,6 +201,19 @@
       if (res.error) return MO.toast(res.error);
       d.path = res.path;
       d.name = res.name;
+    } else if (FSA) {
+      let handle = saveAs ? null : d.handle;
+      try {
+        if (!handle) handle = await window.showSaveFilePicker({ suggestedName: defaultName, types: [{ description: mod.filterName, accept: { [mod.binary ? 'application/pdf' : 'application/octet-stream']: ['.' + mod.ext] } }] });
+        const w = await handle.createWritable();
+        await w.write(content);
+        await w.close();
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+        return MO.toast('Não foi possível guardar o ficheiro.');
+      }
+      d.handle = handle;
+      d.name = handle.name;
     } else {
       MO.download(defaultName, content, mod.binary ? 'application/pdf' : 'application/json');
       d.name = defaultName;
@@ -672,6 +698,7 @@
       if (id === current) continue;
       out.push({ label, hint: 'Aplicações', run: () => show(id) });
     }
+    if (!api && !matchMedia('(display-mode: standalone)').matches) out.push({ label: 'Instalar o MyOffice neste computador', hint: 'Aplicação', run: () => MO.installWebApp() });
     out.push({ label: 'Mudar entre modo claro e escuro', hint: 'Aparência', run: () => $('#mode-toggle').click() });
     for (const [pos, label] of Object.entries(TOOLBAR_LABEL)) out.push({ label: `Ferramentas ${label}`, hint: 'Aparência', run: () => setToolbar(pos) });
     if (MO.Spell) {
@@ -771,6 +798,29 @@
   }
   MO.ensureModule = ensure;
 
+  // Versão web instalável (Chromebook e Chrome): funciona sem Internet, abre ficheiros com duplo clique
+  // no gestor de ficheiros e pode ser instalada como aplicação.
+  let installPrompt = null;
+  function initWebApp() {
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+      navigator.serviceWorker.register('sw.js').catch(() => { /* sem modo offline (p. ex. em desenvolvimento) */ });
+    }
+    if ('launchQueue' in window) {
+      window.launchQueue.setConsumer(async (params) => {
+        for (const handle of params.files || []) {
+          try { await loadFile(await fromHandle(handle)); } catch { MO.toast('Não foi possível abrir o ficheiro.'); }
+        }
+      });
+    }
+    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installPrompt = e; });
+    window.addEventListener('appinstalled', () => { installPrompt = null; MO.toast('MyOffice instalado. Encontra-o no lançador de aplicações.'); });
+  }
+  MO.installWebApp = async () => {
+    if (!installPrompt) return MO.toast('Para instalar, use o ícone de instalação na barra de endereço do Chrome (ou ⋮ › Transmitir, guardar e partilhar › Instalar).');
+    installPrompt.prompt();
+    installPrompt = null;
+  };
+
   function init() {
     document.body.dataset.toolbar = toolbarPos();
     document.querySelectorAll('[data-icon]').forEach((el) => el.prepend(MO.icon(el.dataset.icon)));
@@ -841,6 +891,7 @@
       });
     }
 
+    if (!api) initWebApp();
     const requestedView = SOLO || new URLSearchParams(location.search).get('view');
     show(ORDER.includes(requestedView) || requestedView === 'assistant' ? requestedView : 'home');
     // Sem menu ao iniciar: o programa abre logo num documento em branco.

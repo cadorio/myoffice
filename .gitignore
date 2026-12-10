@@ -6,3 +6,4 @@ license-private.pem
 *.pfx
 test/falha-*.png
 server/data/
+web-dist/
