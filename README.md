@@ -22,7 +22,7 @@ Gratuito e de código aberto. Somas SHA-256: [Windows](https://github.com/cadori
 
 [Notas da versão](https://github.com/cadorio/myoffice/releases/tag/v.1.30.0) · [Versões anteriores](https://github.com/cadorio/myoffice/releases) · [Reportar um problema](https://github.com/cadorio/myoffice/issues)
 
-> Os instaladores acima são da **versão 1.30**. As novidades da 1.31 à 1.36 (Estatística, versão para Chromebook, mais leve e mais rápido, análises para teses, compatibilidade com o Office e folhas grandes mais rápidas) já estão no código e entram nos instaladores quando for publicada a próxima versão.
+> Os instaladores acima são da **versão 1.30**. As novidades da 1.31 à 1.37 (Estatística, versão para Chromebook, mais leve e mais rápido, análises para teses, compatibilidade com o Office folhas grandes mais rápidas e atalhos por programa no macOS) já estão no código e entram nos instaladores quando for publicada a próxima versão.
 
 ![MyOffice Bases de dados](docs/screenshots/bases-de-dados.png)
 
@@ -37,6 +37,7 @@ Gratuito e de código aberto. Somas SHA-256: [Windows](https://github.com/cadori
 
 | Versão | O que trouxe |
 | --- | --- |
+| **1.37** | **Atalhos no macOS**: cada programa tem a sua aplicação («MyOffice Folhas», «MyOffice Texto»…) com o seu ícone em ~/Applications/MyOffice, no Launchpad e no Spotlight, como os atalhos do Windows e do Linux |
 | **1.36** | **Mais rápido**: PROCV, CORRESP e PROCX com índice (500 procuras em 20 000 linhas passam de 7,7 s para 0,14 s), intervalos e endereços guardados em cache, recálculo de folhas grandes até 2× mais rápido e menos trabalho de layout ao editar |
 | **1.35** | **Compatibilidade com o Office**: mais 75 funções do Excel (SE.S, TEXTO, SUBTOTAL, FIMMÊS, DESLOCAMENTO, INDIRETO, TIR…), colunas inteiras (`A:A`), tabelas do Excel, nomes definidos e fórmulas arrastadas; no Word, caixas de texto, equações, notas de fim e tabelas dentro de tabelas; no PowerPoint, gráficos, SmartArt e formas agrupadas |
 | **1.34** | **Estatística para teses**: regressão logística, testes post hoc da ANOVA (Tukey e Bonferroni), alfa de Cronbach, teste de normalidade (Shapiro-Wilk), Kruskal-Wallis e Wilcoxon — resultados conferidos com o SciPy e o statsmodels |
