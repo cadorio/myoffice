@@ -131,6 +131,62 @@
 
   const HIGHLIGHT = { yellow: '#ffff00', green: '#00ff00', cyan: '#00ffff', magenta: '#ff00ff', blue: '#0000ff', red: '#ff0000', darkYellow: '#808000', lightGray: '#d3d3d3', darkGray: '#a9a9a9' };
 
+  // Letras gregas e símbolos da fonte Symbol (usada em documentos antigos do Word).
+  const SYMBOL_FONT = (() => {
+    const map = {};
+    'αβχδεφγηιϕκλμνοπθρστυϖωξψζ'.split('').forEach((ch, i) => { map[0x61 + i] = ch; });
+    'ΑΒΧΔΕΦΓΗΙϑΚΛΜΝΟΠΘΡΣΤΥςΩΞΨΖ'.split('').forEach((ch, i) => { map[0x41 + i] = ch; });
+    Object.assign(map, { 0xb7: '•', 0xb1: '±', 0xb4: '×', 0xb8: '÷', 0xa3: '≤', 0xb3: '≥', 0xb9: '≠', 0xbb: '≈', 0xa5: '∞', 0xd6: '√', 0xe5: '∑', 0xf2: '∫', 0xae: '→', 0xac: '←', 0xde: '⇒', 0xb0: '°', 0xd7: '·', 0x22: '∀', 0x24: '∃', 0xce: '∈', 0xc7: '∩', 0xc8: '∪' });
+    return map;
+  })();
+  // Equações do Word (OMML) em texto linear: (a)/(b), x², √(x), ∑_(i=1)^n…
+  const SUP = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹', '+': '⁺', '-': '⁻', '−': '⁻', '=': '⁼', '(': '⁽', ')': '⁾', n: 'ⁿ', i: 'ⁱ' };
+  const SUB = { 0: '₀', 1: '₁', 2: '₂', 3: '₃', 4: '₄', 5: '₅', 6: '₆', 7: '₇', 8: '₈', 9: '₉', '+': '₊', '-': '₋', '−': '₋', '=': '₌', '(': '₍', ')': '₎', a: 'ₐ', e: 'ₑ', i: 'ᵢ', j: 'ⱼ', n: 'ₙ', o: 'ₒ', x: 'ₓ' };
+  function mathText(node) {
+    const one = (n) => (n ? mathText(n) : '');
+    const group = (t) => (t.length > 1 && !/^[\p{L}\p{N}.]+$/u.test(t) && !/^\(.*\)$/.test(t) ? `(${t})` : t);
+    const script = (t, map, mark) => ([...t].every((ch) => map[ch]) ? [...t].map((ch) => map[ch]).join('') : `${mark}${t.length > 1 ? `(${t})` : t}`);
+    const chr = (pr, fallback) => { const c = kid(pr, 'chr'); return c ? attr(c, 'val') || '' : fallback; };
+    switch (node.localName) {
+      case 't': return node.textContent;
+      case 'r': return kids(node, 't').map((t) => t.textContent).join('');
+      case 'f': { const wrap = (t) => (t.length > 1 && !/^\(.*\)$/.test(t) ? `(${t})` : t); return `${wrap(one(kid(node, 'num')))}/${wrap(one(kid(node, 'den')))}`; }
+      case 'sSup': return one(kid(node, 'e')) + script(one(kid(node, 'sup')), SUP, '^');
+      case 'sSub': return one(kid(node, 'e')) + script(one(kid(node, 'sub')), SUB, '_');
+      case 'sSubSup': return one(kid(node, 'e')) + script(one(kid(node, 'sub')), SUB, '_') + script(one(kid(node, 'sup')), SUP, '^');
+      case 'sPre': return script(one(kid(node, 'sub')), SUB, '_') + script(one(kid(node, 'sup')), SUP, '^') + one(kid(node, 'e'));
+      case 'rad': {
+        const deg = one(kid(node, 'deg'));
+        const e = one(kid(node, 'e'));
+        const root = deg === '3' ? '∛' : deg === '4' ? '∜' : deg ? script(deg, SUP, '') + '√' : '√';
+        return root + (e.length > 1 ? `(${e})` : e);
+      }
+      case 'nary': {
+        const op = chr(kid(node, 'naryPr'), '∫');
+        const lo = one(kid(node, 'sub'));
+        const hi = one(kid(node, 'sup'));
+        return op + (lo ? `_${group(lo)}` : '') + (hi ? `^${group(hi)}` : '') + ' ' + one(kid(node, 'e'));
+      }
+      case 'd': {
+        const pr = kid(node, 'dPr');
+        const beg = kid(pr, 'begChr') ? attr(kid(pr, 'begChr'), 'val') || '' : '(';
+        const end = kid(pr, 'endChr') ? attr(kid(pr, 'endChr'), 'val') || '' : ')';
+        const sep = kid(pr, 'sepChr') ? attr(kid(pr, 'sepChr'), 'val') || '' : '|';
+        return beg + kids(node, 'e').map(mathText).join(sep) + end;
+      }
+      case 'func': return one(kid(node, 'fName')) + ' ' + one(kid(node, 'e'));
+      case 'acc': return one(kid(node, 'e')) + chr(kid(node, 'accPr'), '\u0302');
+      case 'bar': return one(kid(node, 'e')) + '\u0305';
+      case 'limLow': return one(kid(node, 'e')) + '_' + group(one(kid(node, 'lim')));
+      case 'limUpp': return one(kid(node, 'e')) + '^' + group(one(kid(node, 'lim')));
+      case 'm': return '[' + kids(node, 'mr').map((mr) => kids(mr, 'e').map(mathText).join(' ')).join('; ') + ']';
+      case 'eqArr': return kids(node, 'e').map(mathText).join('; ');
+      case 'oMathPara': return kids(node, 'oMath').map(mathText).join('   ');
+      default:
+        return kids(node).filter((k) => !/Pr$/.test(k.localName)).map(mathText).join('');
+    }
+  }
+
   function importDocx(bytes) {
     const files = unzip(bytes);
     const doc = parseXML(files, 'word/document.xml');
@@ -142,9 +198,18 @@
     const styleNum = {}; // listas definidas no estilo do parágrafo ("List Bullet", "List Number")
     const styleList = {};
     const styleNames = {};
+    const basedOn = {};
+    const outline = {};
+    const runStyle = {}; // estilos de carácter: negrito, itálico, sublinhado
     for (const style of all(parseXML(files, 'word/styles.xml'), 'style')) {
       const name = (attr(kid(style, 'name'), 'val') || '').toLowerCase();
       const id = attr(style, 'styleId');
+      const parent = attr(kid(style, 'basedOn'), 'val');
+      if (parent) basedOn[id] = parent;
+      const lvl = attr(first(kid(style, 'pPr'), 'outlineLvl'), 'val');
+      if (lvl != null && /^[0-5]$/.test(lvl)) outline[id] = Number(lvl);
+      const rPrS = kid(style, 'rPr');
+      if (rPrS) runStyle[id] = { b: isOn(kid(rPrS, 'b')), i: isOn(kid(rPrS, 'i')), u: Boolean(kid(rPrS, 'u')) && attr(kid(rPrS, 'u'), 'val') !== 'none' };
       const m = /^heading ([1-6])$/.exec(name);
       if (m) tags[id] = 'h' + Math.min(3, Number(m[1]));
       else if (name === 'title') tags[id] = 'h1';
@@ -154,6 +219,14 @@
       if (viaStyle) styleNum[id] = viaStyle;
       if (/^list (bullet|number)/.test(name)) styleList[id] = name.startsWith('list number') ? 'ol' : 'ul';
       styleNames[id] = name;
+    }
+    // Estilos próprios baseados num título («Título do capítulo» baseado em «Heading 1») ou com nível de destaque.
+    for (const id of Object.keys(styleNames)) {
+      if (tags[id]) continue;
+      for (let cur = id, guard = 0; cur && guard < 12; cur = basedOn[cur], guard++) {
+        if (tags[cur] && /^h\d$/.test(tags[cur])) { tags[id] = tags[cur]; break; }
+        if (outline[cur] != null) { tags[id] = 'h' + Math.min(3, outline[cur] + 1); break; }
+      }
     }
 
     // Listas: numId -> lista numerada?
@@ -186,21 +259,61 @@
       if (attr(n, 'type') || !/^\d{1,6}$/.test(id || '')) continue;
       notes['f' + id] = plainText(n);
     }
+    // As notas de fim passam a notas do MyOffice (no fim da página), para o texto não se perder.
+    for (const n of all(partByType('endnotes'), 'endnote')) {
+      const id = attr(n, 'id');
+      if (attr(n, 'type') || !/^\d{1,6}$/.test(id || '')) continue;
+      notes['e' + id] = plainText(n);
+    }
+    // Caixas de texto encontradas dentro de um parágrafo: entram como caixas de destaque a seguir a ele.
+    let pendingBoxes = [];
+    const boxesOf = (node) => {
+      // Só as caixas de nível mais alto (uma caixa pode estar dentro de um grupo ou de outra).
+      const found = all(node, 'txbxContent').filter((t) => {
+        for (let p = t.parentElement; p && p !== node; p = p.parentElement) if (p.localName === 'txbxContent') return false;
+        return true;
+      });
+      for (const t of found) {
+        const saved = pendingBoxes; pendingBoxes = [];
+        const inner = blocksOf(t).join('');
+        pendingBoxes = saved;
+        if (inner.replace(/<[^>]+>/g, '').trim()) pendingBoxes.push(`<div class="mo-box">${inner}</div>`);
+      }
+      return found.length > 0;
+    };
     const openComments = [];
 
     function runHTML(run) {
-      const rPr = kid(run, 'rPr');
+      const rPr = run.__inner ? null : kid(run, 'rPr');
       let out = '';
       for (const node of run.children) {
         if (node.localName === 't' || node.localName === 'delText') out += html(node.textContent);
         else if (node.localName === 'footnoteReference') {
           const id = attr(node, 'id');
           if (/^\d{1,6}$/.test(id || '') && notes['f' + id] != null) out += `<sup class="mo-fn" data-id="f${id}">0</sup>`;
-        } else if (node.localName === 'tab') out += '\t';
+        } else if (node.localName === 'endnoteReference') {
+          const id = attr(node, 'id');
+          if (/^\d{1,6}$/.test(id || '') && notes['e' + id] != null) out += `<sup class="mo-fn" data-id="e${id}">0</sup>`;
+        } else if (node.localName === 'tab' || node.localName === 'ptab') out += '\t';
         else if (node.localName === 'br') out += attr(node, 'type') === 'page' ? '\u0000' : '<br>';
-        else if (node.localName === 'drawing' || node.localName === 'pict') {
-          const blip = first(node, 'blip');
-          const rel = blip && rels[attr(blip, 'embed')];
+        else if (node.localName === 'cr') out += '<br>';
+        else if (node.localName === 'noBreakHyphen') out += '\u2011';
+        else if (node.localName === 'softHyphen') out += '\u00ad';
+        else if (node.localName === 'sym') {
+          const code = parseInt(attr(node, 'char') || '', 16);
+          const font = (attr(node, 'font') || '').toLowerCase();
+          const ch = Number.isFinite(code) ? (code >= 0xf000 ? code - 0xf000 : code) : 0;
+          if (ch >= 0x20 && !/wingdings|webdings/.test(font)) out += html(font === 'symbol' ? SYMBOL_FONT[ch] || String.fromCharCode(ch) : String.fromCharCode(ch));
+        } else if (node.localName === 'AlternateContent') {
+          // O Word grava a versão moderna (Choice) e uma alternativa antiga (Fallback); usa-se uma só.
+          const choice = kid(node, 'Choice');
+          const useful = (n) => n && (first(n, 'txbxContent') || first(n, 'blip') || first(n, 'imagedata'));
+          const pick = useful(choice) ? choice : kid(node, 'Fallback') || choice;
+          if (pick) out += runHTML({ children: pick.children, localName: 'r', __inner: true });
+        } else if (node.localName === 'drawing' || node.localName === 'pict' || node.localName === 'object') {
+          if (boxesOf(node)) continue;
+          const blip = first(node, 'blip') || first(node, 'imagedata');
+          const rel = blip && (rels[attr(blip, 'embed')] || rels[relAttr(blip)]);
           const src = rel && imageDataURL(files, rel.path);
           const extent = first(node, 'extent');
           const width = extent ? Math.round(Number(attr(extent, 'cx')) / EMU) : 0;
@@ -219,9 +332,11 @@
       const mark = HIGHLIGHT[attr(kid(rPr, 'highlight'), 'val')];
       if (mark) styles.push(`background-color: ${mark}`);
       if (styles.length) out = `<span style="${styles.join('; ')}">${out}</span>`;
-      if (isOn(kid(rPr, 'b'))) out = `<b>${out}</b>`;
-      if (isOn(kid(rPr, 'i'))) out = `<i>${out}</i>`;
-      if (isOn(kid(rPr, 'u'))) out = `<u>${out}</u>`;
+      const cs = runStyle[attr(kid(rPr, 'rStyle'), 'val')] || {};
+      const on = (name) => (kid(rPr, name) ? isOn(kid(rPr, name)) : Boolean(cs[name]));
+      if (on('b')) out = `<b>${out}</b>`;
+      if (on('i')) out = `<i>${out}</i>`;
+      if (kid(rPr, 'u') ? isOn(kid(rPr, 'u')) && attr(kid(rPr, 'u'), 'val') !== 'none' : cs.u) out = `<u>${out}</u>`;
       if (isOn(kid(rPr, 'strike'))) out = `<s>${out}</s>`;
       const va = attr(kid(rPr, 'vertAlign'), 'val');
       if (va === 'superscript') out = `<sup>${out}</sup>`;
@@ -231,24 +346,73 @@
 
     function inlineHTML(parent) {
       let out = '';
+      // Campos do Word (fldChar begin / instrText / separate / resultado / end): fica o resultado;
+      // os campos HYPERLINK passam a ligações.
+      const fields = [];
+      const emit = (piece) => { if (fields.length) { if (fields[fields.length - 1].phase === 'result') fields[fields.length - 1].out += piece; } else out += piece; };
       for (const node of parent.children) {
-        if (node.localName === 'r') out += runHTML(node);
+        if (node.localName === 'r') {
+          const fc = kid(node, 'fldChar');
+          const type = fc && attr(fc, 'fldCharType');
+          if (type === 'begin') { fields.push({ instr: '', phase: 'instr', out: '' }); continue; }
+          if (type === 'separate' && fields.length) { fields[fields.length - 1].phase = 'result'; continue; }
+          if (type === 'end' && fields.length) {
+            const f = fields.pop();
+            const m = /^\s*HYPERLINK\s+"([^"]+)"/i.exec(f.instr);
+            emit(m && /^(https?:|mailto:)/i.test(m[1]) && !/\\l/.test(f.instr) ? `<a href="${html(m[1])}">${f.out}</a>` : f.out);
+            continue;
+          }
+          const it = kid(node, 'instrText');
+          if (it && fields.length && fields[fields.length - 1].phase === 'instr') { fields[fields.length - 1].instr += it.textContent; continue; }
+          emit(runHTML(node));
+        } else if (node.localName === 'oMath' || node.localName === 'oMathPara') {
+          const t = mathText(node).trim();
+          if (t) emit(`<span style="font-family: 'Cambria Math'">${html(t)}</span>`);
+        } else if (node.localName === 'moveTo') emit(`<ins class="mo-ins">${inlineHTML(node)}</ins>`);
+        else if (node.localName === 'moveFrom') emit(`<del class="mo-del">${inlineHTML(node)}</del>`);
+        else if (['customXml', 'dir', 'bdo'].includes(node.localName)) emit(inlineHTML(node));
+        else if (fields.length && fields[fields.length - 1].phase !== 'result') continue;
         else if (node.localName === 'hyperlink') {
           const rel = rels[relAttr(node)];
           const inner = inlineHTML(node);
           const href = rel && rel.external && /^(https?:|mailto:)/i.test(rel.path) ? rel.path : null;
-          out += href ? `<a href="${html(href)}">${inner}</a>` : inner;
-        } else if (node.localName === 'ins') out += `<ins class="mo-ins">${inlineHTML(node)}</ins>`;
-        else if (node.localName === 'del') out += `<del class="mo-del">${inlineHTML(node)}</del>`;
+          emit(href ? `<a href="${html(href)}">${inner}</a>` : inner);
+        } else if (node.localName === 'ins') emit(`<ins class="mo-ins">${inlineHTML(node)}</ins>`);
+        else if (node.localName === 'del') emit(`<del class="mo-del">${inlineHTML(node)}</del>`);
         else if (node.localName === 'commentRangeStart') {
           const id = 'c' + attr(node, 'id');
-          if (comments[id] && !openComments.includes(id)) { openComments.push(id); out += `<mark class="mo-comment" data-id="${id}">`; }
+          if (comments[id] && !openComments.includes(id)) { openComments.push(id); emit(`<mark class="mo-comment" data-id="${id}">`); }
         } else if (node.localName === 'commentRangeEnd') {
           const at = openComments.indexOf('c' + attr(node, 'id'));
-          if (at >= 0) { openComments.splice(at, 1); out += '</mark>'; }
-        } else if (['smartTag', 'sdt', 'sdtContent', 'fldSimple'].includes(node.localName)) out += inlineHTML(node);
+          if (at >= 0) { openComments.splice(at, 1); emit('</mark>'); }
+        } else if (['smartTag', 'sdt', 'sdtContent', 'fldSimple'].includes(node.localName)) emit(inlineHTML(node));
+      }
+      while (fields.length) { const f = fields.pop(); emit(f.out); }
+      return out;
+    }
+
+    // Filhos com um nome, incluindo os que estão dentro de controlos de conteúdo (sdt) ou de customXml.
+    function wrapped(node, name) {
+      const out = [];
+      for (const k of kids(node)) {
+        if (k.localName === name) out.push(k);
+        else if (k.localName === 'sdt') out.push(...wrapped(kid(k, 'sdtContent') || k, name));
+        else if (k.localName === 'customXml' || k.localName === 'sdtContent') out.push(...wrapped(k, name));
       }
       return out;
+    }
+    // Conteúdo de uma célula: parágrafos separados por quebras de linha; tabelas encaixadas ficam tabelas.
+    function cellContent(tc) {
+      const pieces = [];
+      for (const k of kids(tc)) {
+        if (k.localName === 'p') {
+          const saved = pendingBoxes; pendingBoxes = [];
+          pieces.push(inlineHTML(k) + pendingBoxes.map((b) => b.replace(/<\/?(div|p|h\d|blockquote)[^>]*>/g, ' ')).join(''));
+          pendingBoxes = saved;
+        } else if (k.localName === 'tbl') pieces.push(blocksOf({ children: [k] }).join(''));
+        else if (k.localName === 'sdt' || k.localName === 'customXml') { const inner = cellContent(kid(k, 'sdtContent') || k); if (inner) pieces.push(inner); }
+      }
+      return pieces.join('<br>').replace(/<br>(<table)/g, '$1').replace(/(<\/table>)<br>/g, '$1');
     }
 
     function blocksOf(container) {
@@ -320,10 +484,10 @@
           closeList();
           // gridSpan -> colspan; vMerge (restart/continue) -> rowspan na célula de origem.
           const grid = []; // coluna -> célula de origem da fusão vertical em curso
-          const rows = kids(node, 'tr').map((tr) => {
+          const rows = wrapped(node, 'tr').map((tr) => {
             const cells = [];
             let column = 0;
-            for (const tc of kids(tr, 'tc')) {
+            for (const tc of wrapped(tr, 'tc')) {
               const tcPr = kid(tc, 'tcPr');
               const span = Math.max(1, Math.min(64, Number(attr(kid(tcPr, 'gridSpan'), 'val')) || 1));
               const vMerge = kid(tcPr, 'vMerge');
@@ -331,7 +495,7 @@
               if (vVal === 'continue' && grid[column]) {
                 grid[column].rowspan++;
               } else {
-                const cell = { html: kids(tc, 'p').map(inlineHTML).join('<br>') || '<br>', colspan: span, rowspan: 1 };
+                const cell = { html: cellContent(tc) || '<br>', colspan: span, rowspan: 1 };
                 cells.push(cell);
                 for (let i = 0; i < span; i++) grid[column + i] = vVal === 'restart' ? cell : null;
               }
@@ -341,19 +505,22 @@
           });
           const cellHTML = (c) => `<td${c.colspan > 1 ? ` colspan="${c.colspan}"` : ''}${c.rowspan > 1 ? ` rowspan="${c.rowspan}"` : ''}>${c.html}</td>`;
           out.push(`<table><tbody>${rows.map((cells) => '<tr>' + cells.map(cellHTML).join('') + '</tr>').join('')}</tbody></table>`);
-        } else if (node.localName === 'sdt') {
+        } else if (node.localName === 'sdt' || node.localName === 'customXml') {
           closeList();
-          const content = kid(node, 'sdtContent');
+          const content = node.localName === 'sdt' ? kid(node, 'sdtContent') : node;
           if (content) out.push(...blocksOf(content));
         }
+        if (pendingBoxes.length) { closeList(); out.push(...pendingBoxes); pendingBoxes = []; }
       }
       closeList();
       return out;
     }
 
     const body = first(doc, 'body');
+    const sectRefs = (body && kids(body, 'sectPr')[0]) || null;
     const pagePart = (type) => {
-      const rel = Object.values(rels).find((item) => item.type === type);
+      const ref = kids(sectRefs, type + 'Reference').find((r) => (attr(r, 'type') || 'default') === 'default');
+      const rel = (ref && rels[relAttr(ref)]) || Object.values(rels).find((item) => item.type === type);
       const part = rel && parseXML(files, rel.path);
       return part ? all(part, 't').filter((t) => {
         for (let parent = t.parentElement; parent; parent = parent.parentElement) if (parent.localName === 'fldSimple') return false;
@@ -555,7 +722,7 @@
               const down = Math.max(1, Math.min(1000, td.rowSpan || 1));
               if (down > 1) pending[column] = { left: down - 1, span };
               const shade = hexColor(td.style.backgroundColor);
-              xml += `<w:tc><w:tcPr><w:tcW w:w="0" w:type="auto"/>${span > 1 ? `<w:gridSpan w:val="${span}"/>` : ''}${down > 1 ? '<w:vMerge w:val="restart"/>' : ''}${shade ? `<w:shd w:val="clear" w:color="auto" w:fill="${shade}"/>` : ''}</w:tcPr>${paragraph(td, td.tagName === 'TH' ? { b: true } : {})}</w:tc>`;
+              xml += `<w:tc><w:tcPr><w:tcW w:w="0" w:type="auto"/>${span > 1 ? `<w:gridSpan w:val="${span}"/>` : ''}${down > 1 ? '<w:vMerge w:val="restart"/>' : ''}${shade ? `<w:shd w:val="clear" w:color="auto" w:fill="${shade}"/>` : ''}</w:tcPr>${td.querySelector('table') ? blocks(td, {}) || '<w:p/>' : paragraph(td, td.tagName === 'TH' ? { b: true } : {})}</w:tc>`;
               column += span;
             }
             cont();
@@ -563,7 +730,10 @@
             return '<w:tr>' + ([...tr.cells].some((c) => c.tagName === 'TH') ? '<w:trPr><w:tblHeader/></w:trPr>' : '') + xml + '</w:tr>';
           });
           const border = (side) => `<w:${side} w:val="single" w:sz="4" w:space="0" w:color="9AA1B1"/>`;
-          out += `<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblBorders>${['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(border).join('')}</w:tblBorders></w:tblPr>${rows.join('')}</w:tbl><w:p/>`;
+          // A grelha de colunas (w:tblGrid) é obrigatória no formato: sem ela o Word pode dar o ficheiro como danificado.
+          const gridCols = Math.max(1, ...[...node.rows].map((tr) => [...tr.cells].reduce((n, td) => n + Math.max(1, Math.min(64, td.colSpan || 1)), 0)), ...rows.map((xml) => (xml.match(/<w:tc>/g) || []).length));
+          const gridW = Math.floor(9638 / gridCols);
+          out += `<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblBorders>${['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(border).join('')}</w:tblBorders></w:tblPr><w:tblGrid>${`<w:gridCol w:w="${gridW}"/>`.repeat(gridCols)}</w:tblGrid>${rows.join('')}</w:tbl><w:p/>`;
         } else if (tag === 'HR') {
           out += node.classList.contains('page-break')
             ? '<w:p><w:r><w:br w:type="page"/></w:r></w:p>'
@@ -747,6 +917,95 @@
       return s;
     });
 
+    // Nomes definidos (Total, Taxa_IVA…): substituídos pela referência ou valor nas fórmulas.
+    const sheetNames = sheetEls.map((el) => attr(el, 'name') || '');
+    const definedNames = {};
+    for (const dn of all(first(workbook, 'definedNames'), 'definedName')) {
+      const name = attr(dn, 'name') || '';
+      if (!name || name.startsWith('_xlnm') || attr(dn, 'hidden') === '1') continue;
+      const local = attr(dn, 'localSheetId');
+      const key = name.toUpperCase();
+      const value = dn.textContent.trim();
+      if (!value || /#REF!/.test(value)) continue;
+      // Um nome local a uma folha prevalece sobre o global, só nessa folha.
+      (definedNames[key] = definedNames[key] || {})[local == null ? '*' : sheetNames[Number(local)]] = value;
+    }
+    // Tabelas do Excel (Inserir › Tabela): nome, intervalo e colunas, para as referências estruturadas.
+    const tables = [];
+    sheetEls.slice(0, 100).forEach((sheetEl, index) => {
+      const sheetRel = wbRels[relAttr(sheetEl)];
+      const path = sheetRel ? sheetRel.path : `xl/worksheets/sheet${index + 1}.xml`;
+      for (const r of Object.values(relsOf(files, path))) {
+        if (r.type !== 'table') continue;
+        const t = parseXML(files, r.path);
+        const tEl = t && t.documentElement;
+        const [from, to] = String(attr(tEl, 'ref') || '').split(':').map((x) => F.parseAddr(x));
+        if (!tEl || !from || !to) continue;
+        tables.push({
+          name: (attr(tEl, 'displayName') || attr(tEl, 'name') || '').toUpperCase(), sheet: sheetNames[index],
+          r0: from.r, r1: to.r, c0: from.c, header: attr(tEl, 'headerRowCount') === '0' ? 0 : 1, totals: Number(attr(tEl, 'totalsRowCount')) || 0,
+          cols: all(tEl, 'tableColumn').map((c) => (attr(c, 'name') || '').toUpperCase())
+        });
+      }
+    });
+    const quoteSheet = (name) => (/^[A-Za-zÀ-ÿ_][A-Za-zÀ-ÿ0-9_.]*$/.test(name) ? name : `'${name.replace(/'/g, "''")}'`);
+    function structured(table, spec, row, home) {
+      // spec: o que está entre os parênteses retos: "Coluna", "@Coluna", "#Data", "[#All],[Coluna]", "[Col1]:[Col2]"
+      const parts = [...spec.matchAll(/\[([^\]]*)\]/g)].map((m) => m[1]);
+      const items = parts.length ? parts : [spec];
+      let region = '#DATA'; let thisRow = false; const colsNamed = [];
+      let range = false;
+      for (let it of items) {
+        it = it.trim();
+        if (it.startsWith('@')) { thisRow = true; it = it.slice(1).trim(); if (!it) continue; }
+        if (it.startsWith('#')) { const u = it.toUpperCase(); if (u === '#THIS ROW') thisRow = true; else region = u; continue; }
+        if (it) colsNamed.push(it.replace(/'(.)/g, '$1').toUpperCase());
+      }
+      range = /\]\s*:\s*\[/.test(spec);
+      const colIdx = colsNamed.map((n) => table.cols.indexOf(n));
+      if (colIdx.some((c) => c < 0)) return null;
+      const firstData = table.r0 + table.header; const lastData = table.r1 - table.totals;
+      let r0 = firstData; let r1 = lastData;
+      if (region === '#ALL') { r0 = table.r0; r1 = table.r1; }
+      else if (region === '#HEADERS') { r0 = r1 = table.r0; }
+      else if (region === '#TOTALS') { r0 = r1 = table.r1; }
+      if (thisRow) { if (row == null) return null; r0 = r1 = row; }
+      const c0 = table.c0 + (colIdx.length ? Math.min(...colIdx) : 0);
+      const c1 = table.c0 + (colIdx.length ? Math.max(...colIdx) : table.cols.length - 1);
+      if (colIdx.length > 1 && !range) return null;
+      const a = F.addr(r0, c0); const b = F.addr(r1, c1);
+      const prefix = table.sheet && table.sheet !== home ? quoteSheet(table.sheet) + '!' : '';
+      return prefix + (a === b ? a : `${a}:${b}`);
+    }
+    // Converte a fórmula do Excel para o MyOffice: tira _xlfn., substitui nomes definidos e referências a tabelas.
+    function excelFormula(text, home, pos) {
+      return text.split(/("(?:[^"]|"")*")/).map((part, i) => {
+        if (i % 2) return part;
+        let out = part.replace(/_xlfn\.|_xlws\.|_xlpm\./gi, '');
+        if (tables.length) {
+          out = out.replace(/(?<![A-Za-zÀ-ÿ0-9_.])([A-Za-zÀ-ÿ_][A-Za-zÀ-ÿ0-9_.]*)?(\[(?:[^\[\]]|\[[^\]]*\])*\])/g, (m, name, spec) => {
+            const table = name ? tables.find((t) => t.name === name.toUpperCase()) : tables.find((t) => t.sheet === home && pos && pos.r >= t.r0 && pos.r <= t.r1 && pos.c >= t.c0 && pos.c < t.c0 + t.cols.length);
+            if (!table) return m;
+            return structured(table, spec.slice(1, -1), pos && pos.r, home) || m;
+          });
+          // Nome de tabela sozinho = a área de dados.
+          out = out.replace(/(?<![A-Za-zÀ-ÿ0-9_.!'\]])([A-Za-zÀ-ÿ_][A-Za-zÀ-ÿ0-9_.]*)(?![A-Za-zÀ-ÿ0-9_.(!\[])/g, (m, name) => {
+            const table = tables.find((t) => t.name === name.toUpperCase());
+            return table ? structured(table, '#Data', null, home) : m;
+          });
+        }
+        if (Object.keys(definedNames).length) {
+          out = out.replace(/(?<![A-Za-zÀ-ÿ0-9_.!'$])([A-Za-zÀ-ÿ_\\][A-Za-zÀ-ÿ0-9_.]*)(?![A-Za-zÀ-ÿ0-9_.(!])/g, (m, name) => {
+            const def = definedNames[name.toUpperCase()];
+            const value = def && (def[home] || def['*']);
+            if (!value) return m;
+            return /^[^=]*[-+*/&^<>,; ]/.test(value) ? `(${value})` : value;
+          });
+        }
+        return out;
+      }).join('');
+    }
+
     const importedSheets = [];
     let clipped = sheetEls.length > 100;
     for (const [index, sheetEl] of sheetEls.slice(0, 100).entries()) {
@@ -754,6 +1013,8 @@
       const sheet = parseXML(files, sheetRel ? sheetRel.path : `xl/worksheets/sheet${index + 1}.xml`);
       if (!sheet) continue;
       const cells = {};
+      const home = attr(sheetEl, 'name') || '';
+      const shared = {}; // si -> { text, r, c } da célula onde a fórmula partilhada foi escrita
       for (const c of all(sheet, 'c')) {
         const pos = F.parseAddr(attr(c, 'r') || '');
         if (!pos) continue;
@@ -765,12 +1026,19 @@
         const formula = kid(c, 'f');
         const v = kid(c, 'v');
         let raw = '';
-        if (formula && formula.textContent) raw = '=' + formula.textContent;
+        // Fórmula partilhada: o Excel só grava o texto na primeira célula; as outras deslocam as referências.
+        if (formula && attr(formula, 't') === 'shared' && attr(formula, 'si') != null) {
+          const si = attr(formula, 'si');
+          if (formula.textContent) shared[si] = { text: formula.textContent, r: pos.r, c: pos.c };
+          else if (shared[si]) raw = F.shiftFormula('=' + shared[si].text, pos.r - shared[si].r, pos.c - shared[si].c, rows, cols);
+        }
+        if (!raw && formula && formula.textContent) raw = '=' + formula.textContent;
+        if (raw[0] === '=') raw = '=' + excelFormula(raw.slice(1), home, pos);
         else if (type === 's') raw = strings[Number(v && v.textContent)] || '';
         else if (type === 'inlineStr') raw = all(kid(c, 'is'), 't').map((t) => t.textContent).join('');
         else if (type === 'b') raw = v && v.textContent === '1' ? 'VERDADEIRO' : 'FALSO';
         else if (v) raw = v.textContent;
-        const isText = !formula && (type === 's' || type === 'inlineStr' || type === 'str');
+        const isText = !raw.startsWith('=') && (type === 's' || type === 'inlineStr' || type === 'str');
         if (isText && raw && (raw[0] === '=' || raw[0] === "'" || F.parseNumber(raw) !== null)) raw = "'" + raw;
         const style = xfs[Number(attr(c, 's'))];
         const cell = { v: raw };
@@ -1106,6 +1374,9 @@
     body: { x: 60, y: 140, w: 840, h: 340, fs: 28 }
   };
 
+  // Imagem transparente de 1 × 1, posta no lugar dos gráficos até os Diapositivos os desenharem.
+  const BLANK_PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
+
   function importPptx(bytes) {
     const files = unzip(bytes);
     const pres = parseXML(files, 'ppt/presentation.xml');
@@ -1120,12 +1391,56 @@
     const dy = (STAGE.h - cy * k) / 2;
     const ptToPx = k * 12700; // 1 pt = 12700 EMU
 
-    const boxOf = (xfrm) => {
+    // T: transformação das coordenadas de um grupo (ou SmartArt) para as do diapositivo, em EMU.
+    const ID = { sx: 1, sy: 1, tx: 0, ty: 0 };
+    const boxOf = (xfrm, T = ID) => {
       const off = kid(xfrm, 'off');
       const ext = kid(xfrm, 'ext');
       if (!off || !ext) return null;
-      return { x: Math.round(Number(attr(off, 'x')) * k + dx), y: Math.round(Number(attr(off, 'y')) * k + dy), w: Math.round(Number(attr(ext, 'cx')) * k), h: Math.round(Number(attr(ext, 'cy')) * k) };
+      const x = Number(attr(off, 'x')) * T.sx + T.tx;
+      const y = Number(attr(off, 'y')) * T.sy + T.ty;
+      return { x: Math.round(x * k + dx), y: Math.round(y * k + dy), w: Math.round(Number(attr(ext, 'cx')) * T.sx * k), h: Math.round(Number(attr(ext, 'cy')) * T.sy * k) };
     };
+    // Grupo: as formas lá dentro usam o espaço chOff/chExt, que é encaixado em off/ext.
+    const groupT = (xfrm, T) => {
+      const off = kid(xfrm, 'off'); const ext = kid(xfrm, 'ext'); const chOff = kid(xfrm, 'chOff'); const chExt = kid(xfrm, 'chExt');
+      if (!off || !ext) return T;
+      const n = (node, a) => Number(attr(node, a)) || 0;
+      const kx = chExt && n(chExt, 'cx') ? n(ext, 'cx') / n(chExt, 'cx') : 1;
+      const ky = chExt && n(chExt, 'cy') ? n(ext, 'cy') / n(chExt, 'cy') : 1;
+      return { sx: T.sx * kx, sy: T.sy * ky, tx: T.sx * (n(off, 'x') - n(chOff, 'x') * kx) + T.tx, ty: T.sy * (n(off, 'y') - n(chOff, 'y') * ky) + T.ty };
+    };
+    // Gráfico do PowerPoint: categorias e séries guardadas na cache do próprio gráfico.
+    function chartSpec(chartDoc) {
+      const plot = first(chartDoc, 'plotArea');
+      const barNode = first(plot, 'barChart') || first(plot, 'bar3DChart');
+      const typeNode = barNode || first(plot, 'lineChart') || first(plot, 'line3DChart') || first(plot, 'areaChart') || first(plot, 'doughnutChart') || first(plot, 'pieChart') || first(plot, 'pie3DChart') || first(plot, 'scatterChart');
+      if (!typeNode) return null;
+      const name = typeNode.localName;
+      const type = barNode
+        ? (attr(first(barNode, 'barDir'), 'val') === 'bar' ? 'bar' : /stacked/i.test(attr(first(barNode, 'grouping'), 'val') || '') ? 'stacked' : 'column')
+        : /^line/.test(name) ? 'line' : name === 'areaChart' ? 'area' : name === 'doughnutChart' ? 'doughnut' : /^pie/.test(name) ? 'pie' : 'scatter';
+      const points = (node) => {
+        const out = [];
+        for (const pt of all(node, 'pt')) out[Number(attr(pt, 'idx')) || 0] = (first(pt, 'v') || {}).textContent;
+        const count = Number(attr(first(node, 'ptCount'), 'val'));
+        if (Number.isFinite(count) && count > out.length) out.length = Math.min(count, 200);
+        return out;
+      };
+      const sers = kids(typeNode, 'ser').slice(0, 12);
+      if (!sers.length) return null;
+      const catNode = kid(sers[0], 'cat') || kid(sers[0], 'xVal');
+      const categories = catNode ? points(catNode).map((c) => (c == null ? '' : String(c))) : [];
+      const series = sers.map((ser, i) => {
+        const tx = kid(ser, 'tx');
+        const vals = points(kid(ser, 'val') || kid(ser, 'yVal')).map(Number);
+        return { name: (tx && (first(tx, 'v') || {}).textContent) || `Série ${i + 1}`, values: vals };
+      });
+      const n = Math.max(categories.length, ...series.map((x) => x.values.length));
+      while (categories.length < n) categories.push(String(categories.length + 1));
+      const title = all(first(first(chartDoc, 'chart'), 'title'), 't').map((t) => t.textContent).join('').slice(0, 120) || (sers.length === 1 && kid(first(first(chartDoc, 'chart'), 'title'), 'tx') === null && first(first(chartDoc, 'chart'), 'autoTitleDeleted') && attr(first(first(chartDoc, 'chart'), 'autoTitleDeleted'), 'val') !== '1' ? series[0].name : '');
+      return { type, title, categories: categories.slice(0, 200), series, legend: Boolean(first(first(chartDoc, 'chart'), 'legend')), palette: 'office' };
+    }
     // Cores do tema (schemeClr) e ajustes de luminosidade (lumMod/lumOff), como o PowerPoint usa.
     let scheme = {};
     function loadScheme(masterPath) {
@@ -1266,12 +1581,42 @@
       loadScheme(masterRel && masterRel.path);
       const els = [];
 
-      const visit = (tree) => {
+      const visit = (tree, T = ID, partRels = rels) => {
         for (const node of kids(tree)) {
-          if (node.localName === 'grpSp') visit(node);
-          else if (node.localName === 'graphicFrame' && first(node, 'tbl')) {
+          if (node.localName === 'grpSp') visit(node, groupT(first(kid(node, 'grpSpPr'), 'xfrm'), T), partRels);
+          else if (node.localName === 'AlternateContent') {
+            // Versão moderna (Choice) ou alternativa (Fallback): as equações só têm imagem na alternativa.
+            const choice = kid(node, 'Choice');
+            const fallback = kid(node, 'Fallback');
+            const pick = choice && !first(choice, 'oMath') && !first(choice, 'm') ? choice : fallback || choice;
+            if (pick) visit(pick, T, partRels);
+          } else if (node.localName === 'graphicFrame' && /\/chart$/.test(attr(first(node, 'graphicData'), 'uri') || '')) {
+            const chartRel = partRels[relAttr(first(node, 'chart'))];
+            const spec = chartRel && chartSpec(parseXML(files, chartRel.path));
+            const box = boxOf(kid(node, 'xfrm'), T);
+            if (spec && box) els.push({ type: 'image', chart: spec, src: BLANK_PNG, ...box });
+          } else if (node.localName === 'graphicFrame' && /\/diagram$/.test(attr(first(node, 'graphicData'), 'uri') || '')) {
+            // SmartArt: o PowerPoint guarda também o desenho já feito (formas e texto), que é o que se importa.
+            const frame = kid(node, 'xfrm');
+            const box = boxOf(frame, T);
+            const ids = first(node, 'relIds');
+            const dataRel = ids && partRels[[...ids.attributes].find((a) => a.localName === 'dm')?.value];
+            const dataDoc = dataRel && parseXML(files, dataRel.path);
+            const ext = first(dataDoc, 'dataModelExt');
+            const drawingRel = ext && partRels[attr(ext, 'relId')];
+            const drawing = drawingRel && parseXML(files, drawingRel.path);
+            const off = kid(frame, 'off');
+            if (drawing && first(drawing, 'spTree') && off) {
+              const fx = Number(attr(off, 'x')) || 0; const fy = Number(attr(off, 'y')) || 0;
+              visit(first(drawing, 'spTree'), { sx: T.sx, sy: T.sy, tx: T.sx * fx + T.tx, ty: T.sy * fy + T.ty }, relsOf(files, drawingRel.path));
+            } else if (dataDoc && box) {
+              // Sem desenho: o texto de cada ponto do diagrama, como lista.
+              const items = all(dataDoc, 'pt').filter((pt) => !attr(pt, 'type') || attr(pt, 'type') === 'node').map((pt) => all(first(pt, 't') ? pt : null, 't').map((t) => t.textContent).join('').trim()).filter(Boolean);
+              if (items.length) els.push({ type: 'text', ...box, html: '<ul>' + items.map((t) => `<li>${html(t)}</li>`).join('') + '</ul>', fs: 18, color: '#3b4252', align: 'left' });
+            }
+          } else if (node.localName === 'graphicFrame' && first(node, 'tbl')) {
             // Tabela: o texto de cada célula; a cor do cabeçalho vem do preenchimento da primeira linha.
-            const box = boxOf(kid(node, 'xfrm'));
+            const box = boxOf(kid(node, 'xfrm'), T);
             const trs = kids(first(node, 'tbl'), 'tr').slice(0, 20);
             if (!box || !trs.length) continue;
             const rows = trs.map((tr) => kids(tr, 'tc').slice(0, 10).map((tc) => kids(kid(tc, 'txBody'), 'p').map((p) => all(p, 't').map((t) => t.textContent).join('')).join(' ').trim().slice(0, 500)));
@@ -1281,9 +1626,9 @@
             els.push({ type: 'table', ...box, rows, fs: Math.max(8, Math.min(72, Math.round(sz ? (sz / 100) * ptToPx : 18))), accent });
           }
           else if (node.localName === 'pic') {
-            const blipRel = rels[attr(first(node, 'blip'), 'embed')];
+            const blipRel = partRels[attr(first(node, 'blip'), 'embed')];
             const src = blipRel && imageDataURL(files, blipRel.path);
-            const box = boxOf(first(kid(node, 'spPr'), 'xfrm'));
+            const box = boxOf(first(kid(node, 'spPr'), 'xfrm'), T);
             if (src && box) els.push({ type: 'image', src, pptId: attr(first(kid(node, 'nvPicPr'), 'cNvPr'), 'id'), ...box });
           } else if (node.localName === 'sp') {
             const ph = first(kid(node, 'nvSpPr'), 'ph');
@@ -1292,17 +1637,21 @@
             const spPr = kid(node, 'spPr');
             const preset = ph ? PH_DEFAULT[type] || PH_DEFAULT.body : null;
             const box =
-              boxOf(first(spPr, 'xfrm')) ||
+              boxOf(first(spPr, 'xfrm'), T) ||
               (ph && (inheritedBox(layout, type, attr(ph, 'idx')) || inheritedBox(master, type, attr(ph, 'idx')))) ||
               (preset && { x: preset.x, y: preset.y, w: preset.w, h: preset.h });
             if (!box) continue;
-            const fill = solid(spPr);
+            // Sem cor própria, a forma usa a do seu estilo (p:style): é assim que o PowerPoint pinta as formas inseridas.
+            const style = kid(node, 'style');
+            const fillRef = kid(style, 'fillRef');
+            const fill = solid(spPr) || (!kid(spPr, 'noFill') && fillRef && Number(attr(fillRef, 'idx')) > 0 ? colorOf(fillRef) : null);
+            const styleText = colorOf(kid(style, 'fontRef'));
             const geometry = attr(kid(spPr, 'prstGeom'), 'prst');
             if (fill && !ph) els.push({ type: geometry === 'ellipse' ? 'ellipse' : 'rect', fill, pptId: attr(first(kid(node, 'nvSpPr'), 'cNvPr'), 'id'), ...box });
             const isTitle = type === 'title' || type === 'ctrTitle';
             const text = paragraphs(kid(node, 'txBody'), { fs: preset ? preset.fs : 24, list: type === 'body', bold: isTitle });
             if (!text) continue;
-            const el = { type: 'text', pptId: attr(first(kid(node, 'nvSpPr'), 'cNvPr'), 'id'), ...box, html: text.html, fs: text.fs, color: text.color || (isTitle ? '#1c2130' : '#3b4252'), align: text.align || (type === 'ctrTitle' || type === 'subTitle' ? 'center' : 'left') };
+            const el = { type: 'text', pptId: attr(first(kid(node, 'nvSpPr'), 'cNvPr'), 'id'), ...box, html: text.html, fs: text.fs, color: text.color || (fill && styleText) || (isTitle ? '#1c2130' : '#3b4252'), align: text.align || (type === 'ctrTitle' || type === 'subTitle' ? 'center' : 'left') };
             if (isTitle) Object.assign(el, { bold: true, role: 'title' });
             else if (ph) el.role = 'body';
             if (text.italic) el.italic = true;

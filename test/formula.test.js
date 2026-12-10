@@ -200,4 +200,33 @@ test('datas, procuras, texto e finanças', () => {
   assert.equal(v('E15'), 6);
 });
 
+// Funções acrescentadas na 1.35. Valores de referência calculados pelo LibreOffice Calc.
+test('compatibilidade com o Excel (1.35)', () => {
+  const base = { A1: '1', A2: '2', A3: '3', A4: '4', A5: '5', A6: '6', B1: 'x', B2: 'y', B3: 'x', B4: 'x', B5: 'y', B6: 'x', C1: '2', C2: '4', C3: '5', C4: '4', C5: '5', C6: '7', D1: '1', E1: '2', F1: '3', D2: 'a', E2: 'b', F2: 'c', G1: '-1000', G2: '200', G3: '300', G4: '400', G5: '500' };
+  const cases = [
+    ['IFS(A1>5,"a",A1>0,"b")', 'b'], ['_xlfn.SWITCH(A2,1,"um",2,"dois","outro")', 'dois'], ['AVERAGEIFS(A1:A6,A1:A6,">1")', 4], ['MAXIFS(A1:A6,B1:B6,"x")', 6], ['MINIFS(A1:A6,B1:B6,"x")', 1],
+    ['HLOOKUP(2,D1:F2,2,FALSE)', 'b'], ['LOOKUP(3.5,A1:A6)', 3], ['LOOKUP(3,A1:A6,C1:C6)', 5], ['CHOOSE(2,"a","b","c")', 'b'], ['TEXT(0.256,"0.0%")', '25,6%'], ['TEXT(45000,"dd/mm/yyyy")', '15/03/2023'],
+    ['VALUE("12.5")', 12.5], ['FIND("b","abcb")', 2], ['SEARCH("B*","aabcd")', 3], ['REPLACE("abcdef",2,3,"X")', 'aXef'], ['REPT("ab",3)', 'ababab'], ['PROPER("olá mundo novo")', 'Olá Mundo Novo'],
+    ['TEXTJOIN("-",TRUE,A1:A3,"",B1)', '1-2-3-x'], ['EXACT("a","A")', false], ['ISBLANK(H9)', true], ['ISERROR(1/0)', true], ['ISERR(NA())', false], ['IFNA(NA(),7)', 7],
+    ['CEILING(4.3,2)', 6], ['FLOOR(4.7,2)', 4], ['TRUNC(-4.567,2)', -4.56], ['LOG(8,2)', 3], ['LARGE(A1:A6,2)', 5], ['SMALL(A1:A6,2)', 2], ['SUBTOTAL(9,A1:A6)', 21], ['SUBTOTAL(104,A1:A6)', 6],
+    ['EOMONTH(45000,1)', '30/04/2023'], ['EDATE(45016,1)', '30/04/2023'], ['HOUR(0.75)', 18], ['MINUTE(0.7534)', 4], ['SECOND(0.75341)', 55], ['WEEKNUM(45000)', 11], ['WEEKNUM(45000,2)', 12], ['ISOWEEKNUM(45000)', 11],
+    ['WORKDAY(45000,10)', '29/03/2023'], ['YEARFRAC(44000,45000)', 2.74166666666667], ['YEARFRAC(44000,45000,1)', 2.7378507871321], ['DAYS(45000,44000)', 1000],
+    ['FV(0.05/12,120,-100)', 15528.2279445667], ['PV(0.05/12,120,-100)', 9428.13503282347], ['NPV(0.1,-1000,300,400,500)', -19.1243767502221], ['IRR(G1:G5)', 0.128257269001674], ['RATE(60,-200,10000)', 0.00618341316125352], ['NPER(0.01,-100,1000)', 10.5886444594232],
+    ['PERCENTILE(A1:A6,0.3)', 2.5], ['QUARTILE(A1:A6,3)', 4.75], ['CORREL(A1:A6,C1:C6)', 0.87831006565368], ['CHAR(65)', 'A'], ['CODE("a")', 97], ['ODD(2.5)', 3], ['EVEN(-1.5)', -2], ['MROUND(17,5)', 15],
+    ['SUMSQ(A1:A3)', 14], ['AVERAGEA(A1:B6)', 1.75], ['XOR(TRUE,FALSE,TRUE)', false], ['SUM(A:A)', 21], ['ROW(C5)', 5], ['COLUMN(D2)', 4], ['ROWS(A1:A6)', 6], ['COLUMNS(A1:F1)', 6],
+    ['SUM(OFFSET(A1,1,0,3,1))', 9], ['INDIRECT("A3")', 3], ['SUM(INDIRECT("A1:A4"))', 10], ['_xlfn.CEILING.MATH(-4.3)', -4], ['FLOOR.MATH(4.7)', 4], ['_xlfn.LET(_xlpm.x,A2*2,_xlpm.x+1)', 5], ['COUNTA(B:B)', 6], ['INDEX(A1:C6,MATCH(4,A1:A6,0),3)', 4],
+    ['SE.S(A1>5;"a";VERDADEIRO;"c")', 'c'], ['MAXIMO.SE.S(A1:A6;B1:B6;"y")', 5], ['TEXTO(1234.5;"0,00")', '1234,50'], ['É.CÉL.VAZIA(H1)', true], ['FIMMÊS("15/01/2024";1)', '29/02/2024'], ['SOMA(1:1)', -991]
+  ];
+  const cells = { ...base };
+  cases.forEach(([f], i) => { cells['J' + (i + 10)] = '=' + f; });
+  const v = sheet(cells);
+  cases.forEach(([f, want], i) => {
+    const got = v('J' + (i + 10));
+    if (typeof want === 'number') assert.ok(typeof got === 'number' && Math.abs(got - want) < 1e-9 * Math.max(1, Math.abs(want)), `${f}: ${got} ≠ ${want}`);
+    else assert.equal(got, want, f);
+  });
+  // Gravação para o Excel: nomes ingleses e prefixo _xlfn. nas funções recentes.
+  assert.equal(F.toExcel('=DESVPAD(A1:A3)+PROCX(1;A1:A2;B1:B2)+SE.S(A1>1;2)'), '_xlfn.STDEV.S(A1:A3)+_xlfn.XLOOKUP(1,A1:A2,B1:B2)+_xlfn.IFS(A1>1,2)');
+});
+
 console.log(`${count} grupos de testes passaram.`);
