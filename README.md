@@ -16,6 +16,7 @@ Onze programas independentes — **Texto, Folhas, Diapositivos, Desenho, Notas, 
 | **macOS** (Apple Silicon M1–M4) | [DMG](https://github.com/cadorio/myoffice/releases/download/v1.29.0/MyOffice-1.29.0-mac-arm64.dmg) | [ZIP](https://github.com/cadorio/myoffice/releases/download/v1.29.0/MyOffice-1.29.0-mac-arm64.zip) |
 | **macOS** (Intel) | [DMG](https://github.com/cadorio/myoffice/releases/download/v1.29.0/MyOffice-1.29.0-mac-x64.dmg) | [ZIP](https://github.com/cadorio/myoffice/releases/download/v1.29.0/MyOffice-1.29.0-mac-x64.zip) |
 | **Linux** (Ubuntu, Debian, Mint) | [Pacote .deb](https://github.com/cadorio/myoffice/releases/download/v1.29.0/MyOffice-1.29.0-linux-amd64.deb) | [AppImage](https://github.com/cadorio/myoffice/releases/download/v1.29.0/MyOffice-1.29.0-linux-x86_64.AppImage) (outras distribuições) |
+| **Chromebook** e **Google Chrome** | [Abrir e instalar a versão web](https://cadorio.github.io/myoffice/) | Funciona sem Internet depois de instalada · [como instalar](#chromebook-e-chrome-versão-web) |
 
 Gratuito e de código aberto. Somas SHA-256: [Windows](https://github.com/cadorio/myoffice/releases/download/v1.29.0/SHA256SUMS.txt) · [macOS](https://github.com/cadorio/myoffice/releases/download/v1.29.0/SHA256SUMS-mac.txt) · [Linux](https://github.com/cadorio/myoffice/releases/download/v1.29.0/SHA256SUMS-linux.txt)
 
@@ -34,12 +35,12 @@ Gratuito e de código aberto. Somas SHA-256: [Windows](https://github.com/cadori
 
 | Versão | O que trouxe |
 | --- | --- |
+| **1.33** | **Versão para Chromebook e Chrome**: aplicação web instalável que funciona sem Internet, guarda no próprio ficheiro e abre ficheiros com duplo clique no ChromeOS |
 | **1.32** | **Mais leve e mais rápido**: cada programa abre em cerca de metade do tempo e usa 3× menos memória (só prepara o próprio programa; o leitor de PDF e o SQLite só carregam quando são precisos), instalação mais pequena e corretor ortográfico numa thread própria |
 | **1.31** | Novo programa **Estatística**, ao estilo do SPSS: vista de dados e de variáveis, testes t, ANOVA, qui-quadrado, correlação, regressão e gráficos; abre e grava ficheiros `.sav` |
 | **1.30** | **Corretor ortográfico** em todos os sistemas e sem Internet, em 7 línguas (PT, BR, EN, ES, FR, DE, IT), com sugestões no botão direito e dicionário pessoal |
 | **1.29** | **Versões para macOS** (Apple Silicon e Intel, DMG) **e Linux** (AppImage e .deb), com atalho para cada programa |
 | **1.28** | As ferramentas passam a estar em cima por omissão; menu ⇆ para escolher em cima, à direita ou à esquerda. Corrigidas secções cortadas e o documento a saltar com as ferramentas em cima |
-| **1.27** | Design mais cuidado: listas pendentes e separadores próprios, página com sombra de papel, barra de aplicações com indicador discreto, foco visível e barras de deslocamento finas |
 
 Todas as versões em [Releases](https://github.com/cadorio/myoffice/releases).
 
@@ -322,6 +323,20 @@ Cada versão traz três formatos. Escolha um:
 2. Abra o `.dmg` e arraste o **MyOffice** para a pasta **Aplicações**.
 3. **Na primeira vez:** como a aplicação ainda não tem certificado da Apple, o macOS bloqueia-a. Clique com o **botão direito** no MyOffice › **Abrir** › **Abrir**. Se o macOS não deixar, vá a Definições do Sistema › Privacidade e segurança › **Abrir mesmo assim**.
 4. Cada programa abre-se pelo menu da Dock (clique com o botão direito no ícone do MyOffice) ou pelo menu da barra superior (Cmd+1 a Cmd+9).
+
+### Chromebook e Chrome (versão web)
+
+O MyOffice também funciona como **aplicação web instalável** no Chromebook (ChromeOS) e no Google Chrome em qualquer sistema:
+
+1. Abra **https://cadorio.github.io/myoffice/** no Chrome.
+2. Clique no ícone **Instalar** na barra de endereço (ou ⋮ › Transmitir, guardar e partilhar › Instalar a página como app). Também pode escrever «instalar» na paleta (Ctrl+K).
+3. O MyOffice fica no lançador de aplicações, abre na sua própria janela e **funciona sem Internet** a partir daí.
+
+Na versão web os ficheiros abrem e **guardam-se no próprio ficheiro** (Ctrl+S não pede o nome outra vez), e os ficheiros `.modoc`, `.docx`, `.xlsx`, `.pptx`, `.pdf`, `.sav`… podem ser abertos com duplo clique na app Ficheiros do ChromeOS. Tudo corre no computador: os documentos não são enviados para nenhum servidor.
+
+Diferenças em relação à aplicação instalada: não há ligação a servidores MySQL, PostgreSQL ou SQL Server, nem IA online; o corretor ortográfico é o do próprio Chrome (botão direito na palavra).
+
+Em alternativa, num Chromebook com o Linux ativado (Definições › Programador › Ambiente de desenvolvimento Linux) pode instalar o pacote `.deb` de Linux.
 
 ### Linux
 

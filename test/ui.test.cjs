@@ -1598,6 +1598,34 @@ const cellText = (page, a) =>
     assert.equal(await page.locator('#view-stats .st-svg').count(), 7);
   });
 
+  await test('Versão web (Chromebook): abre e guarda no próprio ficheiro', page, async () => {
+    const ctx2 = await browser.newContext();
+    const p2 = await ctx2.newPage();
+    await p2.addInitScript(() => {
+      window.__writes = []; window.__savePicks = 0;
+      const handle = (name, text) => ({
+        name,
+        getFile: async () => new File([text], name),
+        createWritable: async () => ({ write: async (c) => window.__writes.push([name, String(c)]), close: async () => {} })
+      });
+      window.showOpenFilePicker = async () => [handle('Carta.modoc', JSON.stringify({ format: 'myoffice-doc', version: 1, html: '<p>Olá Chromebook</p>' }))];
+      window.showSaveFilePicker = async (o) => { window.__savePicks++; return handle(o.suggestedName, ''); };
+    });
+    await p2.goto(APP);
+    await p2.evaluate(() => document.querySelector('[data-view="writer"]').click());
+    await p2.evaluate(() => { window.confirm = () => true; });
+    await p2.evaluate(() => document.querySelector('[data-action="open"]') ? document.querySelector('[data-action="open"]').click() : null);
+    await p2.keyboard.press('Control+o');
+    await p2.waitForFunction(() => document.querySelector('#view-writer .page').textContent.includes('Olá Chromebook'));
+    await p2.keyboard.press('Control+s');
+    await p2.waitForFunction(() => window.__writes.length === 1);
+    await p2.keyboard.press('Control+s');
+    await p2.waitForFunction(() => window.__writes.length === 2);
+    const r = await p2.evaluate(() => ({ picks: window.__savePicks, names: window.__writes.map((w) => w[0]), ok: window.__writes[1][1].includes('Olá Chromebook') }));
+    assert.deepEqual(r, { picks: 0, names: ['Carta.modoc', 'Carta.modoc'], ok: true });
+    await ctx2.close();
+  });
+
   await test('Sem erros na consola da página', page, async () => {
     assert.deepEqual(errors, []);
   });
