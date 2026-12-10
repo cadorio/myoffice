@@ -1471,8 +1471,14 @@
   let fillDrag = null;
   let resizing = null;
 
+  // A posição lê o layout (offsetLeft); adia-se para o próximo frame para não forçar layouts repetidos.
+  let fillFrame = 0;
   function placeFillHandle() {
-    if (!fillHandle) return;
+    if (!fillHandle || fillFrame) return;
+    fillFrame = requestAnimationFrame(() => { fillFrame = 0; placeFillHandleNow(); });
+  }
+
+  function placeFillHandleNow() {
     const { r1, c1 } = range();
     const m = mergeAt(r1, c1);
     const td = tds.get(m ? m.r0 : r1)?.[m ? m.c0 : c1];

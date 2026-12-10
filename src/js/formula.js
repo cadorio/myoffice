@@ -189,9 +189,16 @@
     return n - 1;
   }
 
+  // Os mesmos endereços são analisados muitas vezes (a cada recálculo); guarda-se o resultado.
+  const addrMemo = new Map();
   function parseAddr(a) {
+    let hit = addrMemo.get(a);
+    if (hit !== undefined) return hit && { r: hit.r, c: hit.c };
     const m = /^([A-Za-z]+)(\d+)$/.exec(a);
-    return m ? { c: colIndex(m[1]), r: Number(m[2]) - 1 } : null;
+    hit = m ? { c: colIndex(m[1]), r: Number(m[2]) - 1 } : null;
+    if (addrMemo.size > 400000) addrMemo.clear();
+    addrMemo.set(a, hit);
+    return hit && { r: hit.r, c: hit.c };
   }
 
   const addr = (r, c) => colName(c) + (r + 1);
@@ -483,6 +490,31 @@
     };
   }
 
+  // Índice valor -> primeira posição de um intervalo, para as procuras exatas (PROCV, CORRESP, PROCX).
+  // Os intervalos são reutilizados durante o cálculo, por isso o índice é construído uma só vez.
+  const lookupIndex = new WeakMap();
+  const keyOf = (v) => (typeof v === 'string' ? 's' + v.toUpperCase() : typeof v === 'number' ? 'n' + v : typeof v === 'boolean' ? 'n' + (v ? 1 : 0) : null);
+  function exactFind(list, key, step = 1, offset = 0) {
+    if (list.length < 64) {
+      for (let i = offset, k = 0; i < list.length; i += step, k++) if (list[i] !== null && compare(list[i], key) === 0) return k;
+      return -1;
+    }
+    let byStep = lookupIndex.get(list);
+    if (!byStep) { byStep = new Map(); lookupIndex.set(list, byStep); }
+    const id = step + ':' + offset;
+    let index = byStep.get(id);
+    if (!index) {
+      index = new Map();
+      for (let i = offset, k = 0; i < list.length; i += step, k++) {
+        const kk = keyOf(list[i]);
+        if (kk !== null && !index.has(kk)) index.set(kk, k);
+      }
+      byStep.set(id, index);
+    }
+    const kk = keyOf(scalar(key) === null ? 0 : scalar(key));
+    return kk !== null && index.has(kk) ? index.get(kk) : -1;
+  }
+
   function needRange(v) {
     if (!Array.isArray(v)) throw new FError('#VALOR!');
     return v;
@@ -563,6 +595,12 @@
       const exact = a.length > 3 && !truthy(a[3]);
       const key = scalar(a[0]);
       let hit = -1;
+      if (exact) {
+        hit = exactFind(table, key, cols, 0);
+        if (hit < 0) throw new FError('#N/D');
+        const found = table[hit * cols + col - 1];
+        return found === null ? 0 : found;
+      }
       for (let r = 0; r * cols < table.length; r++) {
         const v = table[r * cols];
         if (v === null) continue;
@@ -678,7 +716,7 @@
       const key = scalar(a[0]);
       const list = needRange(a[1]);
       const type = a.length > 2 ? num(a[2]) : 1;
-      if (type === 0) { const i = list.findIndex((v) => v !== null && compare(v, key) === 0); if (i < 0) throw new FError('#N/D'); return i + 1; }
+      if (type === 0) { const i = exactFind(list, key); if (i < 0) throw new FError('#N/D'); return i + 1; }
       let hit = -1;
       list.forEach((v, i) => { if (v !== null && (type > 0 ? compare(v, key) <= 0 : compare(v, key) >= 0)) hit = i; });
       if (hit < 0) throw new FError('#N/D');
@@ -698,7 +736,7 @@
       const key = scalar(a[0]);
       const look = needRange(a[1]);
       const back = needRange(a[2]);
-      const i = look.findIndex((v) => v !== null && compare(v, key) === 0);
+      const i = exactFind(look, key);
       if (i < 0) { if (a.length > 3) return scalar(a[3]); throw new FError('#N/D'); }
       return back[i] === null || back[i] === undefined ? 0 : back[i];
     },
@@ -1010,8 +1048,12 @@
           r1 = Math.min(r1, Math.max(r0, used.rows - 1));
           c1 = Math.min(c1, Math.max(c0, used.cols - 1));
         }
+        // O mesmo intervalo lido por várias fórmulas (PROCV numa tabela, SOMA.SE…) só é lido uma vez por cálculo.
+        const key = ctx.ranges ? `${n.sheet || ''}|${r0},${c0},${r1},${c1}` : null;
+        if (key && ctx.ranges.has(key)) return ctx.ranges.get(key);
         for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) out.push(ctx.get(c, r, n.sheet));
         out.cols = c1 - c0 + 1;
+        if (key) ctx.ranges.set(key, out);
         return out;
       }
       case 'neg':
@@ -1124,8 +1166,8 @@
     ISERROR: (args, ctx) => Boolean(tryEval(args[0], ctx).e),
     ISERR: (args, ctx) => { const r = tryEval(args[0], ctx); return Boolean(r.e) && r.e.code !== '#N/D'; },
     ISNA: (args, ctx) => { const r = tryEval(args[0], ctx); return Boolean(r.e) && r.e.code === '#N/D'; },
-    ROW: (args, ctx) => (args.length ? refBounds(args[0], ctx).r0 : ctx.cur ? ctx.cur.r : 0) + 1,
-    COLUMN: (args, ctx) => (args.length ? refBounds(args[0], ctx).c0 : ctx.cur ? ctx.cur.c : 0) + 1,
+    ROW: (args, ctx) => (args.length ? refBounds(args[0], ctx).r0 : ctx.curA ? parseAddr(ctx.curA).r : 0) + 1,
+    COLUMN: (args, ctx) => (args.length ? refBounds(args[0], ctx).c0 : ctx.curA ? parseAddr(ctx.curA).c : 0) + 1,
     ROWS: (args, ctx) => { const b = refBounds(args[0], ctx); return b.r1 - b.r0 + 1; },
     COLUMNS: (args, ctx) => { const b = refBounds(args[0], ctx); return b.c1 - b.c0 + 1; },
     OFFSET: (args, ctx, asBounds) => {
@@ -1163,7 +1205,7 @@
   function parseCached(src) {
     let ast = parsed.get(src);
     if (ast === undefined) {
-      if (parsed.size > 20000) parsed.clear();
+      if (parsed.size > 300000) parsed.clear();
       try {
         ast = parse(src);
       } catch (e) {
@@ -1176,41 +1218,50 @@
     return ast;
   }
 
-  const F_POS = (a) => parseAddr(a);
+  const literalMemo = new WeakMap();
 
   // Calcula o valor de todas as células. Devolve um Map endereço -> valor
   // (número, texto, booleano ou FError).
   // book (opcional): { 'nome da folha em minúsculas': cells } para as referências a outras folhas.
   function compute(cells, rows = 100, cols = 26, book = null) {
-    const cache = new Map();
+    // Um mapa de valores por folha ('' = a folha calculada), indexado pelo endereço.
+    const caches = new Map();
     const visiting = new Set();
 
     function valueAt(sheet, a) {
-      const key = sheet + '|' + a;
-      if (cache.has(key)) return cache.get(key);
+      let cache = caches.get(sheet);
+      if (!cache) { cache = new Map(); caches.set(sheet, cache); }
+      const known = cache.get(a);
+      if (known !== undefined || cache.has(a)) return known;
       const source = sheet ? book && Object.prototype.hasOwnProperty.call(book, sheet) ? book[sheet] : null : cells;
       if (!source) return new FError('#REF!');
       const cell = source[a];
       if (!cell || cell.v == null || cell.v === '') return null;
-      const raw = String(cell.v);
+      const raw = typeof cell.v === 'string' ? cell.v : String(cell.v);
       let val;
       if (raw[0] === '=' && raw.length > 1) {
+        const key = sheet + '|' + a;
         if (visiting.has(key) || visiting.size > 5000) return new FError('#CICLO!');
         visiting.add(key);
+        const ctx = contextFor(sheet);
+        const prev = ctx.curA;
+        ctx.curA = a; // célula em cálculo (para LIN() e COL() sem argumentos)
         try {
-          const ctx = Object.create(contextFor(sheet));
-          ctx.cur = F_POS(a);
           val = scalar(evaluate(parseCached(raw.slice(1)), ctx));
           if (val === null) val = 0;
           if (typeof val === 'number' && !Number.isFinite(val)) val = new FError('#NUM!');
         } catch (e) {
           val = e instanceof FError ? e : new FError('#ERRO!');
         }
+        ctx.curA = prev;
         visiting.delete(key);
       } else {
-        val = parseLiteral(raw);
+        // O valor de um texto escrito não muda entre cálculos: guarda-se junto da célula.
+        const memo = literalMemo.get(cell);
+        if (memo && memo.raw === raw) val = memo.val;
+        else { val = parseLiteral(raw); literalMemo.set(cell, { raw, val }); }
       }
-      cache.set(key, val);
+      cache.set(a, val);
       return val;
     }
 
@@ -1230,6 +1281,7 @@
     function contextFor(home) {
       if (!contexts.has(home)) {
         contexts.set(home, {
+          ranges: new Map(),
           used: (sheet) => used(sheet != null ? sheet : home),
           get(c, r, sheet) {
             if (c < 0 || r < 0 || c >= cols || r >= rows) throw new FError('#REF!');

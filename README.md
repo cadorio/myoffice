@@ -22,7 +22,7 @@ Gratuito e de código aberto. Somas SHA-256: [Windows](https://github.com/cadori
 
 [Notas da versão](https://github.com/cadorio/myoffice/releases/tag/v.1.30.0) · [Versões anteriores](https://github.com/cadorio/myoffice/releases) · [Reportar um problema](https://github.com/cadorio/myoffice/issues)
 
-> Os instaladores acima são da **versão 1.30**. As novidades da 1.31 à 1.35 (Estatística, versão para Chromebook, mais leve e mais rápido, análises para teses e compatibilidade com o Office) já estão no código e entram nos instaladores quando for publicada a próxima versão.
+> Os instaladores acima são da **versão 1.30**. As novidades da 1.31 à 1.36 (Estatística, versão para Chromebook, mais leve e mais rápido, análises para teses, compatibilidade com o Office e folhas grandes mais rápidas) já estão no código e entram nos instaladores quando for publicada a próxima versão.
 
 ![MyOffice Bases de dados](docs/screenshots/bases-de-dados.png)
 
@@ -37,6 +37,7 @@ Gratuito e de código aberto. Somas SHA-256: [Windows](https://github.com/cadori
 
 | Versão | O que trouxe |
 | --- | --- |
+| **1.36** | **Mais rápido**: PROCV, CORRESP e PROCX com índice (500 procuras em 20 000 linhas passam de 7,7 s para 0,14 s), intervalos e endereços guardados em cache, recálculo de folhas grandes até 2× mais rápido e menos trabalho de layout ao editar |
 | **1.35** | **Compatibilidade com o Office**: mais 75 funções do Excel (SE.S, TEXTO, SUBTOTAL, FIMMÊS, DESLOCAMENTO, INDIRETO, TIR…), colunas inteiras (`A:A`), tabelas do Excel, nomes definidos e fórmulas arrastadas; no Word, caixas de texto, equações, notas de fim e tabelas dentro de tabelas; no PowerPoint, gráficos, SmartArt e formas agrupadas |
 | **1.34** | **Estatística para teses**: regressão logística, testes post hoc da ANOVA (Tukey e Bonferroni), alfa de Cronbach, teste de normalidade (Shapiro-Wilk), Kruskal-Wallis e Wilcoxon — resultados conferidos com o SciPy e o statsmodels |
 | **1.33** | **Versão para Chromebook e Chrome**: aplicação web instalável que funciona sem Internet, guarda no próprio ficheiro e abre ficheiros com duplo clique no ChromeOS |
