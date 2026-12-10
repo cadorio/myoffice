@@ -115,6 +115,10 @@ assert.ok(ask('como preencho um formulário pdf?').startsWith('Preencher um form
 assert.ok(ask('como ponho um carimbo de pago').startsWith('Números de página, marca de água e carimbos'));
 console.log('Testes dos guias do PDF passaram.');
 assert.ok(ask('como recorto uma fotografia?').startsWith('Editar imagens'));
+assert.ok(ask('como faço um teste t para comparar dois grupos?').startsWith('Comparar médias de grupos'));
+assert.ok(ask('como analiso os dados de um inquérito?').startsWith('Analisar dados (Estatística)'));
+assert.ok(ask('como abro um ficheiro do spss?').startsWith('Ficheiros do SPSS'));
+assert.ok(ask('tabela cruzada com qui-quadrado').startsWith('Tabelas cruzadas e qui-quadrado'));
 console.log('Testes do guia da Imagem passaram.');
 
 // Contas novas.

@@ -1544,6 +1544,56 @@ const cellText = (page, a) =>
     await page.evaluate(() => { MO.Spell.setEnabled(true); MO.Spell.setLang('pt-PT', true); document.querySelector('#view-writer .page').innerHTML = '<p></p>'; });
   });
 
+  await test('Estatística: grelha, calcular variável, análises, guardar e abrir .sav', page, async () => {
+    await go(page, 'stats');
+    await page.evaluate(() => { window.confirm = () => true; MO.modules.stats.newDoc(); });
+    // Escrever na grelha cria variáveis e casos.
+    await page.click('#view-stats td[data-r="0"][data-c="0"]');
+    for (const v of ['4', '6', '8', '10']) { await page.keyboard.type(v); await page.keyboard.press('Enter'); }
+    await page.click('#view-stats td[data-r="0"][data-c="1"]');
+    for (const v of ['a', 'b', 'a', 'b']) { await page.keyboard.type(v); await page.keyboard.press('Enter'); }
+    let d = await page.evaluate(() => { const x = MO.modules.stats._debug.doc(); return { vars: x.vars.map((v) => [v.name, v.type]), rows: x.rows }; });
+    assert.deepEqual(d.vars, [['var1', 'num'], ['var2', 'str']]);
+    assert.deepEqual(d.rows, [[4, 'a'], [6, 'b'], [8, 'a'], [10, 'b']]);
+    // Calcular variável com expressão.
+    await page.evaluate(() => { MO.modules.stats._debug.run.compute(); });
+    await page.fill('dialog.st-dialog input[aria-label="Nova variável (ou existente, para substituir)"]', 'dobro');
+    await page.fill('dialog.st-dialog input[aria-label="Expressão"]', 'var1 * 2 + 1');
+    await page.click('dialog.st-dialog button[type=submit]');
+    await page.waitForFunction(() => MO.modules.stats._debug.doc().vars.length === 3);
+    d = await page.evaluate(() => MO.modules.stats._debug.doc().rows.map((r) => r[2]));
+    assert.deepEqual(d, [9, 13, 17, 21]);
+    // Descritivas.
+    await page.evaluate(() => { MO.modules.stats._debug.run.descriptives(); });
+    await page.waitForSelector('dialog.st-dialog');
+    await page.click('dialog.st-dialog button[type=submit]');
+    await page.waitForSelector('#view-stats .st-block .st-table');
+    const cells = await page.$$eval('#view-stats .st-block .st-table tbody tr:first-child td', (t) => t.map((x) => x.textContent));
+    assert.deepEqual(cells.slice(0, 4), ['4', '4,000', '10,000', '7,000']);
+    // Guardar e abrir mantém dados e resultados.
+    const saved = await page.evaluate(() => MO.modules.stats.serialize());
+    await page.evaluate((t) => { MO.modules.stats.newDoc(); MO.modules.stats.load(t, 'mostat'); }, saved);
+    assert.equal(await page.locator('#view-stats .st-block').count(), 1);
+    // Abrir um ficheiro do SPSS.
+    const sav = [...require('fs').readFileSync(path.join(__dirname, 'fixtures', 'teste.sav'))];
+    await page.evaluate((bytes) => MO.modules.stats.load(new Uint8Array(bytes), 'sav'), sav);
+    d = await page.evaluate(() => { const x = MO.modules.stats._debug.doc(); return { names: x.vars.map((v) => v.name), n: x.rows.length, labels: x.vars[1].values }; });
+    assert.deepEqual(d, { names: ['idade', 'sexo', 'cidade', 'satisfacao_global_longa'], n: 5, labels: { 1: 'Masculino', 2: 'Feminino' } });
+    await page.click('#view-stats .ribbon-tab:has-text("Dados")');
+    await page.click('#view-stats button[title^="Mostrar os rótulos"]');
+    assert.equal(await page.textContent('#view-stats td[data-r="0"][data-c="1"]'), 'Masculino');
+    // Todas as análises correm com os dados de exemplo.
+    await page.evaluate(() => MO.modules.stats.newDoc('example'));
+    for (const name of ['frequenciesA', 'crosstabA', 'oneT', 'indepTA', 'pairedTA', 'anovaA', 'correlationA', 'regressionA', 'mannWhitneyA', 'histogramA', 'barA', 'scatterA', 'boxA']) {
+      await page.evaluate((n) => { MO.modules.stats._debug.run[n](); }, name);
+      await page.waitForSelector('dialog.st-dialog');
+      await page.click('dialog.st-dialog button[type=submit]');
+      await page.waitForSelector('dialog.st-dialog', { state: 'detached' });
+    }
+    await page.waitForFunction(() => document.querySelectorAll('#view-stats .st-block').length === 13);
+    assert.equal(await page.locator('#view-stats .st-svg').count(), 7);
+  });
+
   await test('Sem erros na consola da página', page, async () => {
     assert.deepEqual(errors, []);
   });

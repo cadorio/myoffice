@@ -51,6 +51,8 @@ Var moChk_pdf
 Var moSel_db
 Var moChk_db
 Var moSel_assistant
+Var moSel_stats
+Var moChk_stats
 Var moChk_assistant
 
 Function moProgramsPage
@@ -120,6 +122,12 @@ Function moProgramsPage
   ReadRegStr $1 HKCU "Software\MyOffice\Programas" "assistant"
   ${If} $1 != "0"
     ${NSD_Check} $moChk_assistant
+  ${EndIf}
+  ${NSD_CreateCheckbox} 4u 108u 47% 12u "Estatística — análise de dados"
+  Pop $moChk_stats
+  ReadRegStr $1 HKCU "Software\MyOffice\Programas" "stats"
+  ${If} $1 != "0"
+    ${NSD_Check} $moChk_stats
   ${EndIf}
   nsDialogs::Show
 FunctionEnd
@@ -196,6 +204,13 @@ Function moProgramsLeave
   ${Else}
     StrCpy $moSel_assistant "0"
   ${EndIf}
+  ${NSD_GetState} $moChk_stats $moSel_stats
+  ${If} $moSel_stats == ${BST_CHECKED}
+    StrCpy $moSel_stats "1"
+    IntOp $2 $2 + 1
+  ${Else}
+    StrCpy $moSel_stats "0"
+  ${EndIf}
   ${If} $2 == 0
     MessageBox MB_OK|MB_ICONEXCLAMATION "Escolha pelo menos um programa."
     Abort
@@ -236,6 +251,7 @@ FunctionEnd
   !insertmacro moMaybeShortcut "image" "MyOffice Imagem" "--image" "pt.myoffice.image" "Editar imagens com camadas, ajustes e filtros"
   !insertmacro moMaybeShortcut "pdf" "MyOffice PDF" "--pdf" "pt.myoffice.pdf" "Ler, anotar, assinar e organizar PDF"
   !insertmacro moMaybeShortcut "db" "MyOffice Bases de dados" "--db" "pt.myoffice.db" "Tabelas, formulários, consultas e relatórios"
+  !insertmacro moMaybeShortcut "stats" "MyOffice Estatística" "--stats" "pt.myoffice.stats" "Análise de dados: descritivas, testes, correlação e regressão"
   !insertmacro moMaybeShortcut "assistant" "MyOffice Assistente" "--assistant" "pt.myoffice.assistant" "Ajuda, fórmulas e rascunhos sem Internet"
   FileClose $9
 !macroend
@@ -252,6 +268,7 @@ FunctionEnd
   !insertmacro moRemoveShortcut "MyOffice Imagem" "pt.myoffice.image"
   !insertmacro moRemoveShortcut "MyOffice PDF" "pt.myoffice.pdf"
   !insertmacro moRemoveShortcut "MyOffice Bases de dados" "pt.myoffice.db"
+  !insertmacro moRemoveShortcut "MyOffice Estatística" "pt.myoffice.stats"
   !insertmacro moRemoveShortcut "MyOffice Assistente" "pt.myoffice.assistant"
   WinShell::UninstAppUserModelId "pt.myoffice.home"
   Delete "$INSTDIR\programas.txt"
