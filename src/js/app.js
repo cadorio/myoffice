@@ -62,6 +62,7 @@
       api.openApp(id);
       return;
     }
+    ensure(id);
     current = id;
     document.querySelectorAll('.view').forEach((view) => (view.hidden = view.id !== 'view-' + id));
     document.body.dataset.current = id;
@@ -118,6 +119,7 @@
     }
     if (!confirmDiscard(id)) return;
     const mod = MO.modules[id];
+    ensure(id);
     try {
       if (BINARY_EXT.includes(ext) !== file.content instanceof Uint8Array) throw new Error('Tipo de conteúdo inesperado');
       const converted = MO.Formats ? MO.Formats.convert(ext, file.content) : null;
@@ -149,6 +151,7 @@
       return;
     }
     if (!MO.modules[id] || !confirmDiscard(id)) return;
+    ensure(id);
     hideStart();
     current = id;
     MO.modules[id].newDoc(template);
@@ -445,6 +448,7 @@
         let last = null;
         for (const draft of drafts) {
           try {
+            ensure(draft.module);
             MO.modules[draft.module].load(draft.content, MO.modules[draft.module].ext);
             docs[draft.module] = { path: draft.path, name: draft.name, dirty: true };
             stale.add(draft.module);
@@ -507,7 +511,8 @@
   const BRAND = MO.BRAND.name;
   const dateText = (iso) => new Date(iso).toLocaleDateString('pt-PT');
 
-  function about() {
+  async function about() {
+    try { await MO.loadScripts(['js/notices.js']); } catch { /* mostra o resto */ }
     const dlg = h(
       'dialog',
       { class: 'mo-dialog wide' },
@@ -744,16 +749,13 @@
     });
   }
 
-  function init() {
-    document.body.dataset.toolbar = toolbarPos();
-    document.querySelectorAll('[data-icon]').forEach((el) => el.prepend(MO.icon(el.dataset.icon)));
-    initMode();
-
-    MO.AssistantApp.init($('#view-assistant'));
-
-    for (const id of ORDER) {
-      docs[id] = { path: null, name: null, dirty: false };
-      MO.modules[id].init($('#view-' + id), {
+  // Cada programa só é preparado quando é usado pela primeira vez. Numa janela de um programa
+  // (aplicação instalada) os outros nunca chegam a ser iniciados: arranque mais rápido e menos memória.
+  const started = new Set();
+  function ensure(id) {
+    if (!ORDER.includes(id) || started.has(id)) return;
+    started.add(id);
+    MO.modules[id].init($('#view-' + id), {
         dirty() {
           stale.add(id);
           if (docs[id].dirty) return;
@@ -764,8 +766,23 @@
         // Guarda sem perguntar quando o documento já tem ficheiro (usado pelas Notas).
         autosave() { if (docs[id].path && docs[id].dirty && current === id) save(false, true); }
       });
-      MO.modules[id].newDoc();
-      studioLayout($('#view-' + id));
+    MO.modules[id].newDoc();
+    studioLayout($('#view-' + id));
+  }
+  MO.ensureModule = ensure;
+
+  function init() {
+    document.body.dataset.toolbar = toolbarPos();
+    document.querySelectorAll('[data-icon]').forEach((el) => el.prepend(MO.icon(el.dataset.icon)));
+    initMode();
+
+    MO.AssistantApp.init($('#view-assistant'));
+
+    for (const id of ORDER) docs[id] = { path: null, name: null, dirty: false };
+    // As funções de ligação ao Assistente (assist) iniciam o programa se ainda não estiver aberto.
+    for (const id of ORDER) {
+      const a = MO.modules[id].assist;
+      if (a) for (const k of Object.keys(a)) if (typeof a[k] === 'function') { const f = a[k]; a[k] = (...args) => { ensure(id); return f.apply(a, args); }; }
     }
     initPalette();
 

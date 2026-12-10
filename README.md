@@ -34,12 +34,12 @@ Gratuito e de código aberto. Somas SHA-256: [Windows](https://github.com/cadori
 
 | Versão | O que trouxe |
 | --- | --- |
+| **1.32** | **Mais leve e mais rápido**: cada programa abre em cerca de metade do tempo e usa 3× menos memória (só prepara o próprio programa; o leitor de PDF e o SQLite só carregam quando são precisos), instalação mais pequena e corretor ortográfico numa thread própria |
 | **1.31** | Novo programa **Estatística**, ao estilo do SPSS: vista de dados e de variáveis, testes t, ANOVA, qui-quadrado, correlação, regressão e gráficos; abre e grava ficheiros `.sav` |
 | **1.30** | **Corretor ortográfico** em todos os sistemas e sem Internet, em 7 línguas (PT, BR, EN, ES, FR, DE, IT), com sugestões no botão direito e dicionário pessoal |
 | **1.29** | **Versões para macOS** (Apple Silicon e Intel, DMG) **e Linux** (AppImage e .deb), com atalho para cada programa |
 | **1.28** | As ferramentas passam a estar em cima por omissão; menu ⇆ para escolher em cima, à direita ou à esquerda. Corrigidas secções cortadas e o documento a saltar com as ferramentas em cima |
 | **1.27** | Design mais cuidado: listas pendentes e separadores próprios, página com sombra de papel, barra de aplicações com indicador discreto, foco visível e barras de deslocamento finas |
-| **1.26** | Assistente mais inteligente: empréstimos, juros, regra de três, conversões e datas; percebe erros de escrita. 20 funções novas nas Folhas (PROCX, ÍNDICE, CORRESP, DATADIF, ORDEM, datas, texto, PGTO) |
 
 Todas as versões em [Releases](https://github.com/cadorio/myoffice/releases).
 

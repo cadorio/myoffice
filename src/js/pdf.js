@@ -68,7 +68,11 @@
 
   // ---------- Abrir ----------
 
+  // O leitor (pdf.js) e o editor (pdf-lib) de PDF só são carregados quando são precisos.
+  const libs = () => MO.loadScripts(['vendor/pdf-lib.js', 'vendor/pdf.worker.js', 'vendor/pdf.js']);
+
   async function openBytes(bytes) {
+    await libs();
     if (!window.pdfjsLib) throw new Error('Leitor de PDF indisponível');
     const data = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
     // isEvalSupported: false — o PDF nunca pode levar o leitor a executar código.
@@ -642,6 +646,7 @@
   // Preencher os campos de um formulário PDF (AcroForm).
   async function fillForm() {
     if (!pages.length) return MO.toast('Abra primeiro um PDF.');
+    await libs();
     const { PDFDocument, PDFTextField, PDFCheckBox, PDFDropdown, PDFOptionList, PDFRadioGroup } = PDFLib;
     const used = [...new Set(pages.map((p) => p.s).filter((s) => s != null))];
     const groups = [];
@@ -915,6 +920,7 @@
   }
 
   async function build(list) {
+    await libs();
     const { PDFDocument, StandardFonts, degrees } = PDFLib;
     const out = await PDFDocument.create();
     out.setProducer('MyOffice');

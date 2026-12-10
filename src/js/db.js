@@ -33,7 +33,8 @@
 
   function boot() {
     if (!ready) {
-      ready = (window.initSqlJs ? window.initSqlJs() : Promise.reject(new Error('Motor de base de dados indisponível'))).then((lib) => {
+      // O SQLite e o leitor do Access só são carregados quando o programa Bases de dados é usado.
+      ready = MO.loadScripts(['vendor/sql.js', 'vendor/mdb-reader.js']).then(() => (window.initSqlJs ? window.initSqlJs() : Promise.reject(new Error('Motor de base de dados indisponível')))).then((lib) => {
         SQL = lib;
       });
     }

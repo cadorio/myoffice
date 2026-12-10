@@ -34,3 +34,17 @@ const spell = require('../spell.js').createManager(dir);
   fs.rmSync(dir, { recursive: true, force: true });
   console.log('spell: todos os testes passaram');
 })().catch((e) => { console.error(e); process.exit(1); });
+
+// A versão em thread própria (a usada pela aplicação) dá os mesmos resultados.
+(async () => {
+  const dir2 = fs.mkdtempSync(path.join(os.tmpdir(), 'mo-spell-t-'));
+  const t = require('../spell.js').createThreaded(dir2);
+  assert.deepEqual(await t.check('pt-PT', ['ficheiro', 'casaa']), ['casaa']);
+  assert.ok((await t.suggest('pt-PT', 'casaa')).includes('casas'));
+  assert.equal(await t.addWord('MyOffice'), true);
+  assert.deepEqual(await t.check('en', ['MyOffice', 'helo']), ['helo']);
+  await assert.rejects(t.check('xx', ['a']));
+  t.close();
+  fs.rmSync(dir2, { recursive: true, force: true });
+  console.log('spell (thread): todos os testes passaram');
+})().catch((e) => { console.error(e); process.exit(1); });

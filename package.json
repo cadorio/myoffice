@@ -1,6 +1,6 @@
 {
   "name": "myoffice",
-  "version": "1.31.0",
+  "version": "1.32.0",
   "private": true,
   "description": "Suite de escritório local com texto, folhas de cálculo, apresentações, desenho vetorial e assistente independente.",
   "main": "main.js",
@@ -44,7 +44,15 @@
       "THIRD-PARTY-NOTICES.md",
       "LICENSE",
       "NOTICE",
-      "package.json"
+      "package.json",
+      "!**/node_modules/**/*.map",
+      "!**/node_modules/**/*.d.ts",
+      "!**/node_modules/**/*.d.mts",
+      "!**/node_modules/**/*.d.cts",
+      "!**/node_modules/**/{CHANGELOG,HISTORY,CHANGES}.md",
+      "!**/node_modules/@azure/*/dist/{browser,esm,workerd,react-native}/**",
+      "!**/node_modules/@typespec/*/dist/{browser,esm,react-native}/**",
+      "!**/node_modules/@azure/msal-browser/**"
     ],
     "fileAssociations": [
       {
@@ -258,7 +266,12 @@
     },
     "appImage": {
       "artifactName": "MyOffice-${version}-linux-${arch}.${ext}"
-    }
+    },
+    "electronLanguages": [
+      "pt-PT",
+      "pt-BR",
+      "en-US"
+    ]
   },
   "devDependencies": {
     "buffer": "6.0.3",
