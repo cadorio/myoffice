@@ -1,6 +1,6 @@
 # MyOffice
 
-[![Versão](https://img.shields.io/badge/vers%C3%A3o-1.29.0%20beta-1f7a5c)](https://github.com/cadorio/myoffice/releases) [![Plataformas](https://img.shields.io/badge/Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-33415c)](#instalação) [![Licença](https://img.shields.io/badge/licen%C3%A7a-Apache%202.0-blue)](LICENSE) [![Instaladores](https://github.com/cadorio/myoffice/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/cadorio/myoffice/actions/workflows/build.yml)
+[![Versão](https://img.shields.io/github/v/release/cadorio/myoffice?include_prereleases&label=vers%C3%A3o&color=1f7a5c)](https://github.com/cadorio/myoffice/releases) [![Plataformas](https://img.shields.io/badge/Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-33415c)](#instalação) [![Licença](https://img.shields.io/badge/licen%C3%A7a-Apache%202.0-blue)](LICENSE) [![Instaladores](https://github.com/cadorio/myoffice/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/cadorio/myoffice/actions/workflows/build.yml)
 
 **Suite de escritório para Windows, macOS e Linux: simples, privada e leve.**
 
@@ -12,15 +12,17 @@ Onze programas independentes — **Texto, Folhas, Diapositivos, Desenho, Notas, 
 
 | Sistema | Ficheiro recomendado | Outros formatos |
 | --- | --- | --- |
-| **Windows 10 / 11** | [Instalador (.exe)](https://github.com/cadorio/myoffice/releases/download/v1.29.0/MyOffice-Setup-1.29.0.exe) | [MSI para empresas](https://github.com/cadorio/myoffice/releases/download/v1.29.0/MyOffice-1.29.0-x64.msi) · [ZIP portátil](https://github.com/cadorio/myoffice/releases/download/v1.29.0/MyOffice-1.29.0-x64-portatil.zip) |
-| **macOS** (Apple Silicon M1–M4) | [DMG](https://github.com/cadorio/myoffice/releases/download/v1.29.0/MyOffice-1.29.0-mac-arm64.dmg) | [ZIP](https://github.com/cadorio/myoffice/releases/download/v1.29.0/MyOffice-1.29.0-mac-arm64.zip) |
-| **macOS** (Intel) | [DMG](https://github.com/cadorio/myoffice/releases/download/v1.29.0/MyOffice-1.29.0-mac-x64.dmg) | [ZIP](https://github.com/cadorio/myoffice/releases/download/v1.29.0/MyOffice-1.29.0-mac-x64.zip) |
-| **Linux** (Ubuntu, Debian, Mint) | [Pacote .deb](https://github.com/cadorio/myoffice/releases/download/v1.29.0/MyOffice-1.29.0-linux-amd64.deb) | [AppImage](https://github.com/cadorio/myoffice/releases/download/v1.29.0/MyOffice-1.29.0-linux-x86_64.AppImage) (outras distribuições) |
+| **Windows 10 / 11** | [Instalador (.exe)](https://github.com/cadorio/myoffice/releases/download/v.1.30.0/MyOffice-Setup-1.30.0.exe) | [MSI para empresas](https://github.com/cadorio/myoffice/releases/download/v.1.30.0/MyOffice-1.30.0-x64.msi) · [ZIP portátil](https://github.com/cadorio/myoffice/releases/download/v.1.30.0/MyOffice-1.30.0-x64-portatil.zip) |
+| **macOS** (Apple Silicon M1–M4) | [DMG](https://github.com/cadorio/myoffice/releases/download/v.1.30.0/MyOffice-1.30.0-mac-arm64.dmg) | [ZIP](https://github.com/cadorio/myoffice/releases/download/v.1.30.0/MyOffice-1.30.0-mac-arm64.zip) |
+| **macOS** (Intel) | [DMG](https://github.com/cadorio/myoffice/releases/download/v.1.30.0/MyOffice-1.30.0-mac-x64.dmg) | [ZIP](https://github.com/cadorio/myoffice/releases/download/v.1.30.0/MyOffice-1.30.0-mac-x64.zip) |
+| **Linux** (Ubuntu, Debian, Mint) | [Pacote .deb](https://github.com/cadorio/myoffice/releases/download/v.1.30.0/MyOffice-1.30.0-linux-amd64.deb) | [AppImage](https://github.com/cadorio/myoffice/releases/download/v.1.30.0/MyOffice-1.30.0-linux-x86_64.AppImage) (outras distribuições) |
 | **Chromebook** e **Google Chrome** | [Abrir e instalar a versão web](https://cadorio.github.io/myoffice/) | Funciona sem Internet depois de instalada · [como instalar](#chromebook-e-chrome-versão-web) |
 
-Gratuito e de código aberto. Somas SHA-256: [Windows](https://github.com/cadorio/myoffice/releases/download/v1.29.0/SHA256SUMS.txt) · [macOS](https://github.com/cadorio/myoffice/releases/download/v1.29.0/SHA256SUMS-mac.txt) · [Linux](https://github.com/cadorio/myoffice/releases/download/v1.29.0/SHA256SUMS-linux.txt)
+Gratuito e de código aberto. Somas SHA-256: [Windows](https://github.com/cadorio/myoffice/releases/download/v.1.30.0/SHA256SUMS.txt) · [macOS](https://github.com/cadorio/myoffice/releases/download/v.1.30.0/SHA256SUMS-mac.txt) · [Linux](https://github.com/cadorio/myoffice/releases/download/v.1.30.0/SHA256SUMS-linux.txt)
 
-[Notas da versão](https://github.com/cadorio/myoffice/releases/tag/v1.29.0) · [Versões anteriores](https://github.com/cadorio/myoffice/releases) · [Reportar um problema](https://github.com/cadorio/myoffice/issues)
+[Notas da versão](https://github.com/cadorio/myoffice/releases/tag/v.1.30.0) · [Versões anteriores](https://github.com/cadorio/myoffice/releases) · [Reportar um problema](https://github.com/cadorio/myoffice/issues)
+
+> Os instaladores acima são da **versão 1.30**. As novidades da 1.31 à 1.35 (Estatística, versão para Chromebook, mais leve e mais rápido, análises para teses e compatibilidade com o Office) já estão no código e entram nos instaladores quando for publicada a próxima versão.
 
 ![MyOffice Bases de dados](docs/screenshots/bases-de-dados.png)
 
@@ -310,9 +312,9 @@ Cada versão traz três formatos. Escolha um:
 
 | Ficheiro | Para quem |
 | --- | --- |
-| [`MyOffice-Setup-1.29.0.exe`](https://github.com/cadorio/myoffice/releases/download/v1.29.0/MyOffice-Setup-1.29.0.exe) | Uso pessoal. Assistente em português, com escolha dos programas; instala só para o utilizador atual, sem pedir administrador. |
-| [`MyOffice-1.29.0-x64.msi`](https://github.com/cadorio/myoffice/releases/download/v1.29.0/MyOffice-1.29.0-x64.msi) | Empresas. Instala para todos os utilizadores e pode ser distribuído por GPO, Intune ou `msiexec /i MyOffice-1.29.0-x64.msi /qn`. Instala todos os programas. |
-| [`MyOffice-1.29.0-x64-portatil.zip`](https://github.com/cadorio/myoffice/releases/download/v1.29.0/MyOffice-1.29.0-x64-portatil.zip) | Sem instalação. Extraia e abra `MyOffice.exe` (por exemplo, numa pen USB). Não cria atalhos nem associações. |
+| [`MyOffice-Setup-1.30.0.exe`](https://github.com/cadorio/myoffice/releases/download/v.1.30.0/MyOffice-Setup-1.30.0.exe) | Uso pessoal. Assistente em português, com escolha dos programas; instala só para o utilizador atual, sem pedir administrador. |
+| [`MyOffice-1.30.0-x64.msi`](https://github.com/cadorio/myoffice/releases/download/v.1.30.0/MyOffice-1.30.0-x64.msi) | Empresas. Instala para todos os utilizadores e pode ser distribuído por GPO, Intune ou `msiexec /i MyOffice-1.30.0-x64.msi /qn`. Instala todos os programas. |
+| [`MyOffice-1.30.0-x64-portatil.zip`](https://github.com/cadorio/myoffice/releases/download/v.1.30.0/MyOffice-1.30.0-x64-portatil.zip) | Sem instalação. Extraia e abra `MyOffice.exe` (por exemplo, numa pen USB). Não cria atalhos nem associações. |
 
 1. Descarregue o formato que quer na [página de versões](https://github.com/cadorio/myoffice/releases/latest).
 2. Abra o ficheiro e siga o assistente de instalação, em português; é mostrada a licença Apache 2.0 antes de instalar.
@@ -346,7 +348,7 @@ Em alternativa, num Chromebook com o Linux ativado (Definições › Programador
 - **Outras distribuições:** descarregue o `.AppImage`, torne-o executável (`chmod +x MyOffice-*.AppImage`) e abra-o. Em algumas distribuições é preciso instalar o `libfuse2`.
 - Na primeira abertura, o MyOffice cria um atalho para cada programa (MyOffice Texto, Folhas, …) no menu de aplicações, com o seu ícone.
 
-**Antivírus:** cada versão traz `SHA256SUMS.txt`. Confirme que o ficheiro descarregado é o original com `Get-FileHash .\MyOffice-Setup-1.29.0.exe` no PowerShell e compare o valor. Se o antivírus bloquear o MyOffice, é um falso positivo comum em programas novos sem assinatura; veja [docs/assinatura-windows.md](docs/assinatura-windows.md) para saber como o reportar.
+**Antivírus:** cada versão traz `SHA256SUMS.txt`. Confirme que o ficheiro descarregado é o original com `Get-FileHash .\MyOffice-Setup-1.30.0.exe` no PowerShell e compare o valor. Se o antivírus bloquear o MyOffice, é um falso positivo comum em programas novos sem assinatura; veja [docs/assinatura-windows.md](docs/assinatura-windows.md) para saber como o reportar.
 
 O instalador cria, no menu Iniciar (sem pasta) e no ambiente de trabalho, um atalho com ícone próprio para cada programa (MyOffice Texto, Folhas, Diapositivos, Desenho, Notas, Projetos, Imagem, PDF, Bases de dados, Estatística e Assistente), cada um com a sua entrada na barra de tarefas. Não há menu inicial: abrir o `MyOffice.exe` diretamente (no ZIP portátil ou no MSI) abre o último programa usado. Os ficheiros `.modoc`, `.mosheet`, `.moslides`, `.modraw`, `.monotes`, `.moproj`, `.moimg`, `.modb` e `.mostat` passam a abrir com o MyOffice; `.docx`, `.pptx` e `.pdf` ficam disponíveis em "Abrir com".
 
