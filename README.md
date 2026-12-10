@@ -22,7 +22,7 @@ Gratuito e de código aberto. Somas SHA-256: [Windows](https://github.com/cadori
 
 [Notas da versão](https://github.com/cadorio/myoffice/releases/tag/v.1.30.0) · [Versões anteriores](https://github.com/cadorio/myoffice/releases) · [Reportar um problema](https://github.com/cadorio/myoffice/issues)
 
-> Os instaladores acima são da **versão 1.30**. As novidades da 1.31 à 1.37 (Estatística, versão para Chromebook, mais leve e mais rápido, análises para teses, compatibilidade com o Office folhas grandes mais rápidas e atalhos por programa no macOS) já estão no código e entram nos instaladores quando for publicada a próxima versão.
+> Os instaladores acima são da **versão 1.30**. As novidades da 1.31 à 1.37 (Estatística, versão para Chromebook, mais leve e mais rápido, análises para teses, compatibilidade com o Office, folhas grandes mais rápidas e atalhos por programa no macOS) já estão no código e entram nos instaladores quando for publicada a próxima versão.
 
 ![MyOffice Bases de dados](docs/screenshots/bases-de-dados.png)
 
@@ -328,7 +328,8 @@ Cada versão traz três formatos. Escolha um:
 1. Descarregue o `.dmg` para o seu Mac: **Apple Silicon** (M1, M2, M3, M4) ou **Intel** (em  › Acerca deste Mac vê qual tem).
 2. Abra o `.dmg` e arraste o **MyOffice** para a pasta **Aplicações**.
 3. **Na primeira vez:** como a aplicação ainda não tem certificado da Apple, o macOS bloqueia-a. Clique com o **botão direito** no MyOffice › **Abrir** › **Abrir**. Se o macOS não deixar, vá a Definições do Sistema › Privacidade e segurança › **Abrir mesmo assim**.
-4. Cada programa abre-se pelo menu da Dock (clique com o botão direito no ícone do MyOffice) ou pelo menu da barra superior (Cmd+1 a Cmd+9).
+4. Na primeira abertura, o MyOffice cria em `~/Applications/MyOffice` uma aplicação para cada programa (**MyOffice Texto**, **MyOffice Folhas**, …), cada uma com o seu ícone. Encontra-as no **Launchpad** e no **Spotlight**, e pode arrastá-las para a **Dock**. Se o MyOffice já estiver aberto, o programa abre-se na janela existente. Desde a versão 1.37.
+5. Também pode abrir cada programa pelo menu da Dock (botão direito no ícone do MyOffice) ou pelo menu da barra superior (Cmd+1 a Cmd+9).
 
 ### Chromebook e Chrome (versão web)
 
