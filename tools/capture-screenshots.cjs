@@ -13,6 +13,8 @@ const { pathToFileURL } = require('node:url');
 
   console.log('A abrir o MyOffice...');
   await page.goto(pathToFileURL(path.resolve('src/index.html')).href, { waitUntil: 'load', timeout: 60000 });
+  // Os programas só são preparados quando abertos; as capturas preparam-nos todos antes de os encher.
+  await page.evaluate(() => ['writer', 'sheets', 'slides', 'draw', 'notes', 'projects', 'image', 'pdf', 'db', 'stats'].forEach((id) => MO.ensureModule(id)));
   await page.waitForTimeout(1200);
   const out = path.resolve('docs/screenshots');
   fs.mkdirSync(out, { recursive: true });
@@ -136,6 +138,7 @@ const { pathToFileURL } = require('node:url');
   await capture('image', 'imagem.png');
   // PDF de exemplo, com uma anotação e um realce.
   await page.evaluate(async () => {
+    await MO.loadScripts(['vendor/pdf-lib.js', 'vendor/pdf.worker.js', 'vendor/pdf.js']);
     const { PDFDocument, StandardFonts, rgb } = PDFLib;
     const d = await PDFDocument.create();
     const bold = await d.embedFont(StandardFonts.HelveticaBold);
