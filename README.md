@@ -79,8 +79,6 @@ O MyOffice não imita o Office: cada aplicação é um **estúdio** limpo, com o
 
 ![Procura de comandos nas Folhas](docs/screenshots/comandos.png)
 
-*As imagens são da versão web, que reúne todos os programas numa página e por isso mostra a barra à esquerda; na aplicação instalada, cada janela mostra só o seu programa.*
-
 Tons calmos de verde e papel, com modo claro e escuro.
 
 ## As aplicações

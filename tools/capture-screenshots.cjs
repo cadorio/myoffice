@@ -15,6 +15,8 @@ const { pathToFileURL } = require('node:url');
   await page.goto(pathToFileURL(path.resolve('src/index.html')).href, { waitUntil: 'load', timeout: 60000 });
   // Os programas só são preparados quando abertos; as capturas preparam-nos todos antes de os encher.
   await page.evaluate(() => ['writer', 'sheets', 'slides', 'draw', 'notes', 'projects', 'image', 'pdf', 'db', 'stats'].forEach((id) => MO.ensureModule(id)));
+  // As fotos mostram cada programa como na aplicação instalada: sem a barra com os outros programas.
+  await page.addStyleTag({ content: '#rail, #launcher, #launcher-menu { display: none !important; }' });
   await page.waitForTimeout(1200);
   const out = path.resolve('docs/screenshots');
   fs.mkdirSync(out, { recursive: true });
