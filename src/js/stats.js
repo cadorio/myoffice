@@ -652,6 +652,7 @@
   async function anovaA() {
     const f = groupFields('anova').slice(0, 2);
     f[0].label = 'Variáveis dependentes'; f[1].label = 'Fator (grupos)'; delete f[1].onChange;
+    f.push({ key: 'post', label: 'Comparações múltiplas (post hoc)', kind: 'choice', options: [['tukey', 'Tukey HSD'], ['bonferroni', 'Bonferroni'], ['', 'Nenhuma']], value: 'tukey' });
     const r = await ask('ANOVA a um fator', f, 'Compara as médias de três ou mais grupos.');
     if (!r || !r.vars.length || r.group == null) return;
     const gv = doc.vars[r.group]; const g = col(r.group); const levels = distinct(r.group);
@@ -669,6 +670,15 @@
           `Teste de Levene: F(${lev.df1}, ${lev.df2}) = ${fmt(lev.F)}, p = ${fmtP(lev.p)}. Eta ao quadrado = ${fmt(a.eta2)}.`),
         text(`${varTitle(v)}: ${a.p < 0.05 ? 'as médias diferem entre' : 'não há diferenças estatisticamente significativas entre'} os grupos de ${varTitle(gv)} (F(${a.dfb}, ${a.dfw}) = ${fmt(a.F, 2)}, p ${a.p < 0.001 ? '< 0,001' : '= ' + fmt(a.p)}).`)
       );
+      const ok = groups.map((x) => S.nums(x).length >= 2);
+      if (r.post && levels.length >= 3 && ok.every(Boolean)) {
+        const ph = S.postHoc(groups, r.post);
+        const name = r.post === 'tukey' ? 'Tukey HSD' : 'Bonferroni';
+        items.push(table(`${varTitle(v)} — comparações múltiplas (${name})`, ['(I) ' + varTitle(gv), '(J) ' + varTitle(gv), 'Diferença de médias (I−J)', 'Erro padrão', 'Sig.', 'IC 95% inf.', 'IC 95% sup.'],
+          ph.map((c) => [levels[c.i].label, levels[c.j].label, fmt(c.diff) + (c.p < 0.05 ? '*' : ''), c.se, fmtP(c.p), c.lo, c.hi]), '* A diferença de médias é significativa a 0,05.'));
+        const sigs = ph.filter((c) => c.i < c.j && c.p < 0.05).map((c) => `${levels[c.i].label} e ${levels[c.j].label}`);
+        items.push(text(sigs.length ? `${name}: diferem significativamente ${sigs.join('; ')}.` : `${name}: nenhum par de grupos difere significativamente.`));
+      }
     }
     addOutput('ANOVA a um fator', items, `Fator: ${varTitle(gv)}`);
   }
@@ -720,6 +730,104 @@
     }
     if (!tests.length) return MO.toast('Os grupos indicados não têm casos.');
     addOutput('Teste de Mann-Whitney', [table('Postos', ['', 'N', 'Posto médio', 'Soma dos postos'], rows), table('Estatísticas de teste', ['', 'U de Mann-Whitney', 'W de Wilcoxon', 'Z', 'Sig. assint. (bilateral)'], tests)], `Grupos definidos por ${varTitle(doc.vars[r.group])}`);
+  }
+
+  async function normalityA() {
+    const r = await ask('Teste de normalidade', [{ key: 'vars', label: 'Variáveis', kind: 'multi', value: scaleVars().slice(0, 3).map(([, i]) => i) }, { key: 'hist', label: 'Histograma com curva normal', kind: 'check', value: true }],
+      'Verifica se os dados seguem a distribuição normal (Shapiro-Wilk), condição de testes como o t e a ANOVA.');
+    if (!r || !r.vars.length) return;
+    const rows = []; const items = [];
+    for (const i of r.vars) {
+      const v = doc.vars[i]; const d = S.describe(col(i)); const sw = S.shapiroWilk(col(i));
+      if (sw.n < 3 || sw.n > 5000 || !Number.isFinite(sw.W)) { items.push(text(`${varTitle(v)}: o Shapiro-Wilk precisa de 3 a 5000 casos com valores diferentes.`)); continue; }
+      rows.push([varTitle(v), sw.W, String(sw.n), fmtP(sw.p), d.skew.value, d.skew.se, d.kurt.value, d.kurt.se]);
+      items.push(text(`${varTitle(v)}: ${sw.p < 0.05 ? 'os dados afastam-se da distribuição normal' : 'não há evidência contra a normalidade'} (W = ${fmt(sw.W)}, p ${sw.p < 0.001 ? '< 0,001' : '= ' + fmt(sw.p)}).`));
+      if (r.hist) { items.push({ type: 'chart', spec: { kind: 'hist', title: varTitle(v), bins: S.bins(col(i)), mean: d.mean, sd: d.sd, n: d.n, xLabel: varTitle(v) } }); }
+    }
+    if (!rows.length) return addOutput('Teste de normalidade', items);
+    addOutput('Teste de normalidade', [table('Shapiro-Wilk', ['', 'W', 'gl', 'Sig.', 'Assimetria', 'EP assim.', 'Curtose', 'EP curt.'], rows, 'p < 0,05 indica que os dados não seguem a distribuição normal. Com amostras grandes, pequenos desvios já dão significância: veja também o histograma.'), ...items]);
+  }
+
+  async function cronbachA() {
+    const fam = {};
+    numVars().forEach(([v, i]) => { const m = /^(.*?)_?\d+$/.exec(v.name); if (m) (fam[m[1]] = fam[m[1]] || []).push(i); });
+    const best = Object.values(fam).sort((a, b) => b.length - a.length)[0];
+    const r = await ask('Fiabilidade (alfa de Cronbach)', [{ key: 'vars', label: 'Itens da escala (dois ou mais)', kind: 'multi', value: best && best.length >= 2 ? best : scaleVars().slice(0, 4).map(([, i]) => i) }],
+      'Mede a consistência interna de uma escala (por exemplo, as perguntas de um questionário). Itens invertidos devem ser recodificados antes.');
+    if (!r || r.vars.length < 2) return r && MO.toast('Escolha pelo menos dois itens.');
+    const c = S.cronbach(r.vars.map(col));
+    if (c.n < 2) return MO.toast('Há poucos casos com todos os itens preenchidos.');
+    const qual = c.alpha >= 0.9 ? 'excelente' : c.alpha >= 0.8 ? 'boa' : c.alpha >= 0.7 ? 'aceitável' : c.alpha >= 0.6 ? 'questionável' : c.alpha >= 0.5 ? 'fraca' : 'inaceitável';
+    const better = c.items.map((it, k) => [it, k]).filter(([it]) => it.alphaIfDeleted > c.alpha + 0.01);
+    addOutput('Fiabilidade', [
+      table('Estatísticas de fiabilidade', ['Alfa de Cronbach', 'Alfa com itens padronizados', 'N de itens', 'N de casos'], [[c.alpha, c.standardized, String(c.k), fmtN(c.n)]], `Correlação média entre itens: ${fmt(c.meanInterItemR)}. Só entram os casos com todos os itens preenchidos.`),
+      table('Estatísticas item-total', ['', 'Média', 'Desvio padrão', 'Média da escala sem o item', 'Variância da escala sem o item', 'Correlação item-total corrigida', 'Alfa sem o item'],
+        c.items.map((it, k) => [varTitle(doc.vars[r.vars[k]]), it.mean, it.sd, it.scaleMeanIfDeleted, it.scaleVarIfDeleted, it.itemTotal, it.alphaIfDeleted])),
+      text(`Consistência interna ${qual} (α = ${fmt(c.alpha)}).` + (better.length ? ` Retirar ${better.map(([, k]) => varTitle(doc.vars[r.vars[k]])).join(', ')} aumentaria o alfa; confirme se ${better.length > 1 ? 'esses itens estão' : 'esse item está'} bem formulado${better.length > 1 ? 's' : ''} ou invertido${better.length > 1 ? 's' : ''}.` : '') + (c.items.some((it) => it.itemTotal < 0) ? ' Há itens com correlação negativa: provavelmente estão invertidos.' : ''))
+    ]);
+  }
+
+  async function kruskalA() {
+    const f = groupFields('anova').slice(0, 2);
+    f[0].label = 'Variáveis de teste'; f[1].label = 'Variável de agrupamento'; delete f[1].onChange;
+    const r = await ask('Kruskal-Wallis (não paramétrico)', f, 'Alternativa à ANOVA para três ou mais grupos, quando os dados não são normais ou são ordinais.');
+    if (!r || !r.vars.length || r.group == null) return;
+    const g = col(r.group); const levels = distinct(r.group);
+    if (levels.length < 2) return MO.toast('A variável de agrupamento precisa de pelo menos dois grupos.');
+    if (levels.length > 50) return MO.toast('A variável de agrupamento tem demasiados grupos (máximo 50).');
+    const rankRows = []; const tests = []; const items = [];
+    for (const i of r.vars) {
+      const y = col(i); const groups = levels.map((l) => y.filter((_, k) => g[k] === l.x));
+      const used = levels.filter((_, k) => S.nums(groups[k]).length);
+      const kw = S.kruskalWallis(groups);
+      if (kw.groups.length < 2) continue;
+      kw.groups.forEach((x, k) => rankRows.push([`${varTitle(doc.vars[i])} — ${used[k].label}`, fmtN(x.n), x.meanRank]));
+      tests.push([varTitle(doc.vars[i]), kw.H, String(kw.df), fmtP(kw.p), kw.epsilon2]);
+      items.push(text(`${varTitle(doc.vars[i])}: ${kw.p < 0.05 ? 'há diferenças' : 'não há diferenças estatisticamente significativas'} entre os grupos (H(${kw.df}) = ${fmt(kw.H, 2)}, p ${kw.p < 0.001 ? '< 0,001' : '= ' + fmt(kw.p)}).` + (kw.p < 0.05 && kw.groups.length > 2 ? ' Para saber que grupos diferem, compare-os dois a dois com o Mann-Whitney (corrija o nível de significância, p. ex. com Bonferroni).' : '')));
+    }
+    if (!tests.length) return MO.toast('Os grupos não têm casos.');
+    addOutput('Teste de Kruskal-Wallis', [table('Postos', ['', 'N', 'Posto médio'], rankRows), table('Estatísticas de teste', ['', 'H de Kruskal-Wallis', 'gl', 'Sig. assint.', 'Épsilon²'], tests, 'Com correção para empates.'), ...items], `Grupos definidos por ${varTitle(doc.vars[r.group])}`);
+  }
+
+  async function wilcoxonA() {
+    const nv = scaleVars();
+    const r = await ask('Wilcoxon (amostras emparelhadas)', [{ key: 'a', label: 'Variável 1 (p. ex. antes)', kind: 'single', value: nv[0] && nv[0][1] }, { key: 'b', label: 'Variável 2 (p. ex. depois)', kind: 'single', value: nv[1] && nv[1][1] }],
+      'Alternativa ao teste t emparelhado: compara duas medições nos mesmos casos sem exigir normalidade.');
+    if (!r || r.a == null || r.b == null || r.a === r.b) return;
+    const va = doc.vars[r.a]; const vb = doc.vars[r.b];
+    const w = S.wilcoxon(col(r.a), col(r.b));
+    if (!w.nonZero) return MO.toast('As duas variáveis são iguais em todos os casos.');
+    const lbl = `${varTitle(vb)} − ${varTitle(va)}`;
+    addOutput('Teste de Wilcoxon', [
+      table('Postos', [lbl, 'N', 'Posto médio', 'Soma dos postos'], [['Postos negativos', fmtN(w.nNeg), w.meanNeg, w.sumNeg], ['Postos positivos', fmtN(w.nPos), w.meanPos, w.sumPos], ['Empates', fmtN(w.ties), '', ''], { total: true, cells: ['Total', fmtN(w.n), '', ''] }]),
+      table('Estatísticas de teste', ['', 'Z', 'Sig. assint. (bilateral)', 'r (tamanho do efeito)'], [[lbl, w.z, fmtP(w.p), w.r]], 'Baseado nos postos (aproximação normal, com correção para empates).'),
+      text(`${lbl}: ${sig(w.p)} (Z = ${fmt(w.z, 2)}).`)
+    ]);
+  }
+
+  async function logisticA() {
+    const bin = allVars().filter(([, i]) => nDistinct(i) === 2);
+    if (!bin.length) return MO.toast('A regressão logística precisa de uma variável dependente com dois valores (p. ex. sim/não).');
+    const r = await ask('Regressão logística binária', [{ key: 'y', label: 'Variável dependente (dois valores)', kind: 'single', list: () => bin, value: bin[0][1] }, { key: 'xs', label: 'Covariáveis (independentes)', kind: 'multi', value: scaleVars().filter(([, i]) => i !== bin[0][1]).slice(0, 2).map(([, i]) => i) }],
+      'Prevê a probabilidade de um acontecimento (sim/não) a partir de outras variáveis. Variáveis categóricas com mais de dois valores devem ser recodificadas em variáveis 0/1.');
+    if (!r || r.y == null || !r.xs.length) return;
+    const xs = r.xs.filter((i) => i !== r.y);
+    if (!xs.length) return;
+    const yv = doc.vars[r.y]; const lv = distinct(r.y);
+    const y = col(r.y).map((x) => (x == null || x === '' ? null : x === lv[1].x ? 1 : 0));
+    let m;
+    try { m = S.logistic(y, xs.map((i) => col(i).map((x) => (typeof x === 'number' ? x : null)))); } catch (e) { return MO.toast(e.message); }
+    const names = ['(Constante)', ...xs.map((i) => varTitle(doc.vars[i]))];
+    const sigX = m.coef.slice(1).map((c, k) => [c, names[k + 1]]).filter(([c]) => c.p < 0.05);
+    addOutput('Regressão logística', [
+      table('Codificação da variável dependente', ['Valor original', 'Valor interno'], [[lv[0].label, '0'], [lv[1].label, '1']], `O modelo prevê a probabilidade de "${lv[1].label}". Casos usados: ${fmtN(m.n)}.`),
+      table('Testes omnibus do modelo', ['', 'Qui-quadrado', 'gl', 'Sig.'], [['Modelo', m.chi2, String(m.df), fmtP(m.p)]]),
+      table('Resumo do modelo', ['−2 log verosimilhança', 'R² de Cox e Snell', 'R² de Nagelkerke'], [[m.m2LL, m.coxSnell, m.nagelkerke]], `Estimação terminada na iteração ${m.iterations}.`),
+      table('Tabela de classificação', ['Observado \\ Previsto', lv[0].label, lv[1].label, '% correta'], [[lv[0].label, fmtN(m.table[0][0]), fmtN(m.table[0][1]), fmt((100 * m.table[0][0]) / ((m.table[0][0] + m.table[0][1]) || 1), 1)], [lv[1].label, fmtN(m.table[1][0]), fmtN(m.table[1][1]), fmt((100 * m.table[1][1]) / ((m.table[1][0] + m.table[1][1]) || 1), 1)], { total: true, cells: ['Percentagem global', '', '', fmt(100 * m.accuracy, 1)] }], 'O valor de corte é 0,5.'),
+      table('Variáveis na equação', ['', 'B', 'Erro padrão', 'Wald', 'gl', 'Sig.', 'Exp(B)', 'IC 95% Exp(B) inf.', 'IC 95% Exp(B) sup.'], m.coef.map((c, k) => [names[k], c.b, c.se, c.wald, '1', fmtP(c.p), c.expB, k ? c.lo : '', k ? c.hi : ''])),
+      text(`O modelo é ${m.p < 0.05 ? 'estatisticamente significativo' : 'não significativo'} (χ²(${m.df}) = ${fmt(m.chi2, 2)}, p ${m.p < 0.001 ? '< 0,001' : '= ' + fmt(m.p)}; R² de Nagelkerke = ${fmt(m.nagelkerke)}) e classifica corretamente ${fmt(100 * m.accuracy, 1)}% dos casos.` +
+        sigX.map(([c, n]) => ` Por cada unidade a mais em ${n}, a chance de "${lv[1].label}" multiplica-se por ${fmt(c.expB, 2)} (${c.expB >= 1 ? '+' : ''}${fmt(100 * (c.expB - 1), 0)}%).`).join(''))
+    ], `Variável dependente: ${varTitle(yv)}`);
   }
 
   // ---------- Gráficos ----------
@@ -952,12 +1060,17 @@
   }
 
   // ---------- Exemplo ----------
+  const LIKERT = { 1: 'Discordo totalmente', 2: 'Discordo', 3: 'Nem concordo nem discordo', 4: 'Concordo', 5: 'Concordo totalmente' };
   function exampleData() {
     let seed = 7;
     const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
     const norm = () => Math.sqrt(-2 * Math.log(rnd() || 1e-9)) * Math.cos(2 * Math.PI * rnd());
     const regions = ['Norte', 'Centro', 'Lisboa', 'Alentejo', 'Algarve'];
     const rows = [];
+    // Itens de uma escala de confiança (1 a 5), com gerador próprio para não alterar as outras colunas.
+    let seed2 = 11;
+    const rnd2 = () => { seed2 = (seed2 * 16807) % 2147483647; return seed2 / 2147483647; };
+    const likert = (base) => Math.max(1, Math.min(5, Math.round(base + (rnd2() - 0.5) * 2.2)));
     for (let i = 0; i < 60; i++) {
       const sexo = rnd() < 0.52 ? 2 : 1;
       const idade = Math.round(Math.min(78, Math.max(18, 42 + norm() * 13)));
@@ -966,7 +1079,10 @@
       const antes = Math.round((5.5 + norm() * 1.4) * 10) / 10;
       const depois = Math.round(Math.min(10, antes + 0.6 + norm() * 0.8) * 10) / 10;
       const sat = Math.max(1, Math.min(5, Math.round(2.4 + esc * 0.45 + norm() * 0.9)));
-      rows.push([i + 1, sexo, idade, esc, regions[Math.floor(rnd() * regions.length)], rend, sat, antes, depois]);
+      const row = [i + 1, sexo, idade, esc, regions[Math.floor(rnd() * regions.length)], rend, sat, antes, depois];
+      const trait = 3 + (rnd2() - 0.5) * 3;
+      row.push(likert(trait), likert(trait), likert(trait), likert(6 - trait));
+      rows.push(row);
     }
     return {
       vars: [
@@ -978,7 +1094,8 @@
         { name: 'rendimento', label: 'Rendimento mensal (€)', type: 'num', measure: 'scale', decimals: 0 },
         { name: 'satisfacao', label: 'Satisfação com o serviço', type: 'num', measure: 'ordinal', decimals: 0, values: { 1: 'Muito insatisfeito', 2: 'Insatisfeito', 3: 'Neutro', 4: 'Satisfeito', 5: 'Muito satisfeito' } },
         { name: 'nota_antes', label: 'Nota antes da formação', type: 'num', measure: 'scale', decimals: 1 },
-        { name: 'nota_depois', label: 'Nota depois da formação', type: 'num', measure: 'scale', decimals: 1 }
+        { name: 'nota_depois', label: 'Nota depois da formação', type: 'num', measure: 'scale', decimals: 1 },
+        ...['Confio nas informações que recebo', 'Os técnicos são competentes', 'Recomendaria o serviço', 'Sinto que me escondem informação (invertido)'].map((label, k) => ({ name: 'conf' + (k + 1), label, type: 'num', measure: 'ordinal', decimals: 0, values: LIKERT }))
       ],
       rows,
       output: []
@@ -1017,8 +1134,9 @@
         groups: [
           { label: 'Descrever', rows: [[B('average', 'Descritivas', 'Média, desvio padrão, mínimo, máximo, mediana, assimetria e curtose', descriptives), B('count', 'Frequências', 'Tabela de frequências e percentagens, com gráfico de barras', frequenciesA), B('table', 'Tabelas cruzadas', 'Tabela de contingência e teste do qui-quadrado', crosstabA)]] },
           { label: 'Comparar médias', rows: [[B('max', 'Teste t (uma amostra)', 'Comparar uma média com um valor', oneT), B('distH', 'Teste t (independentes)', 'Comparar as médias de dois grupos', indepTA), B('duplicate', 'Teste t (emparelhadas)', 'Comparar duas medições nos mesmos casos', pairedTA), B('grid', 'ANOVA', 'ANOVA a um fator: comparar três ou mais grupos', anovaA)]] },
-          { label: 'Relacionar', rows: [[B('line', 'Correlação', 'Correlações de Pearson ou Spearman', correlationA), B('chart', 'Regressão linear', 'Regressão linear simples ou múltipla', regressionA)]] },
-          { label: 'Não paramétricos', rows: [[B('sortDesc', 'Mann-Whitney', 'Teste U de Mann-Whitney para dois grupos', mannWhitneyA)]] }
+          { label: 'Relacionar', rows: [[B('line', 'Correlação', 'Correlações de Pearson ou Spearman', correlationA), B('chart', 'Regressão linear', 'Regressão linear simples ou múltipla', regressionA), B('branch', 'Regressão logística', 'Regressão logística binária: prever um resultado sim/não', logisticA)]] },
+          { label: 'Pressupostos e escalas', rows: [[B('distH', 'Normalidade', 'Teste de Shapiro-Wilk, assimetria e curtose', normalityA), B('count', 'Fiabilidade', 'Alfa de Cronbach para escalas e questionários', cronbachA)]] },
+          { label: 'Não paramétricos', rows: [[B('sortDesc', 'Mann-Whitney', 'Teste U de Mann-Whitney para dois grupos', mannWhitneyA), B('grid', 'Kruskal-Wallis', 'Teste H de Kruskal-Wallis para três ou mais grupos', kruskalA), B('duplicate', 'Wilcoxon', 'Teste de Wilcoxon para duas medições nos mesmos casos', wilcoxonA)]] }
         ]
       },
       {
@@ -1100,7 +1218,7 @@
       return { node, page: 'A4', margin: '14mm' };
     },
 
-    _debug: { doc: () => doc, run: { descriptives, frequenciesA, crosstabA, oneT, indepTA, pairedTA, anovaA, correlationA, regressionA, mannWhitneyA, histogramA, barA, scatterA, boxA, compute, recode }, setCell: (r, c, t) => setCell(r, c, t), compileExpr, fromTable, parseDelimited },
+    _debug: { doc: () => doc, run: { descriptives, frequenciesA, crosstabA, oneT, indepTA, pairedTA, anovaA, correlationA, regressionA, mannWhitneyA, normalityA, cronbachA, kruskalA, wilcoxonA, logisticA, histogramA, barA, scatterA, boxA, compute, recode }, setCell: (r, c, t) => setCell(r, c, t), compileExpr, fromTable, parseDelimited },
 
     show() { if (view === 'data') gridWrap.focus({ preventScroll: true }); }
   };

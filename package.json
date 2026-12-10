@@ -1,6 +1,6 @@
 {
   "name": "myoffice",
-  "version": "1.33.0",
+  "version": "1.34.0",
   "private": true,
   "description": "Suite de escritório local com texto, folhas de cálculo, apresentações, desenho vetorial e assistente independente.",
   "main": "main.js",

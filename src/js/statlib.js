@@ -312,6 +312,231 @@
     return out;
   }
 
+  // ---------- Análises para teses ----------
+  // Normal inversa (Acklam, erro < 1,2e-9).
+  function normInv(p) {
+    if (p <= 0) return -Infinity;
+    if (p >= 1) return Infinity;
+    const a = [-39.69683028665376, 220.9460984245205, -275.9285104469687, 138.357751867269, -30.66479806614716, 2.506628277459239];
+    const b = [-54.47609879822406, 161.5858368580409, -155.6989798598866, 66.80131188771972, -13.28068155288572];
+    const c = [-0.007784894002430293, -0.3223964580411365, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783];
+    const d = [0.007784695709041462, 0.3224671290700398, 2.445134137142996, 3.754408661907416];
+    const lo = 0.02425;
+    let q; let r;
+    if (p < lo) { q = Math.sqrt(-2 * Math.log(p)); return (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1); }
+    if (p > 1 - lo) { q = Math.sqrt(-2 * Math.log(1 - p)); return -(((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1); }
+    q = p - 0.5; r = q * q;
+    const x = (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
+    // Um passo de Newton para precisão total.
+    const e = normCdf(x) - p;
+    return x - e * Math.sqrt(2 * Math.PI) * Math.exp((x * x) / 2);
+  }
+  // Função de distribuição normal rápida (erfc de Numerical Recipes, erro < 1,2e-7), para integrais.
+  function phiFast(z) {
+    const x = Math.abs(z) / Math.SQRT2; const t = 1 / (1 + 0.5 * x);
+    const r = t * Math.exp(-x * x - 1.26551223 + t * (1.00002368 + t * (0.37409196 + t * (0.09678418 + t * (-0.18628806 + t * (0.27886807 + t * (-1.13520398 + t * (1.48851587 + t * (-0.82215223 + t * 0.17087277)))))))));
+    return z >= 0 ? 1 - r / 2 : r / 2;
+  }
+
+  // Alfa de Cronbach (casos completos), com correlação item-total corrigida e alfa sem o item.
+  function cronbach(itemsRaw) {
+    const k = itemsRaw.length; const rows = [];
+    for (let i = 0; i < itemsRaw[0].length; i++) {
+      const r = itemsRaw.map((it) => it[i]);
+      if (r.every((v) => typeof v === 'number' && Number.isFinite(v))) rows.push(r);
+    }
+    const n = rows.length;
+    const alphaOf = (cols) => {
+      const kk = cols.length; if (kk < 2) return NaN;
+      const tot = rows.map((r) => sum(cols.map((j) => r[j])));
+      const sv = sum(cols.map((j) => variance(rows.map((r) => r[j]))));
+      return (kk / (kk - 1)) * (1 - sv / variance(tot));
+    };
+    const all = Array.from({ length: k }, (_, j) => j);
+    const total = rows.map((r) => sum(r));
+    // Alfa padronizado: a partir da correlação média entre itens.
+    let rs = 0; let np = 0;
+    for (let a = 0; a < k; a++) for (let b = a + 1; b < k; b++) { rs += pearson(rows.map((r) => r[a]), rows.map((r) => r[b])).r; np++; }
+    const rbar = rs / np;
+    return {
+      n, k, alpha: alphaOf(all), standardized: (k * rbar) / (1 + (k - 1) * rbar), meanInterItemR: rbar,
+      items: all.map((j) => {
+        const col = rows.map((r) => r[j]); const rest = total.map((t, i) => t - col[i]);
+        return { mean: mean(col), sd: sd(col), itemTotal: pearson(col, rest).r, alphaIfDeleted: alphaOf(all.filter((x) => x !== j)), scaleMeanIfDeleted: mean(rest), scaleVarIfDeleted: variance(rest) };
+      })
+    };
+  }
+
+  // Shapiro-Wilk (algoritmo AS R94 de Royston, o mesmo do SPSS, R e SciPy). 3 ≤ n ≤ 5000.
+  function shapiroWilk(raw) {
+    const x = sorted(nums(raw)); const n = x.length;
+    if (n < 3) return { n, W: NaN, p: NaN };
+    const range = x[n - 1] - x[0];
+    if (range < 1e-12) return { n, W: NaN, p: NaN };
+    const poly = (c, v) => c.reduce((acc, ci, i) => acc + ci * v ** i, 0);
+    const nn2 = Math.floor(n / 2); const a = new Array(nn2);
+    if (n === 3) a[0] = Math.SQRT1_2;
+    else {
+      const an25 = n + 0.25; const m = [];
+      for (let i = 1; i <= nn2; i++) m.push(normInv((i - 0.375) / an25));
+      const summ2 = 2 * sum(m.map((v) => v * v)); const ssumm2 = Math.sqrt(summ2); const rsn = 1 / Math.sqrt(n);
+      const a1 = poly([0, 0.221157, -0.147981, -2.07119, 4.434685, -2.706056], rsn) - m[0] / ssumm2;
+      let i1; let fac;
+      if (n > 5) {
+        i1 = 3;
+        const a2 = -m[1] / ssumm2 + poly([0, 0.042981, -0.293762, -1.752461, 5.682633, -3.582633], rsn);
+        fac = Math.sqrt((summ2 - 2 * m[0] ** 2 - 2 * m[1] ** 2) / (1 - 2 * a1 ** 2 - 2 * a2 ** 2));
+        a[1] = a2;
+      } else {
+        i1 = 2;
+        fac = Math.sqrt((summ2 - 2 * m[0] ** 2) / (1 - 2 * a1 ** 2));
+      }
+      a[0] = a1;
+      for (let i = i1; i <= nn2; i++) a[i - 1] = -m[i - 1] / fac;
+    }
+    const mu = mean(x); const ss = sum(x.map((v) => (v - mu) ** 2));
+    let b = 0; for (let i = 0; i < nn2; i++) b += Math.abs(a[i]) * (x[n - 1 - i] - x[i]);
+    let W = Math.min(1, (b * b) / ss);
+    if (n === 3) { const p = Math.max(0, (6 / Math.PI) * (Math.asin(Math.sqrt(W)) - Math.asin(Math.sqrt(0.75)))); return { n, W, p }; }
+    const w1 = Math.log(1 - W); let y = w1; let m; let s;
+    if (n <= 11) {
+      const gamma = poly([-2.273, 0.459], n);
+      if (y >= gamma) return { n, W, p: 1e-99 };
+      y = -Math.log(gamma - y);
+      m = poly([0.544, -0.39978, 0.025054, -6.714e-4], n);
+      s = Math.exp(poly([1.3822, -0.77857, 0.062767, -0.0020322], n));
+    } else {
+      const xx = Math.log(n);
+      m = poly([-1.5861, -0.31082, -0.083751, 0.0038915], xx);
+      s = Math.exp(poly([-0.4803, -0.082676, 0.0030302], xx));
+    }
+    return { n, W, p: 1 - normCdf((y - m) / s) };
+  }
+
+  // Distribuição da amplitude estudentizada (para o teste de Tukey), por integração numérica.
+  const Z_GRID = (() => { const zs = []; for (let i = 0; i <= 320; i++) zs.push(-8 + (16 * i) / 320); return zs; })();
+  function rangeCdf(w, k) {
+    // P(amplitude de k normais < w) = k ∫ φ(z) [Φ(z + w) − Φ(z)]^(k−1) dz  (Simpson)
+    if (w <= 0) return 0;
+    const h = 16 / 320; let acc = 0;
+    for (let i = 0; i <= 320; i++) {
+      const z = Z_GRID[i];
+      const f = Math.exp(-0.5 * z * z) / Math.sqrt(2 * Math.PI) * Math.pow(Math.max(0, phiFast(z + w) - phiFast(z)), k - 1);
+      acc += f * (i === 0 || i === 320 ? 1 : i % 2 ? 4 : 2);
+    }
+    return Math.min(1, (k * acc * h) / 3);
+  }
+  function ptukey(q, k, df) {
+    if (!(q > 0)) return 0;
+    if (df > 5000) return rangeCdf(q, k);
+    // Integra sobre s = sqrt(χ²/df): densidade de s · P(amplitude < q·s).
+    const lgc = (df / 2) * Math.log(df / 2) - lgamma(df / 2) + Math.log(2);
+    const dens = (s) => Math.exp(lgc + (df - 1) * Math.log(s) - (df * s * s) / 2);
+    const sd0 = 1 / Math.sqrt(2 * df);
+    const lo = Math.max(1e-6, 1 - 12 * sd0 * (df < 10 ? 3 : 1)); const hi = 1 + 14 * sd0 * (df < 10 ? 4 : 1);
+    const N = 240; const h = (hi - lo) / N; let acc = 0;
+    for (let i = 0; i <= N; i++) { const s = lo + i * h; acc += dens(s) * rangeCdf(q * s, k) * (i === 0 || i === N ? 1 : i % 2 ? 4 : 2); }
+    // Para gl pequenos, acrescenta a cauda entre 0 e lo.
+    if (lo > 1e-6) {
+      const N2 = 120; const h2 = lo / N2; let acc2 = 0;
+      for (let i = 0; i <= N2; i++) { const s = Math.max(1e-9, i * h2); acc2 += dens(s) * rangeCdf(q * s, k) * (i === 0 || i === N2 ? 1 : i % 2 ? 4 : 2); }
+      acc += (acc2 * h2) / h;
+    }
+    return Math.min(1, (acc * h) / 3);
+  }
+  function qtukey(p, k, df) {
+    let lo = 0; let hi = 20;
+    for (let i = 0; i < 60; i++) { const mid = (lo + hi) / 2; if (ptukey(mid, k, df) < p) lo = mid; else hi = mid; }
+    return (lo + hi) / 2;
+  }
+  // Comparações múltiplas depois da ANOVA: Tukey (Tukey-Kramer para grupos desiguais) ou Bonferroni.
+  function postHoc(groupsRaw, method = 'tukey', conf = 0.95) {
+    const gs = groupsRaw.map(nums); const a = anova1(gs); const k = gs.length; const df = a.dfw; const mse = a.msw;
+    const qc = method === 'tukey' ? qtukey(conf, k, df) : null;
+    const m = (k * (k - 1)) / 2; const tc = method === 'bonferroni' ? tCrit(df, 1 - (1 - conf) / m) : null;
+    const out = [];
+    for (let i = 0; i < k; i++) for (let j = 0; j < k; j++) {
+      if (i === j) continue;
+      const diff = mean(gs[i]) - mean(gs[j]);
+      const se = Math.sqrt(mse * (1 / gs[i].length + 1 / gs[j].length));
+      let p; let half;
+      if (method === 'tukey') { p = 1 - ptukey(Math.abs(diff) / (se / Math.SQRT2), k, df); half = (qc * se) / Math.SQRT2; }
+      else { p = Math.min(1, m * tTwoTail(diff / se, df)); half = tc * se; }
+      out.push({ i, j, diff, se, p: Math.max(0, p), lo: diff - half, hi: diff + half });
+    }
+    return out;
+  }
+
+  // Kruskal-Wallis (k grupos independentes), com correção para empates.
+  function kruskalWallis(groupsRaw) {
+    const gs = groupsRaw.map(nums).filter((g) => g.length);
+    const all = gs.flat(); const N = all.length; const r = ranks(all);
+    let off = 0; let H = 0; const meanRanks = [];
+    for (const g of gs) { const R = sum(r.slice(off, off + g.length)); off += g.length; meanRanks.push(R / g.length); H += (R * R) / g.length; }
+    H = (12 / (N * (N + 1))) * H - 3 * (N + 1);
+    const tie = new Map(); for (const v of r) tie.set(v, (tie.get(v) || 0) + 1);
+    const C = 1 - sum([...tie.values()].map((t) => t ** 3 - t)) / (N ** 3 - N);
+    H /= C || 1;
+    const df = gs.length - 1;
+    return { H, df, p: chiUpper(H, df), N, groups: gs.map((g, i) => ({ n: g.length, meanRank: meanRanks[i] })), epsilon2: H / ((N * N - 1) / (N + 1)) };
+  }
+
+  // Wilcoxon para amostras emparelhadas (aproximação normal, como o SPSS; diferenças nulas excluídas).
+  function wilcoxon(rawA, rawB) {
+    const [a, b] = pairs(rawA, rawB);
+    const d = b.map((v, i) => v - a[i]).filter((v) => v !== 0);
+    const n = d.length; const r = ranks(d.map(Math.abs));
+    let neg = 0; let pos = 0; let nNeg = 0; let nPos = 0;
+    d.forEach((v, i) => { if (v < 0) { neg += r[i]; nNeg++; } else { pos += r[i]; nPos++; } });
+    const tie = new Map(); for (const v of r) tie.set(v, (tie.get(v) || 0) + 1);
+    const T = sum([...tie.values()].map((t) => t ** 3 - t));
+    const sigma = Math.sqrt((n * (n + 1) * (2 * n + 1)) / 24 - T / 48);
+    const z = (Math.min(neg, pos) - (n * (n + 1)) / 4) / sigma;
+    return { n: a.length, nonZero: n, ties: a.length - n, nNeg, nPos, sumNeg: neg, sumPos: pos, meanNeg: nNeg ? neg / nNeg : 0, meanPos: nPos ? pos / nPos : 0, z, p: n ? 2 * normCdf(-Math.abs(z)) : NaN, r: n ? Math.abs(z) / Math.sqrt(a.length * 2) : NaN };
+  }
+
+  // Regressão logística binária (Newton-Raphson), com teste de Wald, Exp(B) e pseudo-R².
+  function logistic(yRaw, xsRaw) {
+    const rows = [];
+    for (let i = 0; i < yRaw.length; i++) {
+      const vals = [yRaw[i], ...xsRaw.map((x) => x[i])];
+      if (vals.every((v) => typeof v === 'number' && Number.isFinite(v))) rows.push(vals);
+    }
+    const n = rows.length; const p = xsRaw.length + 1;
+    const y = rows.map((r) => r[0]);
+    if (y.some((v) => v !== 0 && v !== 1)) throw new Error('A variável dependente tem de ter só dois valores (0 e 1).');
+    const X = rows.map((r) => [1, ...r.slice(1)]);
+    const ny = sum(y);
+    if (!n || ny === 0 || ny === n) throw new Error('A variável dependente precisa dos dois valores.');
+    const ll = (b) => sum(X.map((r, i) => { const e = sum(r.map((v, j) => v * b[j])); return y[i] * e - Math.log1p(Math.exp(-Math.abs(e))) - Math.max(e, 0); }));
+    let b = new Array(p).fill(0); b[0] = Math.log(ny / (n - ny));
+    let inv = null; let it = 0;
+    for (; it < 50; it++) {
+      const mu = X.map((r) => 1 / (1 + Math.exp(-sum(r.map((v, j) => v * b[j])))));
+      const g = Array.from({ length: p }, (_, j) => sum(X.map((r, i) => r[j] * (y[i] - mu[i]))));
+      const H = Array.from({ length: p }, (_, j) => Array.from({ length: p }, (_, l) => sum(X.map((r, i) => r[j] * r[l] * mu[i] * (1 - mu[i])))));
+      inv = invert(H);
+      if (!inv) throw new Error('O modelo não converge: há variáveis repetidas ou que separam perfeitamente os grupos.');
+      const step = inv.map((row) => sum(row.map((v, l) => v * g[l])));
+      b = b.map((v, j) => v + step[j]);
+      if (Math.max(...step.map(Math.abs)) < 1e-10) break;
+      if (Math.max(...b.map(Math.abs)) > 50) throw new Error('O modelo não converge (separação perfeita): alguma variável prevê o resultado sem erros.');
+    }
+    const mu = X.map((r) => 1 / (1 + Math.exp(-sum(r.map((v, j) => v * b[j])))));
+    const H = Array.from({ length: p }, (_, j) => Array.from({ length: p }, (_, l) => sum(X.map((r, i) => r[j] * r[l] * mu[i] * (1 - mu[i])))));
+    inv = invert(H);
+    const LL = ll(b); const LL0 = ny * Math.log(ny / n) + (n - ny) * Math.log(1 - ny / n);
+    const chi = 2 * (LL - LL0); const cs = 1 - Math.exp((2 * (LL0 - LL)) / n); const nag = cs / (1 - Math.exp((2 * LL0) / n));
+    const z = 1.959963984540054;
+    const coef = b.map((v, j) => {
+      const se = Math.sqrt(inv[j][j]); const wald = (v / se) ** 2;
+      return { b: v, se, wald, p: chiUpper(wald, 1), expB: Math.exp(v), lo: Math.exp(v - z * se), hi: Math.exp(v + z * se) };
+    });
+    const pred = mu.map((m) => (m >= 0.5 ? 1 : 0));
+    const table = [[0, 0], [0, 0]]; y.forEach((v, i) => table[v][pred[i]]++);
+    return { n, k: p - 1, coef, m2LL: -2 * LL, m2LL0: -2 * LL0, chi2: chi, df: p - 1, p: chiUpper(chi, p - 1), coxSnell: cs, nagelkerke: nag, iterations: it + 1, table, accuracy: (table[0][0] + table[1][1]) / n };
+  }
+
   // ---------- Ficheiros .sav (SPSS) ----------
   const SYSMIS = -Number.MAX_VALUE;
   function readSav(bytes) {
@@ -500,7 +725,7 @@
     return out;
   }
 
-  const api = { nums, sum, mean, variance, sd, median, percentile, mode, skewness, kurtosis, describe, ranks, lgamma, ibeta, gammaP, normCdf, tTwoTail, fUpper, chiUpper, tCrit, oneSampleT, indepT, pairedT, levene, anova1, pearson, spearman, crosstab, frequencies, mannWhitney, regression, bins, readSav, writeSav };
+  const api = { nums, sum, mean, variance, sd, median, percentile, mode, skewness, kurtosis, describe, ranks, lgamma, ibeta, gammaP, normCdf, tTwoTail, fUpper, chiUpper, tCrit, oneSampleT, indepT, pairedT, levene, anova1, pearson, spearman, crosstab, frequencies, mannWhitney, regression, bins, readSav, writeSav, normInv, cronbach, shapiroWilk, ptukey, qtukey, postHoc, kruskalWallis, wilcoxon, logistic };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (root) { root.MO = root.MO || {}; root.MO.Stat = api; }
 })(typeof window !== 'undefined' ? window : null);

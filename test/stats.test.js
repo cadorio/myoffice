@@ -65,3 +65,22 @@ assert.deepEqual(back.variables.map((v) => [v.name, v.label, v.type]), [['Regiã
 assert.deepEqual(back.variables[1].values, { 1: 'Mau', 5: 'Excelente' });
 assert.throws(() => S.readSav(new Uint8Array(200)), /Não é um ficheiro .sav/);
 console.log('Testes da Estatística passaram.');
+
+// Análises para teses: valores de referência do SciPy 1.x e do statsmodels.
+{
+  const S = require('../src/js/statlib.js');
+  const d = require('./fixtures/teses.json'); const r = d.r;
+  const near = (a, b, tol, what) => { if (!(Math.abs(a - b) <= tol)) throw new Error(`${what}: ${a} ≠ ${b}`); };
+  const sw = S.shapiroWilk(d.a); near(sw.W, r.sw[0], 1e-9, 'Shapiro-Wilk W'); near(sw.p, r.sw[1], 1e-6, 'Shapiro-Wilk p');
+  near(S.shapiroWilk(d.x).p, r.sw2[1], 1e-6, 'Shapiro-Wilk p (n=40)');
+  const kw = S.kruskalWallis([d.a, d.b, d.c]); near(kw.H, r.kw[0], 1e-9, 'Kruskal-Wallis H'); near(kw.p, r.kw[1], 1e-9, 'Kruskal-Wallis p');
+  near(S.wilcoxon(d.pre, d.post).p, r.wil, 1e-9, 'Wilcoxon p');
+  const t = S.postHoc([d.a, d.b, d.c]);
+  [[0, 1], [0, 2], [1, 2]].forEach(([i, j], k) => near(t.find((o) => o.i === i && o.j === j).p, r.tuk[k], 1e-5, 'Tukey p'));
+  near(S.ptukey(3.5, 3, 20), r.ptk, 1e-6, 'ptukey');
+  const l = S.logistic(d.y, [d.x, d.x2]);
+  l.coef.forEach((c, k) => { near(c.b, r.lg[k], 1e-8, 'logística B'); near(c.se, r.lg[3 + k], 1e-8, 'logística EP'); });
+  near(l.p, r.lg[6], 1e-8, 'logística omnibus p');
+  near(S.cronbach(d.it).alpha, r.alpha, 1e-12, 'alfa de Cronbach');
+  console.log('ok — análises para teses');
+}
