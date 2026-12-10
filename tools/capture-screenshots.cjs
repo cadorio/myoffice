@@ -160,6 +160,16 @@ const { pathToFileURL } = require('node:url');
   // Bases de dados: o modelo de encomendas, com tabelas ligadas.
   await page.evaluate(() => MO.modules.db.newDoc('encomendas'));
   await capture('db', 'bases-de-dados.png');
+  // Estatística: inquérito de exemplo com descritivas, teste t e histograma.
+  await page.evaluate(() => { window.confirm = () => true; document.querySelector('.rail-btn[data-view="stats"]').click(); MO.modules.stats.newDoc('example'); });
+  for (const name of ['descriptives', 'indepTA', 'histogramA']) {
+    await page.evaluate((n) => { MO.modules.stats._debug.run[n](); }, name);
+    await page.click('dialog.st-dialog button[type=submit]');
+    await page.waitForSelector('dialog.st-dialog', { state: 'detached' });
+  }
+  await page.waitForTimeout(600);
+  await page.evaluate(() => { document.querySelector('.st-outpane').scrollTop = 0; });
+  await capture('stats', 'estatistica.png');
   await capture('assistant', 'assistente-ia.png');
   if (!(await page.locator('#view-assistant textarea[aria-label="Mensagem para o Assistente"]').count())) {
     throw new Error('A aplicação Assistente IA não foi inicializada.');

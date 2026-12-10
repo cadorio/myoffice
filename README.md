@@ -4,7 +4,7 @@
 
 **Suite de escritório para Windows, macOS e Linux: simples, privada e leve.**
 
-Dez programas independentes — **Texto, Folhas, Diapositivos, Desenho, Notas, Projetos, Imagem, PDF, Bases de dados e Assistente** — instalados de uma só vez. Os documentos ficam no seu computador: não é precisa conta, nuvem nem ligação à Internet. Abre e grava ficheiros do Word, Excel e PowerPoint, importa bases de dados do Access e trabalha diretamente em servidores MySQL, PostgreSQL e SQL Server. Tem um Assistente que funciona sem Internet e, se quiser, **IA online com créditos** que verifica o que responde.
+Onze programas independentes — **Texto, Folhas, Diapositivos, Desenho, Notas, Projetos, Imagem, PDF, Bases de dados, Estatística e Assistente** — instalados de uma só vez. Os documentos ficam no seu computador: não é precisa conta, nuvem nem ligação à Internet. Abre e grava ficheiros do Word, Excel e PowerPoint, importa bases de dados do Access e trabalha diretamente em servidores MySQL, PostgreSQL e SQL Server. Tem um Assistente que funciona sem Internet e, se quiser, **IA online com créditos** que verifica o que responde.
 
 > **Versão beta.** As versões publicadas são de teste (pre-release): estão completas, mas ainda não foram usadas por muitas pessoas. Reporte o que encontrar em [Issues](https://github.com/cadorio/myoffice/issues).
 
@@ -34,12 +34,12 @@ Gratuito e de código aberto. Somas SHA-256: [Windows](https://github.com/cadori
 
 | Versão | O que trouxe |
 | --- | --- |
+| **1.31** | Novo programa **Estatística**, ao estilo do SPSS: vista de dados e de variáveis, testes t, ANOVA, qui-quadrado, correlação, regressão e gráficos; abre e grava ficheiros `.sav` |
 | **1.30** | **Corretor ortográfico** em todos os sistemas e sem Internet, em 7 línguas (PT, BR, EN, ES, FR, DE, IT), com sugestões no botão direito e dicionário pessoal |
 | **1.29** | **Versões para macOS** (Apple Silicon e Intel, DMG) **e Linux** (AppImage e .deb), com atalho para cada programa |
 | **1.28** | As ferramentas passam a estar em cima por omissão; menu ⇆ para escolher em cima, à direita ou à esquerda. Corrigidas secções cortadas e o documento a saltar com as ferramentas em cima |
 | **1.27** | Design mais cuidado: listas pendentes e separadores próprios, página com sombra de papel, barra de aplicações com indicador discreto, foco visível e barras de deslocamento finas |
 | **1.26** | Assistente mais inteligente: empréstimos, juros, regra de três, conversões e datas; percebe erros de escrita. 20 funções novas nas Folhas (PROCX, ÍNDICE, CORRESP, DATADIF, ORDEM, datas, texto, PGTO) |
-| **1.25** | Abre ficheiros do LibreOffice (ODT, ODS, ODP), RTF e Markdown, modelos e ficheiros com macros do Office (DOTX, XLSM, POTX…), TSV, GIF e BMP; o Texto exporta Markdown |
 
 Todas as versões em [Releases](https://github.com/cadorio/myoffice/releases).
 
@@ -87,9 +87,10 @@ Tons calmos de verde e papel, com modo claro e escuro.
 | **Imagem** | Editar fotografias e imagens com camadas, ajustes, filtros, pincel, texto, recorte e remoção de fundo | `.moimg` · PNG · JPEG · WebP |
 | **PDF** | Ler, anotar, assinar, preencher formulários, numerar páginas, carimbar, juntar e organizar ficheiros PDF | PDF · TXT · PNG |
 | **Bases de dados** | Tabelas, formulários, consultas, relatórios e perguntas em português, como o Access; trabalha também diretamente em MySQL, PostgreSQL e SQL Server | `.modb` (SQLite) · XLSX · CSV · importa Access |
+| **Estatística** | Análise de dados como o SPSS: vista de dados e de variáveis (rótulos, valores, medida), descritivas, frequências, tabelas cruzadas com qui-quadrado, testes t, ANOVA, correlação, regressão, Mann-Whitney e gráficos | `.mostat` · abre e grava `.sav` (SPSS) · CSV · resultados em HTML |
 | **Assistente** | Guias passo a passo, contas (percentagens, IVA, datas), fórmulas, rascunhos de cartas e propostas e análise de textos e tabelas, sem Internet; IA online opcional com créditos | — |
 
-**Modelos prontos a usar** em Ficheiro › Novo de cada programa: relatório e ata de reunião (Texto), orçamento mensal e gestor de tarefas (Folhas), apresentação de projeto e de aula (Diapositivos), fluxograma, mapa mental, organograma, linha temporal e SWOT (Desenho), reuniões, estudos e projeto (Notas), projeto simples, lançamento de produto e evento (Projetos), publicação quadrada, banner e página A4 (Imagem), clientes, inventário e encomendas (Bases de dados).
+**Modelos prontos a usar** em Ficheiro › Novo de cada programa: relatório e ata de reunião (Texto), orçamento mensal e gestor de tarefas (Folhas), apresentação de projeto e de aula (Diapositivos), fluxograma, mapa mental, organograma, linha temporal e SWOT (Desenho), reuniões, estudos e projeto (Notas), projeto simples, lançamento de produto e evento (Projetos), publicação quadrada, banner e página A4 (Imagem), clientes, inventário e encomendas (Bases de dados), inquérito de exemplo (Estatística).
 
 ### Texto
 
@@ -243,6 +244,21 @@ Planeamento de projetos como o Microsoft Project, com o plano guardado num fiche
 - Calendário com ou sem fins de semana, anular e refazer, e exportação para CSV (abre no Excel e nas Folhas), SVG e PDF.
 - Modelos: projeto simples, lançamento de produto e evento.
 
+### Estatística
+
+Análise de dados ao estilo do IBM SPSS, sem Internet e sem licença à parte.
+
+![MyOffice Estatística](docs/screenshots/estatistica.png)
+
+- **Vista de dados**: uma linha por caso, uma coluna por variável. Escreva diretamente (as variáveis criam-se sozinhas), cole do Excel ou das Folhas (Ctrl+V), ou importe CSV e ficheiros **.sav do SPSS** (com e sem compressão).
+- **Vista de variáveis**: nome, tipo, casas decimais, rótulo, **rótulos dos valores** (1 = Masculino…), valores ausentes e medida (escala, ordinal, nominal). O botão **Rótulos** mostra «Feminino» em vez de 2.
+- **Analisar**: descritivas (média, desvio padrão, mediana, quartis, assimetria, curtose), frequências, **tabelas cruzadas com qui-quadrado** e V de Cramér, **teste t** (uma amostra, amostras independentes com Levene e Welch, emparelhadas), **ANOVA a um fator**, **correlação** de Pearson e Spearman, **regressão linear** simples e múltipla (R², ANOVA, coeficientes B e Beta) e **Mann-Whitney**.
+- Cada resultado traz uma frase em português a explicar o que significa (por exemplo, «diferença estatisticamente significativa, p < 0,05»).
+- **Gráficos**: histograma com curva normal, barras (contagens ou médias), dispersão com reta de regressão e caixa de bigodes por grupos.
+- **Transformar**: calcular variáveis com expressões (`(p1 + p2) / 2`, `MEDIA(p1; p2; p3)`) e recodificar em escalões (`0-17 = 1; 18-64 = 2`).
+- Exporta os resultados em HTML (ou PDF/impressão) e os dados para CSV e **.sav**, que abre no SPSS, PSPP, R e Python.
+- Os resultados foram verificados contra o SciPy.
+
 ### Imagem
 
 ![MyOffice Imagem](docs/screenshots/imagem.png)
@@ -259,7 +275,7 @@ Um editor de imagens simples, com o trabalho guardado num ficheiro `.moimg` que 
 
 ### Em todas as aplicações
 
-- **Programas independentes**: Texto, Folhas, Diapositivos, Desenho, Notas, Projetos, Imagem, PDF, Bases de dados e Assistente abrem cada um na sua janela, com o seu atalho no menu Iniciar e a sua entrada na barra de tarefas, como o Word e o Excel. Cada programa abre logo num documento em branco (os modelos e os recentes estão em Ficheiro › Novo) e não há menu principal. Fechar um programa não fecha os outros, e cada um recupera o seu próprio trabalho. Cada programa tem o seu ícone no ambiente de trabalho; abrir o `MyOffice.exe` sem escolher o programa abre o último usado.
+- **Programas independentes**: Texto, Folhas, Diapositivos, Desenho, Notas, Projetos, Imagem, PDF, Bases de dados, Estatística e Assistente abrem cada um na sua janela, com o seu atalho no menu Iniciar e a sua entrada na barra de tarefas, como o Word e o Excel. Cada programa abre logo num documento em branco (os modelos e os recentes estão em Ficheiro › Novo) e não há menu principal. Fechar um programa não fecha os outros, e cada um recupera o seu próprio trabalho. Cada programa tem o seu ícone no ambiente de trabalho; abrir o `MyOffice.exe` sem escolher o programa abre o último usado.
 - **Ferramentas** em cima por omissão, ou à direita ou à esquerda (botão ⇆), em secções. Ctrl+. esconde ou mostra o painel.
 - **Ctrl+K** abre a procura de comandos: escreva o que quer fazer.
 - Modo claro e escuro, que acompanha o sistema ou se escolhe na aplicação.
@@ -297,7 +313,7 @@ Cada versão traz três formatos. Escolha um:
 
 1. Descarregue o formato que quer na [página de versões](https://github.com/cadorio/myoffice/releases/latest).
 2. Abra o ficheiro e siga o assistente de instalação, em português; é mostrada a licença Apache 2.0 antes de instalar.
-3. **Escolha os programas**: o instalador mostra uma lista com os dez programas, todos marcados. Desmarque os que não quer; ficam sem atalho e não aparecem na aplicação. Para mudar a escolha, volte a executar o instalador (a escolha anterior vem preenchida).
+3. **Escolha os programas**: o instalador mostra uma lista com os onze programas, todos marcados. Desmarque os que não quer; ficam sem atalho e não aparecem na aplicação. Para mudar a escolha, volte a executar o instalador (a escolha anterior vem preenchida).
 4. **Aviso do Windows:** enquanto não houver assinatura digital, o SmartScreen mostra "O Windows protegeu o computador". Clique em **Mais informações** e depois em **Executar mesmo assim**.
 
 ### macOS
@@ -315,7 +331,7 @@ Cada versão traz três formatos. Escolha um:
 
 **Antivírus:** cada versão traz `SHA256SUMS.txt`. Confirme que o ficheiro descarregado é o original com `Get-FileHash .\MyOffice-Setup-1.29.0.exe` no PowerShell e compare o valor. Se o antivírus bloquear o MyOffice, é um falso positivo comum em programas novos sem assinatura; veja [docs/assinatura-windows.md](docs/assinatura-windows.md) para saber como o reportar.
 
-O instalador cria, no menu Iniciar (sem pasta) e no ambiente de trabalho, um atalho com ícone próprio para cada programa (MyOffice Texto, Folhas, Diapositivos, Desenho, Notas, Projetos, Imagem, PDF, Bases de dados e Assistente), cada um com a sua entrada na barra de tarefas. Não há menu inicial: abrir o `MyOffice.exe` diretamente (no ZIP portátil ou no MSI) abre o último programa usado. Os ficheiros `.modoc`, `.mosheet`, `.moslides`, `.modraw`, `.monotes`, `.moproj`, `.moimg` e `.modb` passam a abrir com o MyOffice; `.docx`, `.pptx` e `.pdf` ficam disponíveis em "Abrir com".
+O instalador cria, no menu Iniciar (sem pasta) e no ambiente de trabalho, um atalho com ícone próprio para cada programa (MyOffice Texto, Folhas, Diapositivos, Desenho, Notas, Projetos, Imagem, PDF, Bases de dados, Estatística e Assistente), cada um com a sua entrada na barra de tarefas. Não há menu inicial: abrir o `MyOffice.exe` diretamente (no ZIP portátil ou no MSI) abre o último programa usado. Os ficheiros `.modoc`, `.mosheet`, `.moslides`, `.modraw`, `.monotes`, `.moproj`, `.moimg`, `.modb` e `.mostat` passam a abrir com o MyOffice; `.docx`, `.pptx` e `.pdf` ficam disponíveis em "Abrir com".
 
 > Os requisitos de memória são objetivos e ainda não foram confirmados em computadores de diferentes idades.
 
@@ -355,7 +371,7 @@ As imagens WebP são convertidas para PNG, para poderem seguir em DOCX e PPTX. O
 
 Por omissão, o Assistente funciona inteiramente no computador, sem Internet, contas nem descarregamentos, e os documentos não saem da máquina. A IA online (mais abaixo) é opcional.
 
-- **Guias passo a passo** — pergunte "como unir células?", "como imprimo?" ou "como ativo o controlo de alterações?" e recebe os passos, com os nomes dos botões. Há guias para os dez programas, incluindo as Notas, o desenho à mão, a marca de água e a tabela dinâmica. Se a pergunta não tiver guia, procura na documentação ou sugere os temas mais parecidos, que se abrem com um clique.
+- **Guias passo a passo** — pergunte "como unir células?", "como imprimo?" ou "como ativo o controlo de alterações?" e recebe os passos, com os nomes dos botões. Há guias para os onze programas, incluindo as Notas, o desenho à mão, a marca de água e a tabela dinâmica. Se a pergunta não tiver guia, procura na documentação ou sugere os temas mais parecidos, que se abrem com um clique.
 - **Contas feitas na hora** — "15% de 230", "IVA de 100" (23 %), "tirar o IVA a 246 euros", "desconto de 20% em 50", "(250-30)/4", "dias entre 01/02/2026 e 15/03/2026", "média de 12, 15 e 18".
 - **Dinheiro, unidades e datas** — prestação de um empréstimo ("prestação de 150000 a 3,5% a 30 anos"), juros compostos ("1000 euros a 3% durante 5 anos"), regra de três ("se 3 custam 12 quanto custam 7"), conversões ("100 km em milhas", "30 graus em fahrenheit", "2 horas em minutos"), "daqui a 90 dias", "01/02/2026 mais 30 dias" e "que dia da semana é 25/12/2026".
 - **Percebe erros de escrita** — "como imprmir" ou "tabela dinamica" chegam ao guia certo. A resposta mostra também a fórmula equivalente para as Folhas.
@@ -385,6 +401,7 @@ Por omissão, o Assistente funciona inteiramente no computador, sem Internet, co
 | **Ctrl+Shift+E** | Exportar para PDF |
 | **Ctrl+roda do rato** | Zoom no Desenho |
 | **Tab / Ctrl+Enter** | Novo ramo / novo irmão num mapa mental (Desenho) |
+| **Enter / F2** | Editar a célula selecionada (Estatística) |
 
 ## Fórmulas
 
@@ -431,6 +448,7 @@ As datas escritas como `dd/mm/aaaa` entram nas contas: `=B2-A2` dá os dias entr
 - No Texto: referências cruzadas, bibliografia, formas soltas na página e comparar documentos. A marca de água não vai para o DOCX, e as caixas de destaque, legendas e letra capital vão como texto normal.
 - Na Imagem: seleções à mão (laço, varinha), clonar, abrir ficheiros PSD e camadas de ajuste; remover fundo só funciona com fundos de cor uniforme.
 - Nos Projetos: abrir ficheiros do Microsoft Project (.mpp), recursos com custos e cargas de trabalho, e dependências que não sejam "fim para início".
+- Na Estatística: modelos lineares gerais, regressão logística, análise fatorial, testes post hoc, filtros de casos, pesos e sintaxe do SPSS; ficheiros .zsav (compressão ZLIB) ainda não abrem.
 - Nas Notas: abrir ficheiros do OneNote, sincronizar entre computadores e gravar áudio. Os traços à mão não vão quando envia a página para o Texto.
 - Animações complexas e gráficos nativos do PowerPoint (os gráficos dos Diapositivos são imagens).
 - Do Access importam-se tabelas e dados; consultas, formulários, relatórios e macros não são convertidos, e ficheiros Access protegidos por palavra-passe não são suportados.
@@ -468,7 +486,7 @@ npm start          # abre a aplicação
 npm test           # testes do motor de fórmulas, do assistente, da IA online e do servidor de créditos, das licenças e das ligações a servidores
 MO_TEST_MYSQL=utilizador:senha@127.0.0.1:3306/base MO_TEST_PG=utilizador:senha@127.0.0.1:5432/base node test/dbserver-live.test.js   # testes com servidores reais (opcional)
 npm run server     # servidor de IA (contas e créditos); ver docs/ia-online.md
-npm run test:ui    # 57 testes da interface no browser: Texto, Folhas, Desenho, Notas, Projetos, Imagem, Bases de dados… (requer o Playwright)
+npm run test:ui    # 60 testes da interface no browser: Texto, Folhas, Desenho, Notas, Projetos, Imagem, Bases de dados… (requer o Playwright)
 npm run dist:win   # instaladores Windows na pasta dist/ (também dist:mac e dist:linux)
 npm run train:ai   # reconstrói o índice do Assistente depois de alterar este README
 npm run notices    # atualiza os avisos de licença de terceiros
@@ -502,6 +520,8 @@ server/gateway.js  Servidor de IA: contas, créditos, limites e fornecedores
   js/ink.js        Desenho à mão, partilhado pelo Desenho e pelas Notas
   js/pdf.js        PDF
   js/db.js         Bases de dados
+  js/stats.js      Estatística (interface)
+  js/statlib.js    Estatística: testes, distribuições e ficheiros .sav
   js/charts.js     Motor de gráficos (Folhas, Texto e Diapositivos)
   js/formula.js    Motor de fórmulas
   js/ooxml.js      Conversão DOCX, XLSX e PPTX

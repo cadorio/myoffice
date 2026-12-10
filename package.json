@@ -1,6 +1,6 @@
 {
   "name": "myoffice",
-  "version": "1.30.0",
+  "version": "1.31.0",
   "private": true,
   "description": "Suite de escritório local com texto, folhas de cálculo, apresentações, desenho vetorial e assistente independente.",
   "main": "main.js",
@@ -12,7 +12,7 @@
   "license": "Apache-2.0",
   "scripts": {
     "start": "electron .",
-    "test": "node test/formula.test.js && node test/assistant.test.js && node test/ai-online.test.js && node test/license.test.js && node test/dbserver.test.js && node test/spell.test.js",
+    "test": "node test/formula.test.js && node test/assistant.test.js && node test/ai-online.test.js && node test/license.test.js && node test/dbserver.test.js && node test/spell.test.js && node test/stats.test.js",
     "dist": "electron-builder --publish never",
     "dist:win": "electron-builder --win --publish never",
     "notices": "node tools/notices.js",
@@ -122,6 +122,12 @@
         "ext": "modb",
         "name": "Base de dados MyOffice",
         "description": "Base de dados MyOffice (tabelas, formulários e consultas)",
+        "role": "Editor"
+      },
+      {
+        "ext": "mostat",
+        "name": "Análise estatística MyOffice",
+        "description": "Dados e resultados do MyOffice Estatística",
         "role": "Editor"
       }
     ],
