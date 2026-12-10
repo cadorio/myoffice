@@ -215,18 +215,8 @@ function buildMenu() {
     {
       label: 'Ver',
       submenu: [
-        ...(isInstalled('writer') ? [{ label: 'Texto', accelerator: 'CmdOrCtrl+1', click: () => openApp('writer') }] : []),
-        ...(isInstalled('sheets') ? [{ label: 'Folhas', accelerator: 'CmdOrCtrl+2', click: () => openApp('sheets') }] : []),
-        ...(isInstalled('slides') ? [{ label: 'Diapositivos', accelerator: 'CmdOrCtrl+3', click: () => openApp('slides') }] : []),
-        ...(isInstalled('draw') ? [{ label: 'Desenho', accelerator: 'CmdOrCtrl+4', click: () => openApp('draw') }] : []),
-        ...(isInstalled('notes') ? [{ label: 'Notas', accelerator: 'CmdOrCtrl+5', click: () => openApp('notes') }] : []),
-        ...(isInstalled('projects') ? [{ label: 'Projetos', accelerator: 'CmdOrCtrl+6', click: () => openApp('projects') }] : []),
-        ...(isInstalled('image') ? [{ label: 'Imagem', click: () => openApp('image') }] : []),
-        ...(isInstalled('pdf') ? [{ label: 'PDF', accelerator: 'CmdOrCtrl+7', click: () => openApp('pdf') }] : []),
-        ...(isInstalled('db') ? [{ label: 'Bases de dados', accelerator: 'CmdOrCtrl+8', click: () => openApp('db') }] : []),
-        ...(isInstalled('stats') ? [{ label: 'Estatística', accelerator: 'CmdOrCtrl+0', click: () => openApp('stats') }] : []),
-        ...(isInstalled('assistant') ? [{ label: 'Assistente', accelerator: 'CmdOrCtrl+9', click: () => openApp('assistant') }] : []),
-        { type: 'separator' },
+        // Cada programa é independente: o menu Ver não abre os outros programas (abrem-se pelos
+        // seus próprios atalhos, no menu Iniciar, no Launchpad ou no menu de aplicações).
         { role: 'zoomIn', label: 'Aumentar zoom' },
         { role: 'zoomOut', label: 'Diminuir zoom' },
         { role: 'resetZoom', label: 'Zoom normal', accelerator: 'CmdOrCtrl+Alt+0' },
@@ -648,6 +638,7 @@ function setupLaunchers() {
   if (process.platform === 'darwin' && app.dock) {
     app.dock.setMenu(Menu.buildFromTemplate(ids.map((id) => ({ label: APP_TITLE[id], click: () => openApp(id) }))));
   }
+  if (process.platform === 'darwin' && app.isPackaged) setupMacLaunchers(ids);
   if (process.platform !== 'linux' || !app.isPackaged) return;
   try {
     // AppImage: o executável real é o próprio ficheiro .AppImage.
@@ -666,6 +657,59 @@ function setupLaunchers() {
       if (fsSync.existsSync(src)) fsSync.copyFileSync(src, path.join(iconDir, icon + '.png'));
       const body = ['[Desktop Entry]', 'Type=Application', `Name=MyOffice ${DESKTOP_NAME[id]}`, `Comment=${APP_TITLE[id]}`, `Exec=${quote(exec)} --${id} %F`, `Icon=${icon}`, 'Terminal=false', 'Categories=Office;', `StartupWMClass=MyOffice`, DESKTOP_MIME[id] ? `MimeType=${DESKTOP_MIME[id]}` : null, ''].filter((l) => l !== null).join('\n');
       if (!fsSync.existsSync(file) || fsSync.readFileSync(file, 'utf8') !== body) fsSync.writeFileSync(file, body, { mode: 0o644 });
+    }
+  } catch { /* sem atalhos: a aplicação continua a funcionar */ }
+}
+
+// macOS: uma pequena aplicação por programa em ~/Applications/MyOffice («MyOffice Folhas.app»…),
+// com o seu ícone, para aparecer no Launchpad, no Spotlight e poder ser posta na Dock. Cada uma
+// arranca o MyOffice com --<programa>; se já estiver aberto, o pedido passa para a janela existente.
+function macIcns(png) {
+  // Formato ICNS mínimo: um único ícone PNG de 256×256 (tipo 'ic08').
+  const head = Buffer.alloc(8);
+  head.write('ic08', 0, 'ascii');
+  head.writeUInt32BE(png.length + 8, 4);
+  const top = Buffer.alloc(8);
+  top.write('icns', 0, 'ascii');
+  top.writeUInt32BE(png.length + 16, 4);
+  return Buffer.concat([top, head, png]);
+}
+
+function setupMacLaunchers(ids) {
+  try {
+    const root = path.join(app.getPath('home'), 'Applications', 'MyOffice');
+    const appBundle = path.resolve(process.execPath, '..', '..', '..'); // …/MyOffice.app
+    const xml = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const sh = (t) => "'" + t.replace(/'/g, "'\\''") + "'";
+    for (const id of Object.keys(DESKTOP_NAME)) {
+      const name = `MyOffice ${DESKTOP_NAME[id]}`;
+      const bundle = path.join(root, name + '.app');
+      if (!ids.includes(id)) { fsSync.rmSync(bundle, { recursive: true, force: true }); continue; }
+      const contents = path.join(bundle, 'Contents');
+      // «open -n» arranca uma nova instância do MyOffice.app (com a sua própria Dock); se já houver
+      // uma aberta, essa nova instância passa o pedido à existente e fecha-se logo.
+      const script = `#!/bin/sh\nexec /usr/bin/open -n -a ${sh(appBundle)} --args --${id} "$@"\n`;
+      const scriptFile = path.join(contents, 'MacOS', 'launcher');
+      // Só se reescreve quando muda (por exemplo, a aplicação foi movida para outra pasta).
+      if (fsSync.existsSync(scriptFile) && fsSync.readFileSync(scriptFile, 'utf8') === script) continue;
+      fsSync.mkdirSync(path.join(contents, 'MacOS'), { recursive: true });
+      fsSync.mkdirSync(path.join(contents, 'Resources'), { recursive: true });
+      const plist = ['<?xml version="1.0" encoding="UTF-8"?>',
+        '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">',
+        '<plist version="1.0"><dict>',
+        `<key>CFBundleName</key><string>${xml(name)}</string>`,
+        `<key>CFBundleDisplayName</key><string>${xml(name)}</string>`,
+        `<key>CFBundleIdentifier</key><string>com.github.cadorio.myoffice.${id}</string>`,
+        '<key>CFBundleExecutable</key><string>launcher</string>',
+        '<key>CFBundleIconFile</key><string>icon</string>',
+        '<key>CFBundlePackageType</key><string>APPL</string>',
+        `<key>CFBundleShortVersionString</key><string>${xml(app.getVersion())}</string>`,
+        '<key>LSUIElement</key><true/>',
+        '</dict></plist>', ''].join('\n');
+      fsSync.writeFileSync(path.join(contents, 'Info.plist'), plist);
+      const png = path.join(process.resourcesPath, 'icons', id + '.png');
+      if (fsSync.existsSync(png)) fsSync.writeFileSync(path.join(contents, 'Resources', 'icon.icns'), macIcns(fsSync.readFileSync(png)));
+      fsSync.writeFileSync(scriptFile, script, { mode: 0o755 });
     }
   } catch { /* sem atalhos: a aplicação continua a funcionar */ }
 }

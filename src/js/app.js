@@ -695,7 +695,7 @@
     ];
     for (const [label, action] of actions) out.push({ label, hint: 'Ficheiro', run: () => run(action) });
     for (const [label, id] of [['Abrir Texto', 'writer'], ['Abrir Folhas', 'sheets'], ['Abrir Diapositivos', 'slides'], ['Abrir Desenho', 'draw'], ['Abrir Notas', 'notes'], ['Abrir Projetos', 'projects'], ['Abrir Imagem', 'image'], ['Abrir PDF', 'pdf'], ['Abrir Bases de dados', 'db'], ['Abrir Estatística', 'stats'], ['Abrir Assistente', 'assistant']]) {
-      if (id === current) continue;
+      if (id === current || SOLO) continue; // na aplicação instalada cada programa é independente
       out.push({ label, hint: 'Aplicações', run: () => show(id) });
     }
     if (!api && !matchMedia('(display-mode: standalone)').matches) out.push({ label: 'Instalar o MyOffice neste computador', hint: 'Aplicação', run: () => MO.installWebApp() });
