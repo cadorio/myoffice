@@ -95,4 +95,44 @@ function createManager(userDir) {
   };
 }
 
-module.exports = { createManager, LANGS };
+// O Hunspell corre numa thread própria: carregar um dicionário (≈0,5 s) e procurar sugestões
+// nunca bloqueia as janelas.
+const { Worker, isMainThread, parentPort, workerData } = require('worker_threads');
+
+function createThreaded(userDir) {
+  let worker = null;
+  let seq = 0;
+  const waiting = new Map();
+  function call(method, args) {
+    if (!worker) {
+      worker = new Worker(__filename, { workerData: { userDir } });
+      worker.unref();
+      worker.on('message', ({ id, ok, value, error }) => {
+        const w = waiting.get(id); if (!w) return;
+        waiting.delete(id);
+        if (ok) w.resolve(value); else w.reject(new Error(error));
+      });
+      const fail = (e) => { for (const w of waiting.values()) w.reject(e instanceof Error ? e : new Error('Corretor indisponível')); waiting.clear(); worker = null; };
+      worker.on('error', fail);
+      worker.on('exit', () => fail(new Error('Corretor indisponível')));
+    }
+    return new Promise((resolve, reject) => { const id = ++seq; waiting.set(id, { resolve, reject }); worker.postMessage({ id, method, args }); });
+  }
+  return {
+    languages: () => Object.entries(LANGS).map(([id, l]) => ({ id, name: l.name })),
+    check: (lang, words) => call('check', [lang, words]),
+    suggest: (lang, word) => call('suggest', [lang, word]),
+    addWord: (word) => call('addWord', [word]),
+    close: () => { if (worker) worker.terminate(); }
+  };
+}
+
+if (!isMainThread && workerData && 'userDir' in workerData) {
+  const m = createManager(workerData.userDir);
+  parentPort.on('message', async ({ id, method, args }) => {
+    try { parentPort.postMessage({ id, ok: true, value: await m[method](...args) }); }
+    catch (e) { parentPort.postMessage({ id, ok: false, error: e && e.message ? e.message : String(e) }); }
+  });
+}
+
+module.exports = { createManager, createThreaded, LANGS };

@@ -5,6 +5,25 @@
   MO.modules = {};
 
   // Cria um elemento: h('button', { class: 'x', onclick: fn }, 'texto', outroElemento)
+  // Carrega scripts só quando são precisos (bibliotecas grandes: PDF, SQLite, Access, avisos de licença).
+  // Cada ficheiro é carregado uma vez; a ordem da lista é respeitada.
+  const loaded = new Map();
+  function loadScript(src) {
+    if (!loaded.has(src)) {
+      loaded.set(src, new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = src;
+        s.onload = () => resolve();
+        s.onerror = () => { loaded.delete(src); reject(new Error('Não foi possível carregar ' + src)); };
+        document.head.append(s);
+      }));
+    }
+    return loaded.get(src);
+  }
+  MO.loadScripts = async function (list) {
+    for (const src of list) await loadScript(src);
+  };
+
   MO.h = function (tag, attrs, ...kids) {
     const el = document.createElement(tag);
     if (attrs) {

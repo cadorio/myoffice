@@ -1112,6 +1112,8 @@ const cellText = (page, a) =>
     await page.click('#rail [data-view="pdf"]');
     assert.equal(await page.isVisible('.pdf-empty'), true);
     await page.evaluate(async () => {
+      // As bibliotecas de PDF só carregam quando são precisas; o teste usa-as para criar o ficheiro.
+      await MO.loadScripts(['vendor/pdf-lib.js', 'vendor/pdf.worker.js', 'vendor/pdf.js']);
       const { PDFDocument, StandardFonts } = PDFLib;
       const d = await PDFDocument.create();
       const f = await d.embedFont(StandardFonts.Helvetica);
@@ -1177,6 +1179,8 @@ const cellText = (page, a) =>
     await page.click('#rail [data-view="pdf"]');
     // PDF com um formulário (campo de texto e caixa).
     await page.evaluate(async () => {
+      // As bibliotecas de PDF só carregam quando são precisas; o teste usa-as para criar o ficheiro.
+      await MO.loadScripts(['vendor/pdf-lib.js', 'vendor/pdf.worker.js', 'vendor/pdf.js']);
       const { PDFDocument } = PDFLib;
       const d = await PDFDocument.create();
       const pg = d.addPage([595, 842]);
