@@ -215,18 +215,8 @@ function buildMenu() {
     {
       label: 'Ver',
       submenu: [
-        ...(isInstalled('writer') ? [{ label: 'Texto', accelerator: 'CmdOrCtrl+1', click: () => openApp('writer') }] : []),
-        ...(isInstalled('sheets') ? [{ label: 'Folhas', accelerator: 'CmdOrCtrl+2', click: () => openApp('sheets') }] : []),
-        ...(isInstalled('slides') ? [{ label: 'Diapositivos', accelerator: 'CmdOrCtrl+3', click: () => openApp('slides') }] : []),
-        ...(isInstalled('draw') ? [{ label: 'Desenho', accelerator: 'CmdOrCtrl+4', click: () => openApp('draw') }] : []),
-        ...(isInstalled('notes') ? [{ label: 'Notas', accelerator: 'CmdOrCtrl+5', click: () => openApp('notes') }] : []),
-        ...(isInstalled('projects') ? [{ label: 'Projetos', accelerator: 'CmdOrCtrl+6', click: () => openApp('projects') }] : []),
-        ...(isInstalled('image') ? [{ label: 'Imagem', click: () => openApp('image') }] : []),
-        ...(isInstalled('pdf') ? [{ label: 'PDF', accelerator: 'CmdOrCtrl+7', click: () => openApp('pdf') }] : []),
-        ...(isInstalled('db') ? [{ label: 'Bases de dados', accelerator: 'CmdOrCtrl+8', click: () => openApp('db') }] : []),
-        ...(isInstalled('stats') ? [{ label: 'Estatística', accelerator: 'CmdOrCtrl+0', click: () => openApp('stats') }] : []),
-        ...(isInstalled('assistant') ? [{ label: 'Assistente', accelerator: 'CmdOrCtrl+9', click: () => openApp('assistant') }] : []),
-        { type: 'separator' },
+        // Cada programa é independente: o menu Ver não abre os outros programas (abrem-se pelos
+        // seus próprios atalhos, no menu Iniciar, no Launchpad ou no menu de aplicações).
         { role: 'zoomIn', label: 'Aumentar zoom' },
         { role: 'zoomOut', label: 'Diminuir zoom' },
         { role: 'resetZoom', label: 'Zoom normal', accelerator: 'CmdOrCtrl+Alt+0' },

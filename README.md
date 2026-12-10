@@ -37,7 +37,7 @@ Gratuito e de código aberto. Somas SHA-256: [Windows](https://github.com/cadori
 
 | Versão | O que trouxe |
 | --- | --- |
-| **1.37** | **Atalhos no macOS**: cada programa tem a sua aplicação («MyOffice Folhas», «MyOffice Texto»…) com o seu ícone em ~/Applications/MyOffice, no Launchpad e no Spotlight, como os atalhos do Windows e do Linux |
+| **1.37** | **Programas separados**: cada janela mostra só o seu programa, sem atalhos para os outros no menu Ver nem na procura de comandos. **Atalhos no macOS**: cada programa tem a sua aplicação («MyOffice Folhas», «MyOffice Texto»…) com o seu ícone em ~/Applications/MyOffice, no Launchpad e no Spotlight, como os atalhos do Windows e do Linux |
 | **1.36** | **Mais rápido**: PROCV, CORRESP e PROCX com índice (500 procuras em 20 000 linhas passam de 7,7 s para 0,14 s), intervalos e endereços guardados em cache, recálculo de folhas grandes até 2× mais rápido e menos trabalho de layout ao editar |
 | **1.35** | **Compatibilidade com o Office**: mais 75 funções do Excel (SE.S, TEXTO, SUBTOTAL, FIMMÊS, DESLOCAMENTO, INDIRETO, TIR…), colunas inteiras (`A:A`), tabelas do Excel, nomes definidos e fórmulas arrastadas; no Word, caixas de texto, equações, notas de fim e tabelas dentro de tabelas; no PowerPoint, gráficos, SmartArt e formas agrupadas |
 | **1.34** | **Estatística para teses**: regressão logística, testes post hoc da ANOVA (Tukey e Bonferroni), alfa de Cronbach, teste de normalidade (Shapiro-Wilk), Kruskal-Wallis e Wilcoxon — resultados conferidos com o SciPy e o statsmodels |
@@ -282,7 +282,7 @@ Um editor de imagens simples, com o trabalho guardado num ficheiro `.moimg` que 
 
 ### Em todas as aplicações
 
-- **Programas independentes**: Texto, Folhas, Diapositivos, Desenho, Notas, Projetos, Imagem, PDF, Bases de dados, Estatística e Assistente abrem cada um na sua janela, com o seu atalho no menu Iniciar e a sua entrada na barra de tarefas, como o Word e o Excel. Cada programa abre logo num documento em branco (os modelos e os recentes estão em Ficheiro › Novo) e não há menu principal. Fechar um programa não fecha os outros, e cada um recupera o seu próprio trabalho. Cada programa tem o seu ícone no ambiente de trabalho; abrir o `MyOffice.exe` sem escolher o programa abre o último usado.
+- **Programas independentes**: Texto, Folhas, Diapositivos, Desenho, Notas, Projetos, Imagem, PDF, Bases de dados, Estatística e Assistente abrem cada um na sua janela, com o seu atalho no menu Iniciar e a sua entrada na barra de tarefas, como o Word e o Excel. Cada programa abre logo num documento em branco (os modelos e os recentes estão em Ficheiro › Novo) e não há menu principal. Fechar um programa não fecha os outros, e cada um recupera o seu próprio trabalho. Dentro de cada programa não há atalhos para os outros: nem barra lateral, nem lista de aplicações no menu Ver ou na procura de comandos (desde a 1.37). Cada programa tem o seu ícone no ambiente de trabalho; abrir o `MyOffice.exe` sem escolher o programa abre o último usado.
 - **Ferramentas** em cima por omissão, ou à direita ou à esquerda (botão ⇆), em secções. Ctrl+. esconde ou mostra o painel.
 - **Ctrl+K** abre a procura de comandos: escreva o que quer fazer.
 - Modo claro e escuro, que acompanha o sistema ou se escolhe na aplicação.
@@ -329,7 +329,7 @@ Cada versão traz três formatos. Escolha um:
 2. Abra o `.dmg` e arraste o **MyOffice** para a pasta **Aplicações**.
 3. **Na primeira vez:** como a aplicação ainda não tem certificado da Apple, o macOS bloqueia-a. Clique com o **botão direito** no MyOffice › **Abrir** › **Abrir**. Se o macOS não deixar, vá a Definições do Sistema › Privacidade e segurança › **Abrir mesmo assim**.
 4. Na primeira abertura, o MyOffice cria em `~/Applications/MyOffice` uma aplicação para cada programa (**MyOffice Texto**, **MyOffice Folhas**, …), cada uma com o seu ícone. Encontra-as no **Launchpad** e no **Spotlight**, e pode arrastá-las para a **Dock**. Se o MyOffice já estiver aberto, o programa abre-se na janela existente. Desde a versão 1.37.
-5. Também pode abrir cada programa pelo menu da Dock (botão direito no ícone do MyOffice) ou pelo menu da barra superior (Cmd+1 a Cmd+9).
+5. Também pode abrir cada programa pelo menu da Dock (botão direito no ícone do MyOffice).
 
 ### Chromebook e Chrome (versão web)
 
