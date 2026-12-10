@@ -35,6 +35,7 @@ Gratuito e de código aberto. Somas SHA-256: [Windows](https://github.com/cadori
 
 | Versão | O que trouxe |
 | --- | --- |
+| **1.34** | **Estatística para teses**: regressão logística, testes post hoc da ANOVA (Tukey e Bonferroni), alfa de Cronbach, teste de normalidade (Shapiro-Wilk), Kruskal-Wallis e Wilcoxon — resultados conferidos com o SciPy e o statsmodels |
 | **1.33** | **Versão para Chromebook e Chrome**: aplicação web instalável que funciona sem Internet, guarda no próprio ficheiro e abre ficheiros com duplo clique no ChromeOS |
 | **1.32** | **Mais leve e mais rápido**: cada programa abre em cerca de metade do tempo e usa 3× menos memória (só prepara o próprio programa; o leitor de PDF e o SQLite só carregam quando são precisos), instalação mais pequena e corretor ortográfico numa thread própria |
 | **1.31** | Novo programa **Estatística**, ao estilo do SPSS: vista de dados e de variáveis, testes t, ANOVA, qui-quadrado, correlação, regressão e gráficos; abre e grava ficheiros `.sav` |
@@ -88,7 +89,7 @@ Tons calmos de verde e papel, com modo claro e escuro.
 | **Imagem** | Editar fotografias e imagens com camadas, ajustes, filtros, pincel, texto, recorte e remoção de fundo | `.moimg` · PNG · JPEG · WebP |
 | **PDF** | Ler, anotar, assinar, preencher formulários, numerar páginas, carimbar, juntar e organizar ficheiros PDF | PDF · TXT · PNG |
 | **Bases de dados** | Tabelas, formulários, consultas, relatórios e perguntas em português, como o Access; trabalha também diretamente em MySQL, PostgreSQL e SQL Server | `.modb` (SQLite) · XLSX · CSV · importa Access |
-| **Estatística** | Análise de dados como o SPSS: vista de dados e de variáveis (rótulos, valores, medida), descritivas, frequências, tabelas cruzadas com qui-quadrado, testes t, ANOVA, correlação, regressão, Mann-Whitney e gráficos | `.mostat` · abre e grava `.sav` (SPSS) · CSV · resultados em HTML |
+| **Estatística** | Análise de dados como o SPSS: vista de dados e de variáveis (rótulos, valores, medida), descritivas, frequências, tabelas cruzadas com qui-quadrado, testes t, ANOVA, correlação, regressão linear e logística, post hoc, alfa de Cronbach, normalidade, testes não paramétricos e gráficos | `.mostat` · abre e grava `.sav` (SPSS) · CSV · resultados em HTML |
 | **Assistente** | Guias passo a passo, contas (percentagens, IVA, datas), fórmulas, rascunhos de cartas e propostas e análise de textos e tabelas, sem Internet; IA online opcional com créditos | — |
 
 **Modelos prontos a usar** em Ficheiro › Novo de cada programa: relatório e ata de reunião (Texto), orçamento mensal e gestor de tarefas (Folhas), apresentação de projeto e de aula (Diapositivos), fluxograma, mapa mental, organograma, linha temporal e SWOT (Desenho), reuniões, estudos e projeto (Notas), projeto simples, lançamento de produto e evento (Projetos), publicação quadrada, banner e página A4 (Imagem), clientes, inventário e encomendas (Bases de dados), inquérito de exemplo (Estatística).
@@ -253,7 +254,7 @@ Análise de dados ao estilo do IBM SPSS, sem Internet e sem licença à parte.
 
 - **Vista de dados**: uma linha por caso, uma coluna por variável. Escreva diretamente (as variáveis criam-se sozinhas), cole do Excel ou das Folhas (Ctrl+V), ou importe CSV e ficheiros **.sav do SPSS** (com e sem compressão).
 - **Vista de variáveis**: nome, tipo, casas decimais, rótulo, **rótulos dos valores** (1 = Masculino…), valores ausentes e medida (escala, ordinal, nominal). O botão **Rótulos** mostra «Feminino» em vez de 2.
-- **Analisar**: descritivas (média, desvio padrão, mediana, quartis, assimetria, curtose), frequências, **tabelas cruzadas com qui-quadrado** e V de Cramér, **teste t** (uma amostra, amostras independentes com Levene e Welch, emparelhadas), **ANOVA a um fator**, **correlação** de Pearson e Spearman, **regressão linear** simples e múltipla (R², ANOVA, coeficientes B e Beta) e **Mann-Whitney**.
+- **Analisar**: descritivas (média, desvio padrão, mediana, quartis, assimetria, curtose), frequências, **tabelas cruzadas com qui-quadrado** e V de Cramér, **teste t** (uma amostra, amostras independentes com Levene e Welch, emparelhadas), **ANOVA a um fator** com comparações múltiplas (**Tukey HSD** e **Bonferroni**), **correlação** de Pearson e Spearman, **regressão linear** simples e múltipla (R², ANOVA, coeficientes B e Beta), **regressão logística binária** (Wald, Exp(B) com IC 95%, R² de Cox e Snell e de Nagelkerke, tabela de classificação), **teste de normalidade** de Shapiro-Wilk, **fiabilidade** (alfa de Cronbach, correlação item-total, alfa sem o item) e testes não paramétricos: **Mann-Whitney**, **Kruskal-Wallis** e **Wilcoxon**.
 - Cada resultado traz uma frase em português a explicar o que significa (por exemplo, «diferença estatisticamente significativa, p < 0,05»).
 - **Gráficos**: histograma com curva normal, barras (contagens ou médias), dispersão com reta de regressão e caixa de bigodes por grupos.
 - **Transformar**: calcular variáveis com expressões (`(p1 + p2) / 2`, `MEDIA(p1; p2; p3)`) e recodificar em escalões (`0-17 = 1; 18-64 = 2`).
@@ -463,7 +464,7 @@ As datas escritas como `dd/mm/aaaa` entram nas contas: `=B2-A2` dá os dias entr
 - No Texto: referências cruzadas, bibliografia, formas soltas na página e comparar documentos. A marca de água não vai para o DOCX, e as caixas de destaque, legendas e letra capital vão como texto normal.
 - Na Imagem: seleções à mão (laço, varinha), clonar, abrir ficheiros PSD e camadas de ajuste; remover fundo só funciona com fundos de cor uniforme.
 - Nos Projetos: abrir ficheiros do Microsoft Project (.mpp), recursos com custos e cargas de trabalho, e dependências que não sejam "fim para início".
-- Na Estatística: modelos lineares gerais, regressão logística, análise fatorial, testes post hoc, filtros de casos, pesos e sintaxe do SPSS; ficheiros .zsav (compressão ZLIB) ainda não abrem.
+- Na Estatística: modelos lineares gerais, regressão logística multinomial, análise fatorial, filtros de casos, pesos e sintaxe do SPSS; ficheiros .zsav (compressão ZLIB) ainda não abrem.
 - Nas Notas: abrir ficheiros do OneNote, sincronizar entre computadores e gravar áudio. Os traços à mão não vão quando envia a página para o Texto.
 - Animações complexas e gráficos nativos do PowerPoint (os gráficos dos Diapositivos são imagens).
 - Do Access importam-se tabelas e dados; consultas, formulários, relatórios e macros não são convertidos, e ficheiros Access protegidos por palavra-passe não são suportados.

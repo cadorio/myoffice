@@ -1588,14 +1588,16 @@ const cellText = (page, a) =>
     assert.equal(await page.textContent('#view-stats td[data-r="0"][data-c="1"]'), 'Masculino');
     // Todas as análises correm com os dados de exemplo.
     await page.evaluate(() => MO.modules.stats.newDoc('example'));
-    for (const name of ['frequenciesA', 'crosstabA', 'oneT', 'indepTA', 'pairedTA', 'anovaA', 'correlationA', 'regressionA', 'mannWhitneyA', 'histogramA', 'barA', 'scatterA', 'boxA']) {
+    for (const name of ['frequenciesA', 'crosstabA', 'oneT', 'indepTA', 'pairedTA', 'anovaA', 'correlationA', 'regressionA', 'mannWhitneyA', 'normalityA', 'cronbachA', 'kruskalA', 'wilcoxonA', 'logisticA', 'histogramA', 'barA', 'scatterA', 'boxA']) {
       await page.evaluate((n) => { MO.modules.stats._debug.run[n](); }, name);
       await page.waitForSelector('dialog.st-dialog');
       await page.click('dialog.st-dialog button[type=submit]');
       await page.waitForSelector('dialog.st-dialog', { state: 'detached' });
     }
-    await page.waitForFunction(() => document.querySelectorAll('#view-stats .st-block').length === 13);
-    assert.equal(await page.locator('#view-stats .st-svg').count(), 7);
+    await page.waitForFunction(() => document.querySelectorAll('#view-stats .st-block').length === 18);
+    assert.equal(await page.locator('#view-stats .st-svg').count(), 10);
+    const out = await page.textContent('#view-stats .st-output');
+    for (const t of ['Tukey HSD', 'Shapiro-Wilk', 'Alfa de Cronbach', 'H de Kruskal-Wallis', 'Postos negativos', 'R² de Nagelkerke']) assert.ok(out.includes(t), t);
   });
 
   await test('Versão web (Chromebook): abre e guarda no próprio ficheiro', page, async () => {
