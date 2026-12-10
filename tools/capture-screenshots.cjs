@@ -163,10 +163,12 @@ const { pathToFileURL } = require('node:url');
   // Bases de dados: o modelo de encomendas, com tabelas ligadas.
   await page.evaluate(() => MO.modules.db.newDoc('encomendas'));
   await capture('db', 'bases-de-dados.png');
-  // Estatística: inquérito de exemplo com descritivas, teste t e histograma.
+  // Estatística: inquérito de exemplo com fiabilidade (alfa de Cronbach) e ANOVA com Tukey.
   await page.evaluate(() => { window.confirm = () => true; document.querySelector('.rail-btn[data-view="stats"]').click(); MO.modules.stats.newDoc('example'); });
-  for (const name of ['descriptives', 'indepTA', 'histogramA']) {
+  for (const name of ['cronbachA', 'anovaA']) {
     await page.evaluate((n) => { MO.modules.stats._debug.run[n](); }, name);
+    // Na fiabilidade fica de fora o item invertido (como depois de ler o aviso), para mostrar um alfa típico.
+    if (name === 'cronbachA') await page.evaluate(() => { for (const l of document.querySelectorAll('dialog.st-dialog .st-varitem')) if (/invertido/.test(l.textContent)) l.querySelector('input').checked = false; });
     await page.click('dialog.st-dialog button[type=submit]');
     await page.waitForSelector('dialog.st-dialog', { state: 'detached' });
   }
