@@ -1628,6 +1628,44 @@ const cellText = (page, a) =>
     await ctx2.close();
   });
 
+  await test('Documento protegido por palavra-passe: cifra ao guardar e pede a palavra-passe ao abrir', page, async () => {
+    const ctx2 = await browser.newContext();
+    const p2 = await ctx2.newPage();
+    await p2.addInitScript(() => {
+      window.__writes = []; window.__next = JSON.stringify({ format: 'myoffice-doc', version: 1, html: '<p>Segredo de empresa</p>' });
+      const handle = (name, text) => ({ name, getFile: async () => new File([text], name), createWritable: async () => ({ write: async (c) => window.__writes.push(String(c)), close: async () => {} }) });
+      window.showOpenFilePicker = async () => [handle('Contrato.modoc', window.__next)];
+      window.showSaveFilePicker = async (o) => handle(o.suggestedName, '');
+    });
+    await p2.goto(APP);
+    await p2.evaluate(() => { window.confirm = () => true; document.querySelector('[data-view="writer"]').click(); });
+    await p2.keyboard.press('Control+o');
+    await p2.waitForFunction(() => document.querySelector('#view-writer .page').textContent.includes('Segredo de empresa'));
+    const fill = async (values) => {
+      await p2.waitForSelector('dialog.mo-dialog input[type="password"]');
+      const inputs = await p2.$$('dialog.mo-dialog input[type="password"]');
+      for (let i = 0; i < values.length; i++) await inputs[i].fill(values[i]);
+      await p2.click('dialog.mo-dialog button[type="submit"]');
+    };
+    await p2.evaluate(() => document.querySelector('[data-action="protect"]').click());
+    await fill(['curta', 'curta']); // fraca: o diálogo volta a aparecer
+    await fill(['Cofre-forte-2026', 'Cofre-forte-2026']);
+    await p2.waitForFunction(() => window.__writes.length === 1, null, { timeout: 20000 });
+    const saved = await p2.evaluate(() => window.__writes[0]);
+    assert.ok(saved.includes('myoffice-encrypted') && !saved.includes('Segredo'), 'o ficheiro gravado tem de estar cifrado');
+    // Voltar a abrir: palavra-passe errada, depois a certa.
+    await p2.evaluate((text) => { window.__next = text; MO.modules.writer.newDoc(); }, saved);
+    await p2.keyboard.press('Control+o');
+    await fill(['errada-123']);
+    await fill(['Cofre-forte-2026']);
+    await p2.waitForFunction(() => document.querySelector('#view-writer .page').textContent.includes('Segredo de empresa'), null, { timeout: 20000 });
+    // Guardar de novo mantém a proteção.
+    await p2.keyboard.press('Control+s');
+    await p2.waitForFunction(() => window.__writes.length === 2, null, { timeout: 20000 });
+    assert.ok(await p2.evaluate(() => window.__writes[1].includes('myoffice-encrypted') && !window.__writes[1].includes('Segredo')));
+    await ctx2.close();
+  });
+
   await test('Sem erros na consola da página', page, async () => {
     assert.deepEqual(errors, []);
   });
