@@ -37,6 +37,7 @@ Gratuito e de código aberto. Somas SHA-256: [Windows](https://github.com/cadori
 
 | Versão | O que trouxe |
 | --- | --- |
+| **1.37.1** | **Atualização de segurança**: Electron 45.8.2 (correções de segurança do Chromium), ligações a SQL Server (tedious 20.6) e MySQL (mysql2 3.27) sem as falhas conhecidas, SQLite (sql.js 1.17), compressão de ficheiros (fflate 0.8.4) e ferramentas internas (cross-spawn, tar) |
 | **1.37** | **Programas separados**: cada janela mostra só o seu programa, sem atalhos para os outros no menu Ver nem na procura de comandos. **Atalhos no macOS**: cada programa tem a sua aplicação («MyOffice Folhas», «MyOffice Texto»…) com o seu ícone em ~/Applications/MyOffice, no Launchpad e no Spotlight, como os atalhos do Windows e do Linux |
 | **1.36** | **Mais rápido**: PROCV, CORRESP e PROCX com índice (500 procuras em 20 000 linhas passam de 7,7 s para 0,14 s), intervalos e endereços guardados em cache, recálculo de folhas grandes até 2× mais rápido e menos trabalho de layout ao editar |
 | **1.35** | **Compatibilidade com o Office**: mais 75 funções do Excel (SE.S, TEXTO, SUBTOTAL, FIMMÊS, DESLOCAMENTO, INDIRETO, TIR…), colunas inteiras (`A:A`), tabelas do Excel, nomes definidos e fórmulas arrastadas; no Word, caixas de texto, equações, notas de fim e tabelas dentro de tabelas; no PowerPoint, gráficos, SmartArt e formas agrupadas |

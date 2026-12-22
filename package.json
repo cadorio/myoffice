@@ -1,6 +1,6 @@
 {
   "name": "myoffice",
-  "version": "1.37.0",
+  "version": "1.37.1",
   "private": true,
   "description": "Suite de escritório local com texto, folhas de cálculo, apresentações, desenho vetorial e assistente independente.",
   "main": "main.js",
@@ -275,14 +275,14 @@
   },
   "devDependencies": {
     "buffer": "6.0.3",
-    "electron": "^45.3.2",
+    "electron": "^45.8.2",
     "electron-builder": "^26.18.0",
     "esbuild": "0.28.2",
-    "fflate": "^0.8.3",
+    "fflate": "^0.8.4",
     "mdb-reader": "3.2.1",
     "pdf-lib": "1.17.1",
     "pdfjs-dist": "6.5.438",
-    "sql.js": "1.16.0"
+    "sql.js": "1.17.0"
   },
   "desktopName": "myoffice.desktop",
   "dependencies": {
@@ -294,8 +294,8 @@
     "dictionary-pt": "4.0.0",
     "dictionary-pt-br": "2.0.1",
     "hunspell-asm": "4.0.2",
-    "mysql2": "3.24.6",
+    "mysql2": "3.27.0",
     "pg": "8.23.1",
-    "tedious": "20.3.9"
+    "tedious": "20.6.0"
   }
 }
