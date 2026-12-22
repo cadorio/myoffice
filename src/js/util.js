@@ -298,6 +298,7 @@
     back: 'M4 4h10v10H4zM14 10h6v10H10v-6',
     close: 'M6 6l12 12M18 6 6 18',
     save: 'M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6',
+    lock: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3M12 15v2',
     grid: 'M5 5h.5M12 5h.5M19 5h.5M5 12h.5M12 12h.5M19 12h.5M5 19h.5M12 19h.5M19 19h.5',
     arrowLeft: 'M19 12H5M11 6l-6 6 6 6',
     home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z',

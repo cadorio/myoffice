@@ -112,13 +112,26 @@
     };
     const ODF = { odt: 'O Texto importa o texto, os títulos, as listas, as tabelas, as imagens e a formatação mais comum do documento do LibreOffice.', ods: 'As Folhas importam os valores, as fórmulas, as células unidas e a formatação mais comum do livro do LibreOffice. Gráficos e tabelas dinâmicas não são transferidos.', odp: 'Os Diapositivos importam o texto, as imagens, as formas, as tabelas e as notas da apresentação do LibreOffice. Animações e transições não são transferidas.', rtf: 'O Texto importa o texto, os parágrafos, as listas, as cores e a formatação de caracteres do ficheiro RTF.' };
     const base = (MO.Formats && MO.Formats.ALIAS[ext]) || ext;
-    const notice = importNotices[base] || (ODF[base] && ODF[base] + ' O original não será alterado.');
+    let notice = importNotices[base] || (ODF[base] && ODF[base] + ' O original não será alterado.');
+    // Ficheiros com macros (VBA): as macros nunca são executadas nem copiadas, para a sua segurança.
+    if (/^(docm|dotm|xlsm|xltm|pptm|potm|ppsm)$/.test(ext)) notice = (notice || '') + ' Este ficheiro contém macros: o MyOffice nunca as executa e não as copia para o documento convertido.';
     if (notice) {
       const proceed = await MO.dialog({ title: ODF[base] ? 'Importar uma cópia do ficheiro?' : 'Importar uma cópia do ficheiro Office?', message: notice, okLabel: 'Importar cópia', cancelLabel: 'Voltar' });
       if (!proceed) return;
     }
     if (!confirmDiscard(id)) return;
     const mod = MO.modules[id];
+    // Documento protegido: pede a palavra-passe (até 3 tentativas) e decifra-o só em memória.
+    let password = null;
+    if (typeof file.content === 'string' && MO.Protect && MO.Protect.isEncrypted(file.content)) {
+      let plain = null;
+      for (let attempt = 0; attempt < 3 && plain === null; attempt++) {
+        const res = await MO.dialog({ title: 'Documento protegido', message: attempt ? 'Palavra-passe incorreta. Tente de novo.' : `"${file.name}" está protegido por palavra-passe.`, fields: [{ name: 'pw', label: 'Palavra-passe', type: 'password' }], okLabel: 'Abrir' });
+        if (!res) return;
+        try { plain = await MO.Protect.decrypt(file.content, res.pw); password = res.pw; } catch (e) { if (attempt === 2) return MO.toast(e.message); }
+      }
+      file = { ...file, content: plain };
+    }
     ensure(id);
     try {
       if (BINARY_EXT.includes(ext) !== file.content instanceof Uint8Array) throw new Error('Tipo de conteúdo inesperado');
@@ -129,7 +142,7 @@
     }
     // Ficheiros importados (HTML, TXT, CSV) são guardados depois no formato próprio.
     const native = ext === mod.ext;
-    docs[id] = { path: native ? file.path : null, name: file.name, dirty: false, handle: native ? file.handle || null : null };
+    docs[id] = { path: native ? file.path : null, name: file.name, dirty: false, handle: native ? file.handle || null : null, password };
     dropDraft(id);
     hideStart();
     show(id);
@@ -187,6 +200,10 @@
       content = await mod.serialize();
     } catch {
       return MO.toast('Não há nada para guardar.');
+    }
+    if (d.password) {
+      if (typeof content !== 'string') return MO.toast('Este tipo de documento não pode ser protegido por palavra-passe.');
+      try { content = await MO.Protect.encrypt(content, d.password, mod.ext); } catch { return MO.toast('Não foi possível cifrar o documento.'); }
     }
     const defaultName = (d.name ? baseName(d.name) : mod.defaultName) + '.' + mod.ext;
     if (api) {
@@ -447,7 +464,8 @@
 
   async function writeDrafts() {
     for (const id of [...stale]) {
-      if (!docs[id].dirty || MO.modules[id].noDrafts) continue;
+      // Documentos protegidos não deixam rascunhos de recuperação (ficariam por cifrar no disco).
+      if (!docs[id].dirty || MO.modules[id].noDrafts || docs[id].password) continue;
       stale.delete(id);
       let content;
       try {
@@ -584,8 +602,35 @@
     if (!st.licensed && st.trialDaysLeft <= 7) MO.toast(licenseText(st));
   }
 
+  // Proteger com palavra-passe (ou remover a proteção). A palavra-passe fica só em memória.
+  async function protectDoc() {
+    if (current === 'home' || !MO.modules[current] || MO.modules[current].binary || BINARY_EXT.includes(MO.modules[current].ext)) return MO.toast('Este programa não guarda documentos protegidos por palavra-passe.');
+    const d = docs[current];
+    if (d.password) {
+      const off = await MO.dialog({ title: 'Remover a palavra-passe?', message: 'O documento volta a ser guardado sem proteção.', okLabel: 'Remover', cancelLabel: 'Manter' });
+      if (!off) return;
+      d.password = null;
+      d.dirty = true;
+      updateChrome();
+      return save(false);
+    }
+    for (;;) {
+      const res = await MO.dialog({ title: 'Proteger com palavra-passe', message: 'O documento é cifrado (AES-256). Sem a palavra-passe não pode ser aberto, nem recuperado: guarde-a num local seguro.', fields: [{ name: 'a', label: 'Palavra-passe', type: 'password' }, { name: 'b', label: 'Repetir a palavra-passe', type: 'password' }], okLabel: 'Proteger' });
+      if (!res) return;
+      const weak = MO.Protect.weakness(res.a);
+      if (weak) { MO.toast(weak); continue; }
+      if (res.a !== res.b) { MO.toast('As palavras-passe não são iguais.'); continue; }
+      d.password = res.a;
+      d.dirty = true;
+      if (api) api.drafts.clear(current);
+      updateChrome();
+      await save(false);
+      return;
+    }
+  }
+
   function run(action) {
-    const actions = { new: () => (SOLO && MO.modules[current] ? showStart(current) : newDoc()), open: openFile, save: () => save(false), saveAs: () => save(true), exportPdf, printPreview, print: printNow, about, license: licenseDialog, closeFile: closeBackstage };
+    const actions = { protect: protectDoc, new: () => (SOLO && MO.modules[current] ? showStart(current) : newDoc()), open: openFile, save: () => save(false), saveAs: () => save(true), exportPdf, printPreview, print: printNow, about, license: licenseDialog, closeFile: closeBackstage };
     if (actions[action]) {
       closeBackstage();
       actions[action]();
@@ -691,7 +736,7 @@
       });
     }
     const actions = [
-      ['Novo documento', 'new'], ['Abrir ficheiro…', 'open'], ['Guardar', 'save'], ['Guardar como…', 'saveAs'], ['Exportar como PDF', 'exportPdf'], ['Pré-visualizar impressão', 'printPreview'], ['Imprimir…', 'print'], ['Acerca do MyOffice', 'about']
+      ['Novo documento', 'new'], ['Abrir ficheiro…', 'open'], ['Guardar', 'save'], ['Guardar como…', 'saveAs'], ['Exportar como PDF', 'exportPdf'], ['Proteger com palavra-passe', 'protect'], ['Pré-visualizar impressão', 'printPreview'], ['Imprimir…', 'print'], ['Acerca do MyOffice', 'about']
     ];
     for (const [label, action] of actions) out.push({ label, hint: 'Ficheiro', run: () => run(action) });
     for (const [label, id] of [['Abrir Texto', 'writer'], ['Abrir Folhas', 'sheets'], ['Abrir Diapositivos', 'slides'], ['Abrir Desenho', 'draw'], ['Abrir Notas', 'notes'], ['Abrir Projetos', 'projects'], ['Abrir Imagem', 'image'], ['Abrir PDF', 'pdf'], ['Abrir Bases de dados', 'db'], ['Abrir Estatística', 'stats'], ['Abrir Assistente', 'assistant']]) {
