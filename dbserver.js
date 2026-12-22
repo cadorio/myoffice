@@ -6,6 +6,7 @@
 // sistema operativo (safeStorage) e cada pedido tem limite de tempo e de linhas.
 const path = require('path');
 const fs = require('fs/promises');
+const SqlGuard = require('./src/js/sqlguard.js');
 
 const KINDS = { mysql: 'MySQL / MariaDB', postgres: 'PostgreSQL', mssql: 'SQL Server' };
 const DEFAULT_PORT = { mysql: 3306, postgres: 5432, mssql: 1433 };
@@ -41,7 +42,8 @@ function createManager(app, safeStorage) {
 
   // ---------- Dialetos ----------
 
-  const quoteId = (kind, name) => (kind === 'mysql' ? '`' + String(name).replace(/`/g, '``') + '`' : kind === 'mssql' ? '[' + String(name).replace(/]/g, ']]') + ']' : '"' + String(name).replace(/"/g, '""') + '"');
+  // Nomes de tabelas e campos: validados (sem caracteres de controlo, até 128) e sempre entre aspas.
+  const quoteId = (kind, rawName, name = SqlGuard.identifier(rawName)) => (kind === 'mysql' ? '`' + String(name).replace(/`/g, '``') + '`' : kind === 'mssql' ? '[' + String(name).replace(/]/g, ']]') + ']' : '"' + String(name).replace(/"/g, '""') + '"');
   const tableRef = (kind, t) => (t.schema ? quoteId(kind, t.schema) + '.' : '') + quoteId(kind, t.name);
   const param = (kind, i) => (kind === 'postgres' ? '$' + i : kind === 'mssql' ? '@p' + i : '?');
   function cleanTable(t) {
@@ -93,14 +95,28 @@ function createManager(app, safeStorage) {
   }
 
   // Executa uma instrução e devolve { columns, rows, affected, truncated }.
-  async function exec(conn, sql, params = []) {
+  // Os valores seguem sempre como parâmetros, nunca colados no SQL; só se aceitam valores simples.
+  function cleanParams(params) {
+    if (!Array.isArray(params) || params.length > 65000) throw new Error('Parâmetros inválidos.');
+    return params.map((v) => {
+      if (v == null) return null;
+      if (typeof v === 'number') { if (!Number.isFinite(v)) throw new Error('Número inválido.'); return v; }
+      if (typeof v === 'boolean') return v;
+      if (typeof v === 'string') return v.replace(/\0/g, '');
+      throw new Error('Valor inválido: só texto, números, verdadeiro/falso ou vazio.');
+    });
+  }
+
+  async function exec(conn, sql, rawParams = [], opts = {}) {
+    const params = cleanParams(rawParams);
     if (conn.kind === 'mysql') {
       const [result, fields] = await conn.client.query({ sql, values: params, rowsAsArray: true, timeout: TIMEOUT });
       if (Array.isArray(result)) return { columns: (fields || []).map((f) => f.name), rows: result.slice(0, MAX_ROWS).map((r) => r.map(plain)), affected: 0, truncated: result.length > MAX_ROWS };
       return { columns: [], rows: [], affected: result.affectedRows || 0 };
     }
     if (conn.kind === 'postgres') {
-      let res = await conn.client.query({ text: sql, values: params, rowMode: 'array' });
+      // queryMode 'extended': o protocolo do PostgreSQL recusa várias instruções num só pedido.
+      let res = await conn.client.query({ text: sql, values: params, rowMode: 'array', ...(opts.single ? { queryMode: 'extended' } : {}) });
       if (Array.isArray(res)) res = res[res.length - 1];
       const hasRows = Array.isArray(res.fields) && res.fields.length > 0;
       return { columns: hasRows ? res.fields.map((f) => f.name) : [], rows: hasRows ? res.rows.slice(0, MAX_ROWS).map((r) => r.map(plain)) : [], affected: hasRows ? 0 : res.rowCount || 0, truncated: hasRows && res.rows.length > MAX_ROWS };
@@ -224,10 +240,23 @@ function createManager(app, safeStorage) {
     return res;
   }
 
-  async function query(id, sql) {
+  // opts.readOnly: consultas geradas (perguntas em português, construtor) ou que o utilizador quer só
+  // de leitura. Três barreiras: a análise do SQL (uma só instrução, sem INSERT/DROP/EXEC/INTO…), o
+  // protocolo (PostgreSQL em modo estendido) e uma transação só de leitura no servidor, desfeita no fim.
+  async function query(id, sql, opts = {}) {
     const conn = get(id);
     if (typeof sql !== 'string' || !sql.trim() || sql.length > 200000) throw new Error('Consulta vazia ou demasiado longa.');
-    return exec(conn, sql);
+    if (sql.includes('\0')) throw new Error('A consulta tem caracteres inválidos.');
+    if (!(opts && opts.readOnly)) return exec(conn, sql);
+    const problem = SqlGuard.readOnlyProblem(sql, conn.kind);
+    if (problem) throw new Error(problem);
+    if (conn.kind === 'mssql') return exec(conn, sql);
+    await exec(conn, conn.kind === 'mysql' ? 'START TRANSACTION READ ONLY' : 'BEGIN TRANSACTION READ ONLY');
+    try {
+      return await exec(conn, sql, [], { single: true });
+    } finally {
+      await exec(conn, 'ROLLBACK').catch(() => {});
+    }
   }
 
   // Cria uma tabela no servidor e envia os registos (enviar uma tabela local para o servidor).

@@ -37,6 +37,7 @@ Gratuito e de código aberto. Somas SHA-256: [Windows](https://github.com/cadori
 
 | Versão | O que trouxe |
 | --- | --- |
+| **1.38** | **Proteção contra injeção de SQL** nas Bases de dados: consultas de leitura verificadas na página e no processo principal, transações só de leitura no servidor, escape correto por dialeto e valores sempre como parâmetros (testado num PostgreSQL real) |
 | **1.37.1** | **Atualização de segurança**: Electron 45.8.2 (correções de segurança do Chromium), ligações a SQL Server (tedious 20.6) e MySQL (mysql2 3.27) sem as falhas conhecidas, SQLite (sql.js 1.17), compressão de ficheiros (fflate 0.8.4) e ferramentas internas (cross-spawn, tar) |
 | **1.37** | **Programas separados**: cada janela mostra só o seu programa, sem atalhos para os outros no menu Ver nem na procura de comandos. **Atalhos no macOS**: cada programa tem a sua aplicação («MyOffice Folhas», «MyOffice Texto»…) com o seu ícone em ~/Applications/MyOffice, no Launchpad e no Spotlight, como os atalhos do Windows e do Linux |
 | **1.36** | **Mais rápido**: PROCV, CORRESP e PROCX com índice (500 procuras em 20 000 linhas passam de 7,7 s para 0,14 s), intervalos e endereços guardados em cache, recálculo de folhas grandes até 2× mais rápido e menos trabalho de layout ao editar |
@@ -471,6 +472,7 @@ Também aceitam colunas e linhas inteiras (`=SOMA(A:A)`, `=SOMA(2:2)`) e os nome
 - **CSV seguro:** o texto que outras folhas de cálculo executariam como fórmula é neutralizado na exportação.
 - **PDF seguro:** o leitor de PDF (pdf.js, versão atual) nunca executa código contido nos ficheiros.
 - **Servidores de bases de dados:** as palavras-passe guardadas são encriptadas pelo sistema (Windows, Porta-chaves do macOS ou keyring do Linux); todas as instruções usam parâmetros, têm limite de tempo e as que alteram dados pedem confirmação.
+- **Proteção contra injeção de SQL:** os valores seguem sempre como parâmetros (nunca colados no SQL) e os nomes de tabelas e campos são validados e postos entre aspas. As consultas geradas (perguntas em português, construtor de consultas) e as consultas de leitura passam por três barreiras: análise do SQL, que recusa várias instruções ou `INSERT`/`DROP`/`EXEC`/`INTO` escondidos depois de um `SELECT`; o protocolo do servidor (o PostgreSQL recusa várias instruções num pedido); e uma transação só de leitura, desfeita no fim. Os textos vindos do servidor são escritos com o escape de cada dialeto (no MySQL, também a barra invertida). Na base de dados local, qualquer SQL que não seja uma só consulta de leitura pede confirmação e pode ser anulado.
 
 **Ainda por fazer:** o instalador ainda não tem assinatura digital. O workflow já está preparado para o Azure Trusted Signing ou para um certificado PFX (ver [instruções de assinatura](docs/assinatura-windows.md)). Até lá, cada versão traz o `SHA256SUMS.txt` para confirmar que os ficheiros não foram alterados.
 

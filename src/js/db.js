@@ -624,7 +624,7 @@
     }
     // Os parâmetros ficam escritos no SQL (com aspas), para o utilizador ver e poder editar.
     let i = 0;
-    sql = sql.replace(/\?/g, () => { const v = params[i++]; return typeof v === 'number' ? String(v) : `'${String(v).replace(/'/g, "''")}'`; });
+    sql = sql.replace(/\?/g, () => MO.SqlGuard.stringLiteral('sqlite', params[i++]));
     return { sql, explanation: `Tabela ${table}` + (explain.length ? ': ' + explain.join(', ') : ' (todos os registos)') };
   }
   // Nome legível de um registo ligado, dentro de uma consulta.
@@ -861,7 +861,7 @@
       let sql = `SELECT * FROM ${q(tableSel.value)}`;
       if (opSel.value) {
         const raw = valueIn.value.trim();
-        const val = opSel.value === 'LIKE' ? `'%${raw.replace(/'/g, "''")}%'` : raw !== '' && Number.isFinite(Number(raw.replace(',', '.'))) ? String(Number(raw.replace(',', '.'))) : `'${raw.replace(/'/g, "''")}'`;
+        const val = MO.SqlGuard.stringLiteral('sqlite', opSel.value === 'LIKE' ? `%${raw}%` : raw !== '' && Number.isFinite(Number(raw.replace(',', '.'))) ? Number(raw.replace(',', '.')) : raw);
         sql += `\nWHERE ${q(fieldSel.value)} ${opSel.value} ${val}`;
       }
       if (sortSel.value) { const [f, d] = sortSel.value.split('|'); sql += `\nORDER BY ${q(f)} ${d}`; }
@@ -944,7 +944,9 @@
     if (editor.value.trim() && !isWrite(editor.value)) execute();
   }
   let lastResult = null;
-  const isWrite = (sql) => /^\s*(insert|update|delete|drop|alter|create|replace|vacuum|attach|detach|pragma|begin|commit|rollback|savepoint|release)\b/im.test(String(sql).replace(/--.*$/gm, ''));
+  // Tudo o que não for uma só consulta de leitura é tratado como alteração (pede confirmação e
+  // pode ser anulado): «SELECT 1; DROP TABLE x» já não passa como leitura.
+  const isWrite = (sql) => !MO.SqlGuard.isReadOnly(String(sql), 'sqlite');
 
   // ---------- Importar e exportar ----------
 
@@ -1308,13 +1310,16 @@
       sv.lastSql = editor.value;
       results.replaceChildren();
       if (!sql) return;
-      if (isWrite(sql) || /^\s*(truncate|grant|revoke|merge|exec|execute|call|use|set)\b/im.test(sql)) {
+      // Uma consulta de leitura segue com readOnly (o servidor volta a verificar e usa uma transação só
+      // de leitura); tudo o resto, incluindo várias instruções, pede confirmação.
+      const readOnly = MO.SqlGuard.isReadOnly(sql, sv.kind);
+      if (!readOnly) {
         const risky = /^\s*(delete|update)\b(?![\s\S]*\bwhere\b)/im.test(sql) || /^\s*(drop|truncate)\b/im.test(sql);
         if (!window.confirm((risky ? 'ATENÇÃO: esta instrução altera ou apaga dados SEM condição (WHERE), ou elimina uma tabela, ' : 'Esta instrução altera dados ') + `no servidor "${sv.label}". Não pode ser anulada aqui. Continuar?`)) return;
       }
       results.append(h('p', { class: 'db-hint' }, 'A executar…'));
       try {
-        const res = await call('query', sv.id, sql);
+        const res = await call('query', sv.id, sql, { readOnly });
         results.replaceChildren();
         if (!res.columns.length) { results.append(h('p', null, `Instrução executada. ${res.affected} registo(s) afetado(s).`)); remoteData = null; status('Executado'); sv.tables = await call('tables', sv.id).catch(() => sv.tables); renderNav(); return; }
         remoteData = { title: 'Consulta', columns: res.columns, values: res.rows };
@@ -1505,7 +1510,8 @@
     const numeric = fs.filter((f) => (f.type === 'number' || f.type === 'money') && !f.pk);
     const dates = fs.filter((f) => f.type === 'date');
     const where = [], explain = [];
-    const lit = (v) => (typeof v === 'number' ? String(v) : `'${String(v).replace(/'/g, "''")}'`);
+    // Os valores vêm do servidor (podem ter aspas ou barras): escritos com o escape de cada dialeto.
+    const lit = (v) => MO.SqlGuard.stringLiteral(kind, v);
     for (const f of fs.filter((x) => x.type === 'text')) {
       const hit = (values[f.name] || []).filter((v) => plainPt(v).length >= 3 && (text.includes(' ' + plainPt(v) + ' ') || (!/\s/.test(v.trim()) && stem(v).length >= 4 && new RegExp(` ${stem(v)}[a-z]{0,3} `).test(text)))).sort((a, b) => b.length - a.length)[0];
       if (hit) { where.push(`t.${Q(f.name)} = ${lit(hit)}`); explain.push(`${f.name} = ${hit}`); }
@@ -1598,10 +1604,11 @@
         sqlBox.value = plan.sql;
         const out = h('div');
         const exec = async () => {
-          if (isWrite(sqlBox.value)) { out.replaceChildren(h('p', { class: 'db-error' }, 'Aqui só são executadas consultas de leitura. Use a Consulta SQL para alterar dados.')); return; }
+          const problem = MO.SqlGuard.readOnlyProblem(sqlBox.value, sv.kind);
+          if (problem) { out.replaceChildren(h('p', { class: 'db-error' }, problem + ' Use a Consulta SQL para alterar dados.')); return; }
           out.replaceChildren(h('p', { class: 'db-hint' }, 'A executar…'));
           try {
-            const res = await call('query', sv.id, sqlBox.value);
+            const res = await call('query', sv.id, sqlBox.value, { readOnly: true });
             remoteData = { title: question, columns: res.columns, values: res.rows };
             out.replaceChildren(remoteGrid(res.columns, res.rows.slice(0, 2000).map((r) => h('tr', null, r.map((v) => h('td', { class: typeof v === 'number' ? 'num' : null }, v == null ? '' : String(v)))))), h('p', { class: 'db-hint' }, `${res.rows.length} resultado(s). Exporte em Dados externos ou crie um relatório.`));
             status(`${res.rows.length} resultado(s)`);
