@@ -18,11 +18,13 @@ Onze programas independentes — **Texto, Folhas, Diapositivos, Desenho, Notas, 
 | **Linux** (Ubuntu, Debian, Mint) | [Pacote .deb](https://github.com/cadorio/myoffice/releases/download/v.1.30.0/MyOffice-1.30.0-linux-amd64.deb) | [AppImage](https://github.com/cadorio/myoffice/releases/download/v.1.30.0/MyOffice-1.30.0-linux-x86_64.AppImage) (outras distribuições) |
 | **Chromebook** e **Google Chrome** | [Abrir e instalar a versão web](https://cadorio.github.io/myoffice/) | Funciona sem Internet depois de instalada · [como instalar](#chromebook-e-chrome-versão-web) |
 
+**Para empresas:** a [edição Empresa](#edição-empresa) (9 programas para o escritório e políticas centralizadas) sai com os ficheiros `MyOffice-Empresa-…` a partir da próxima versão publicada.
+
 Gratuito e de código aberto. Somas SHA-256: [Windows](https://github.com/cadorio/myoffice/releases/download/v.1.30.0/SHA256SUMS.txt) · [macOS](https://github.com/cadorio/myoffice/releases/download/v.1.30.0/SHA256SUMS-mac.txt) · [Linux](https://github.com/cadorio/myoffice/releases/download/v.1.30.0/SHA256SUMS-linux.txt)
 
 [Notas da versão](https://github.com/cadorio/myoffice/releases/tag/v.1.30.0) · [Versões anteriores](https://github.com/cadorio/myoffice/releases) · [Reportar um problema](https://github.com/cadorio/myoffice/issues)
 
-> Os instaladores acima são da **versão 1.30**. As novidades da 1.31 à 1.40 (Estatística, versão para Chromebook, mais leve e mais rápido, análises para teses, compatibilidade com o Office, folhas grandes mais rápidas, programas separados, atalhos por programa no macOS, proteção contra injeção de SQL, documentos protegidos por palavra-passe e segurança reforçada) já estão no código e entram nos instaladores quando for publicada a próxima versão.
+> Os instaladores acima são da **versão 1.30**. As novidades da 1.31 à 1.41 (Estatística, versão para Chromebook, mais leve e mais rápido, análises para teses, compatibilidade com o Office, folhas grandes mais rápidas, programas separados, atalhos por programa no macOS, proteção contra injeção de SQL, documentos protegidos por palavra-passe segurança reforçada, edição Empresa e design renovado) já estão no código e entram nos instaladores quando for publicada a próxima versão.
 
 ![MyOffice Bases de dados](docs/screenshots/bases-de-dados.png)
 
@@ -37,6 +39,7 @@ Gratuito e de código aberto. Somas SHA-256: [Windows](https://github.com/cadori
 
 | Versão | O que trouxe |
 | --- | --- |
+| **1.41** | **Edição Empresa** (9 programas para o escritório, políticas centralizadas: programas, IA online, servidores e palavras-passe) e **design renovado**: ícone e cor de cada programa no título, fio de cor no painel de ferramentas, botões e diálogos na cor do programa |
 | **1.40** | **Segurança reforçada**: câmara, microfone, ecrã, USB, HID, portas série e transferências recusados; pré-visualização de impressão sem rede; navegação e redirecionamentos bloqueados; política de conteúdo mais restrita; cookies cifrados; espera crescente entre tentativas de palavra-passe; verificação automática das dependências; [SECURITY.md](SECURITY.md) |
 | **1.39** | **Documentos protegidos por palavra-passe** (AES-256, em Ficheiro › Proteger com palavra-passe) e aviso ao abrir ficheiros com macros, que nunca são executadas |
 | **1.38** | **Proteção contra injeção de SQL** nas Bases de dados: consultas de leitura verificadas na página e no processo principal, transações só de leitura no servidor, escape correto por dialeto e valores sempre como parâmetros (testado num PostgreSQL real) |
@@ -298,10 +301,26 @@ Um editor de imagens simples, com o trabalho guardado num ficheiro `.moimg` que 
 
 ## Para empresas
 
+### Edição Empresa
+
+O **MyOffice Empresa** é a mesma aplicação, preparada para o escritório: vem com os programas do trabalho do dia a dia — **Texto, Folhas, Diapositivos, Desenho, Notas, Projetos, PDF, Bases de dados e Assistente** — e com o `politicas.json` já instalado, para o departamento de informática ajustar. A Imagem e a Estatística ficam de fora (podem ser acrescentadas na lista `programas`). Os instaladores têm o nome `MyOffice-Empresa-…` (Windows `.exe` e `.msi`, macOS `.dmg`, Linux `.deb` e AppImage) e saem na mesma release. Instale uma só edição por computador: os atalhos dos programas têm os mesmos nomes.
+
+Para criar os instaladores localmente: `npm run dist:empresa:win` (ou `dist:empresa:mac`, `dist:empresa:linux`).
+
+### Para todas as edições
+
 - **Instalação em massa** com o MSI (GPO, Intune ou `msiexec /qn`), ou com o instalador `.exe`, onde se **escolhem os programas** a instalar.
 - **Dados em casa**: sem nuvem; documentos no PC ou no servidor da própria empresa (MySQL, PostgreSQL, SQL Server).
 - **IA online com dados na Europa** no plano Empresa, através de um fornecedor europeu com contrato de tratamento de dados, com créditos por utilizador e teto de gastos.
-- **Políticas**: `politicas.json` na pasta de instalação com `{ "iaOnline": false }` desliga a IA online em todos os computadores.
+- **Políticas centralizadas**: `politicas.json` na pasta de instalação (no macOS, em `Contents/Resources`), distribuído por GPO ou Intune, vale para todos os utilizadores do computador:
+
+  | Chave | Efeito |
+  | --- | --- |
+  | `"edicao": "empresa"` | Mostra **MyOffice Empresa** no título e um selo «Empresa» em cada programa |
+  | `"programas": ["writer", "sheets", …]` | Só estes programas abrem e têm atalho (`writer`, `sheets`, `slides`, `draw`, `notes`, `projects`, `image`, `pdf`, `db`, `stats`, `assistant`) |
+  | `"iaOnline": false` | Desliga a IA online |
+  | `"servidoresBaseDados": false` | Proíbe ligações a MySQL, PostgreSQL e SQL Server |
+  | `"guardarPalavrasPasse": false` | Não deixa guardar palavras-passe de servidores |
 - **Licença Apache 2.0**: pode usar, adaptar e distribuir o código, também comercialmente.
 
 Suporte, instalação, formação e o servidor de IA: contacte através de [Issues](https://github.com/cadorio/myoffice/issues).
@@ -523,11 +542,12 @@ git clone https://github.com/cadorio/myoffice.git
 cd myoffice
 npm install
 npm start          # abre a aplicação
-npm test           # testes do motor de fórmulas, do assistente, da IA online e do servidor de créditos, das licenças, das ligações a servidores, da proteção contra injeção de SQL, dos documentos protegidos e da Estatística
+npm test           # testes do motor de fórmulas, do assistente, da IA online e do servidor de créditos, das licenças, das ligações a servidores, da proteção contra injeção de SQL, dos documentos protegidos, das políticas da empresa e da Estatística
 MO_TEST_MYSQL=utilizador:senha@127.0.0.1:3306/base MO_TEST_PG=utilizador:senha@127.0.0.1:5432/base node test/dbserver-live.test.js   # testes com servidores reais (opcional)
 npm run server     # servidor de IA (contas e créditos); ver docs/ia-online.md
 npm run test:ui    # 61 testes da interface e 3 de compatibilidade com o Office no browser: Texto, Folhas, Desenho, Notas, Projetos, Imagem, Bases de dados… (requer o Playwright)
 npm run dist:win   # instaladores Windows na pasta dist/ (também dist:mac e dist:linux)
+npm run dist:empresa:win   # edição Empresa na pasta dist-empresa/ (também dist:empresa:mac e dist:empresa:linux)
 npm run train:ai   # reconstrói o índice do Assistente depois de alterar este README
 npm run notices    # atualiza os avisos de licença de terceiros
 node tools/vendor-pdf.js   # atualiza as bibliotecas de PDF em src/vendor
@@ -544,6 +564,9 @@ preload.js         Ponte controlada entre a interface e o processo principal
 ai.js              Assistente: pesquisa na documentação e análises
 dbserver.js        Ligações a MySQL/MariaDB, PostgreSQL e SQL Server (só no processo principal)
 license.js         Chaves de licença e período experimental
+policies.js        Políticas da empresa (politicas.json ao lado do executável)
+electron-builder-empresa.cjs   Configuração dos instaladores da edição Empresa
+build/empresa/     politicas.json e programas.txt da edição Empresa
 src/
   index.html       Interface
   ai-model.json    Índice do Assistente (gerado por npm run train:ai)

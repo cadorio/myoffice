@@ -7,6 +7,7 @@
 const path = require('path');
 const fs = require('fs/promises');
 const SqlGuard = require('./src/js/sqlguard.js');
+const policies = require('./policies');
 
 const KINDS = { mysql: 'MySQL / MariaDB', postgres: 'PostgreSQL', mssql: 'SQL Server' };
 const DEFAULT_PORT = { mysql: 3306, postgres: 5432, mssql: 1433 };
@@ -153,6 +154,7 @@ function createManager(app, safeStorage) {
   // ---------- Operações ----------
 
   async function connect(raw) {
+    if (!policies.allows('servidoresBaseDados')) throw new Error('As ligações a servidores foram desativadas pela política da empresa.');
     const cfg = cleanConfig(raw);
     if (!cfg.password && raw && typeof raw.savedId === 'string') cfg.password = await savedPassword(raw.savedId);
     const opened = await open(cfg);
@@ -442,6 +444,7 @@ function createManager(app, safeStorage) {
     const id = typeof raw.savedId === 'string' && list.some((c) => c.id === raw.savedId) ? raw.savedId : 's' + Date.now().toString(36);
     const old = list.find((c) => c.id === id);
     let secret = old && old.secret;
+    if (rememberPassword && cfg.password && !policies.allows('guardarPalavrasPasse')) throw new Error('A política da empresa não permite guardar palavras-passe de servidores.');
     if (rememberPassword && cfg.password) {
       if (!safeStorage.isEncryptionAvailable()) throw new Error('Este sistema não permite guardar palavras-passe de forma segura.');
       secret = safeStorage.encryptString(cfg.password).toString('base64');

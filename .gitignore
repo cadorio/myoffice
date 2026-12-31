@@ -7,3 +7,4 @@ license-private.pem
 test/falha-*.png
 server/data/
 web-dist/
+dist-empresa/

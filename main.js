@@ -1,6 +1,7 @@
 'use strict';
 
 const { app, BrowserWindow, Menu, dialog, ipcMain, session, safeStorage } = require('electron');
+const policies = require('./policies');
 const { fileURLToPath } = require('url');
 const license = require('./license.js').createManager(app);
 const ai = require('./ai');
@@ -146,14 +147,14 @@ function installedApps() {
   installedCache = null;
   try {
     if (app.isPackaged) {
-      const list = fsSync.readFileSync(path.join(path.dirname(process.execPath), 'programas.txt'), 'utf8')
+      const list = fsSync.readFileSync(policies.locate('programas.txt'), 'utf8')
         .split(/\r?\n/).map((x) => x.trim()).filter((x) => APPS.includes(x) && x !== 'home');
       if (list.length) installedCache = new Set(list);
     }
   } catch (_) { /* ZIP portátil, MSI ou desenvolvimento: todos os programas */ }
   return installedCache;
 }
-const isInstalled = (appId) => appId === 'home' || !installedApps() || installedApps().has(appId);
+const isInstalled = (appId) => appId === 'home' || ((!installedApps() || installedApps().has(appId)) && policies.allowsProgram(appId));
 
 function openApp(appId) {
   if (!APPS.includes(appId)) return null;
@@ -245,7 +246,7 @@ function createWindow(appId) {
     y: windows.size ? 60 + offset : undefined,
     // Branco: esta cor também preenche as margens das páginas exportadas para PDF.
     backgroundColor: '#ffffff',
-    title: APP_TITLE[appId],
+    title: policies.edition() ? APP_TITLE[appId].replace('MyOffice', 'MyOffice Empresa') : APP_TITLE[appId],
     icon: windowIcon(appId),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -272,7 +273,7 @@ function createWindow(appId) {
     });
   }
 
-  win.loadFile(path.join(__dirname, 'src', 'index.html'), { query: { app: appId } });
+  win.loadFile(path.join(__dirname, 'src', 'index.html'), { query: { app: appId, ...(policies.edition() ? { edicao: policies.edition() } : {}) } });
 
   // A aplicação é uma página local: nunca navega nem abre janelas.
   win.webContents.on('will-navigate', (e) => e.preventDefault());

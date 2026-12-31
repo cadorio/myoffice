@@ -1,6 +1,6 @@
 {
   "name": "myoffice",
-  "version": "1.40.0",
+  "version": "1.41.0",
   "private": true,
   "description": "Suite de escritório local com texto, folhas de cálculo, apresentações, desenho vetorial e assistente independente.",
   "main": "main.js",
@@ -12,7 +12,7 @@
   "license": "Apache-2.0",
   "scripts": {
     "start": "electron .",
-    "test": "node test/formula.test.js && node test/assistant.test.js && node test/ai-online.test.js && node test/license.test.js && node test/dbserver.test.js && node test/sqlguard.test.js && node test/protect.test.js && node test/spell.test.js && node test/stats.test.js",
+    "test": "node test/formula.test.js && node test/assistant.test.js && node test/ai-online.test.js && node test/license.test.js && node test/dbserver.test.js && node test/sqlguard.test.js && node test/protect.test.js && node test/policies.test.js && node test/spell.test.js && node test/stats.test.js",
     "dist": "electron-builder --publish never",
     "dist:win": "electron-builder --win --publish never",
     "notices": "node tools/notices.js",
@@ -21,7 +21,10 @@
     "test:ui": "node test/ui.test.cjs && node test/compat.test.cjs",
     "server": "node server/gateway.js",
     "dist:mac": "electron-builder --mac --publish never",
-    "dist:linux": "electron-builder --linux --publish never"
+    "dist:linux": "electron-builder --linux --publish never",
+    "dist:empresa:win": "electron-builder --config electron-builder-empresa.cjs --win --publish never",
+    "dist:empresa:mac": "electron-builder --config electron-builder-empresa.cjs --mac --publish never",
+    "dist:empresa:linux": "electron-builder --config electron-builder-empresa.cjs --linux --publish never"
   },
   "build": {
     "appId": "com.github.cadorio.myoffice",
@@ -36,6 +39,7 @@
       "ai-online.js",
       "dbserver.js",
       "license.js",
+      "policies.js",
       "spell.js",
       "license-public.pem",
       "preload.js",

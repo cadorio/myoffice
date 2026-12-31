@@ -1,0 +1,7 @@
+{
+  "edicao": "empresa",
+  "programas": ["writer", "sheets", "slides", "draw", "notes", "projects", "pdf", "db", "assistant"],
+  "iaOnline": true,
+  "servidoresBaseDados": true,
+  "guardarPalavrasPasse": true
+}
