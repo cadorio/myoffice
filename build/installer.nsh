@@ -6,9 +6,17 @@
 ; Instala sempre só para o utilizador atual, sem a página «Para quem instalar?». Nessa página,
 ; escolher «Todos os utilizadores» reabria o instalador com permissões de administrador e o
 ; assistente aparecia uma segunda vez, desde o início. Para instalar em todos os computadores de
-; uma empresa há o MSI. (Uma instalação antiga para todos os utilizadores continua a ser atualizada.)
+; uma empresa há o MSI.
 !macro customInstallMode
-  StrCpy $isForceCurrentInstall "1"
+  ; Se já existe uma instalação «para todos os utilizadores» (em Program Files, de versões antigas),
+  ; é essa que se atualiza: senão ficavam duas cópias, e os atalhos antigos abriam a versão antiga.
+  ; O pedido de administrador aparece logo no início, antes do assistente (que só abre uma vez).
+  ReadRegStr $0 HKLM "${INSTALL_REGISTRY_KEY}" InstallLocation
+  ${if} $0 != ""
+    StrCpy $isForceMachineInstall "1"
+  ${else}
+    StrCpy $isForceCurrentInstall "1"
+  ${endif}
 !macroend
 
 ; Versões anteriores punham os atalhos numa pasta "MyOffice" e tinham um atalho geral.

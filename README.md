@@ -40,6 +40,7 @@ Gratuito e de código aberto. Somas SHA-256: [Windows](https://github.com/cadori
 
 | Versão | O que trouxe |
 | --- | --- |
+| **1.42.2** | **Atualizar sobre uma instalação antiga**: se o MyOffice estava instalado para todos os utilizadores, o instalador atualiza essa cópia em vez de criar outra (os atalhos antigos abriam a versão antiga) |
 | **1.42.1** | **Instalador do Windows corrigido**: deixa de abrir duas vezes (a página «Para quem instalar?» reabria o assistente com permissões de administrador); instala sempre para o utilizador atual, e o MSI continua a servir para todos os utilizadores |
 | **1.42** | **Correio** (qualquer conta IMAP/SMTP: Gmail, Outlook, iCloud, SAPO ou o servidor da empresa; ligações sempre cifradas, imagens de rastreio bloqueadas e aviso de ligações enganadoras) e **Calendário** (dia, semana, mês e agenda, repetições, lembretes e ficheiros `.ics` do Outlook, Google e Apple) |
 | **1.41** | **Edição Empresa** (9 programas para o escritório, políticas centralizadas: programas, IA online, servidores e palavras-passe) e **design renovado**: ícone e cor de cada programa no título, fio de cor no painel de ferramentas, botões e diálogos na cor do programa |
@@ -371,7 +372,7 @@ Cada versão traz três formatos. Escolha um:
 
 1. Descarregue o formato que quer na [página de versões](https://github.com/cadorio/myoffice/releases/latest).
 2. Abra o ficheiro e siga o assistente de instalação, em português; é mostrada a licença Apache 2.0 antes de instalar. O MyOffice instala-se para o seu utilizador, sem pedir administrador.
-   > **Nas versões até à 1.42**, o instalador perguntava «Para quem instalar?»: escolha **Apenas para mim**. A opção «Todos os utilizadores» reabria o assistente desde o início (parecia que era preciso instalar duas vezes). Desde a 1.42.1 essa pergunta já não aparece; para instalar para todos os utilizadores use o MSI.
+   > Desde a 1.42.1 o instalador já não pergunta «Para quem instalar?» (essa pergunta reabria o assistente desde o início). Desde a 1.42.2, se o MyOffice já estava instalado **para todos os utilizadores**, é essa instalação que é atualizada (o Windows pede permissão de administrador uma vez, no início). Para instalar para todos os utilizadores de raiz, use o MSI.
 3. **Escolha os programas**: o instalador mostra uma lista com os treze programas, todos marcados. Desmarque os que não quer; ficam sem atalho e não aparecem na aplicação. Para mudar a escolha, volte a executar o instalador (a escolha anterior vem preenchida).
 4. **Aviso do Windows:** enquanto não houver assinatura digital, o SmartScreen mostra "O Windows protegeu o computador". Clique em **Mais informações** e depois em **Executar mesmo assim**.
 
@@ -565,6 +566,8 @@ Também aceitam colunas e linhas inteiras (`=SOMA(A:A)`, `=SOMA(2:2)`) e os nome
 **Posso instalar só alguns programas?** Sim, o instalador `.exe` deixa escolher. Volte a executá-lo para mudar a escolha.
 
 **Posso usar o Gmail ou o Outlook no Correio?** Sim. Crie uma «palavra-passe de aplicação» nas definições de segurança da conta (Google: Segurança › Palavras-passe de aplicações; Microsoft: Segurança › Opções avançadas) e use-a no MyOffice. A ligação é sempre cifrada.
+
+**Ao abrir um programa aparece a versão antiga (sem o Correio, o Calendário ou o design novo).** Ficaram duas instalações: uma antiga «para todos os utilizadores» e a nova. Em Definições › Aplicações, procure **MyOffice**: se aparecer duas vezes, desinstale as duas (os documentos não são apagados) e instale a versão mais recente. Em Ficheiro › Acerca do MyOffice vê a versão que está a usar.
 
 **Prefiro as ferramentas ao lado.** Clique no botão ⇆ no cabeçalho das ferramentas e escolha À direita ou À esquerda.
 
