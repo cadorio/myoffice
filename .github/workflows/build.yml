@@ -113,6 +113,26 @@ jobs:
         run: |
           $v = (Get-Content package.json | ConvertFrom-Json).version
           Compress-Archive -Path dist/win-unpacked/* -DestinationPath "dist/MyOffice-$v-x64-portatil.zip"
+      - name: Criar a edição Empresa (NSIS e MSI)
+        shell: bash
+        env:
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          AZURE_SIGN_ENDPOINT: ${{ secrets.AZURE_SIGN_ENDPOINT }}
+          AZURE_SIGN_ACCOUNT: ${{ secrets.AZURE_SIGN_ACCOUNT }}
+          AZURE_SIGN_PROFILE: ${{ secrets.AZURE_SIGN_PROFILE }}
+          AZURE_SIGN_PUBLISHER: ${{ secrets.AZURE_SIGN_PUBLISHER }}
+        run: |
+          args=()
+          if [ -n "$AZURE_CLIENT_SECRET" ] && [ -n "$AZURE_SIGN_ENDPOINT" ]; then
+            args+=("-c.win.azureSignOptions.endpoint=$AZURE_SIGN_ENDPOINT")
+            args+=("-c.win.azureSignOptions.codeSigningAccountName=$AZURE_SIGN_ACCOUNT")
+            args+=("-c.win.azureSignOptions.certificateProfileName=$AZURE_SIGN_PROFILE")
+            args+=("-c.win.azureSignOptions.publisherName=$AZURE_SIGN_PUBLISHER")
+          fi
+          npx electron-builder --config electron-builder-empresa.cjs --win --x64 --publish never "${args[@]}"
+          cp dist-empresa/*.exe dist-empresa/*.msi dist/
       - name: Somas SHA-256
         shell: bash
         run: |
@@ -145,7 +165,10 @@ jobs:
       - name: Criar DMG e ZIP
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-        run: npx electron-builder --mac --publish never
+        run: |
+          npx electron-builder --mac --publish never
+          npx electron-builder --config electron-builder-empresa.cjs --mac --publish never
+          cp dist-empresa/*.dmg dist-empresa/*.zip dist/
       - name: Somas SHA-256
         run: |
           cd dist
@@ -173,7 +196,10 @@ jobs:
       - run: npm ci
       - run: npm test
       - name: Criar AppImage e DEB
-        run: npx electron-builder --linux --publish never
+        run: |
+          npx electron-builder --linux --publish never
+          npx electron-builder --config electron-builder-empresa.cjs --linux --publish never
+          cp dist-empresa/*.AppImage dist-empresa/*.deb dist/
       - name: Somas SHA-256
         run: |
           cd dist

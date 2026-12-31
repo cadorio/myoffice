@@ -13,6 +13,11 @@
     return ['home', 'writer', 'sheets', 'slides', 'draw', 'notes', 'projects', 'image', 'pdf', 'db', 'stats', 'assistant'].includes(id) ? id : null;
   })();
   MO.solo = SOLO;
+  // Edição Empresa (politicas.json com "edicao": "empresa"): nome e selo próprios.
+  if (api && new URLSearchParams(location.search).get('edicao') === 'empresa') {
+    MO.BRAND = { ...MO.BRAND, name: MO.BRAND.name + ' Empresa' };
+    document.body.dataset.edition = 'empresa';
+  }
 
   const ORDER = ['writer', 'sheets', 'slides', 'draw', 'notes', 'projects', 'image', 'pdf', 'db', 'stats'];
   const EXT_MODULE = { modoc: 'writer', html: 'writer', htm: 'writer', txt: 'writer', mosheet: 'sheets', csv: 'sheets', moslides: 'slides', modraw: 'draw', monotes: 'notes', moproj: 'projects', moimg: 'image', png: 'image', jpg: 'image', jpeg: 'image', webp: 'image', pdf: 'pdf', modb: 'db', accdb: 'db', mdb: 'db', mostat: 'stats', sav: 'stats', docx: 'writer', xlsx: 'sheets', pptx: 'slides', docm: 'writer', dotx: 'writer', dotm: 'writer', odt: 'writer', rtf: 'writer', md: 'writer', markdown: 'writer', xlsm: 'sheets', xltx: 'sheets', xltm: 'sheets', ods: 'sheets', tsv: 'sheets', tab: 'sheets', pptm: 'slides', potx: 'slides', potm: 'slides', ppsx: 'slides', ppsm: 'slides', odp: 'slides', gif: 'image', bmp: 'image' };

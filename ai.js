@@ -86,12 +86,7 @@ const { createOnline } = require('./ai-online');
 
 function onlineStore(app, safeStorage) {
   const file = () => path.join(app.getPath('userData'), 'ia-online.json');
-  const policyBlocked = () => {
-    try {
-      const p = JSON.parse(fs.readFileSync(path.join(path.dirname(process.execPath), 'politicas.json'), 'utf8'));
-      return p && p.iaOnline === false;
-    } catch { return false; }
-  };
+  const policyBlocked = () => !require('./policies').allows('iaOnline');
   const read = () => { try { return JSON.parse(fs.readFileSync(file(), 'utf8')); } catch { return {}; } };
   // Só em desenvolvimento (sem cofre do sistema, ex.: Linux sem chaveiro) a chave pode ficar sem encriptação.
   const plainAllowed = () => !app.isPackaged && !safeStorage.isEncryptionAvailable();

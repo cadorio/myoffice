@@ -343,6 +343,8 @@ const cellText = (page, a) =>
   const selectRange = async (from, to) => {
     await page.click(`.grid td[data-r="${from[0]}"][data-c="${from[1]}"]`);
     await page.click(`.grid td[data-r="${to[0]}"][data-c="${to[1]}"]`, { modifiers: ['Shift'] });
+    // A pega de preenchimento é posicionada no frame seguinte.
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   };
   const sheetsTab = (name) => page.click(`#view-sheets .ribbon-tab:has-text("${name}")`);
 

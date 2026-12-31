@@ -2753,3 +2753,71 @@ body[data-current="stats"] { --accent: #9b6a12; }
 .st-print .st-block { box-shadow: none; break-inside: avoid; border: 0; padding: 0 0 12px; }
 .st-print .st-out-del { display: none; }
 @media (max-width: 1000px) { .st-body { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; } }
+
+/* ---------- Design 1.41: identidade de cada programa e acabamento ---------- */
+body[data-current="pdf"] { --accent: #c0392b; }
+body[data-current="db"] { --accent: #9b2f3a; }
+body[data-current="assistant"] { --accent: #6b5bd6; }
+
+/* O nome do programa leva o seu ícone, num quadrado com a cor do programa. */
+#app-name::before {
+  width: 26px; height: 26px; border-radius: 8px;
+  background: var(--accent) var(--app-icon, none) no-repeat center / 70% 70%;
+  box-shadow: 0 1px 2px rgba(20, 30, 60, .18), inset 0 0 0 1px rgba(255, 255, 255, .14);
+}
+body[data-current="writer"] { --app-icon: url("../assets/icon-text.svg"); }
+body[data-current="sheets"] { --app-icon: url("../assets/icon-sheets.svg"); }
+body[data-current="slides"] { --app-icon: url("../assets/icon-slides.svg"); }
+body[data-current="draw"] { --app-icon: url("../assets/icon-draw.svg"); }
+body[data-current="notes"] { --app-icon: url("../assets/icon-notes.svg"); }
+body[data-current="projects"] { --app-icon: url("../assets/icon-projects.svg"); }
+body[data-current="image"] { --app-icon: url("../assets/icon-image.svg"); }
+body[data-current="pdf"] { --app-icon: url("../assets/icon-pdf.svg"); }
+body[data-current="db"] { --app-icon: url("../assets/icon-db.svg"); }
+body[data-current="stats"] { --app-icon: url("../assets/icon-stats.svg"); }
+body[data-current="assistant"] { --app-icon: url("../assets/icon-assistant.svg"); }
+
+/* Painel de ferramentas: um fio com a cor do programa e o separador ativo nessa cor. */
+.ribbon.inspector { position: relative; }
+.ribbon.inspector::before {
+  content: ""; position: absolute; inset: 0 0 auto 0; height: 3px;
+  background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 35%, transparent));
+  pointer-events: none;
+}
+.inspector .ribbon-tab.active { color: var(--accent-ink); font-weight: 700; }
+.inspector .ribbon-tab.file.active { color: var(--ink); }
+
+/* Ferramentas: realce suave na cor do programa. */
+.inspector .tool:hover { background: color-mix(in srgb, var(--accent) 9%, var(--panel)); }
+.inspector .tool:hover .icon svg { color: var(--accent-ink); }
+.inspector .tool:active { transform: translateY(1px); }
+.inspector .ribbon-group { transition: background-color .15s; }
+
+/* Botões principais na cor do programa. */
+.btn.primary { background: var(--accent); border-color: var(--accent); }
+.btn.primary:hover { background: color-mix(in srgb, var(--accent) 88%, #000); border-color: color-mix(in srgb, var(--accent) 88%, #000); }
+
+/* Diálogos: fundo desfocado e cabeçalho mais claro. */
+.mo-dialog::backdrop { background: rgba(18, 24, 44, .38); backdrop-filter: blur(3px); }
+.mo-dialog h2 { letter-spacing: -.01em; }
+.mo-dialog input[type="password"] { letter-spacing: .12em; }
+
+/* Barra de estado mais discreta. */
+.statusbar { font-size: 11.5px; color: var(--studio-muted, var(--muted)); }
+
+/* Barras de deslocamento finas e discretas. */
+.view ::-webkit-scrollbar { width: 10px; height: 10px; }
+.view ::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--muted) 35%, transparent); border-radius: 10px; border: 2px solid transparent; background-clip: padding-box; }
+.view ::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--muted) 55%, transparent); }
+.view ::-webkit-scrollbar-track { background: transparent; }
+
+@media (prefers-reduced-motion: reduce) { .inspector .tool:active { transform: none; } }
+body[data-current="home"] #app-name::before { content: "M"; display: grid; place-items: center; font-size: 14px; font-weight: 800; color: var(--accent-ink); }
+
+/* Edição Empresa: selo discreto ao lado do nome do programa. */
+body[data-edition="empresa"] #app-name::after {
+  content: "Empresa"; margin-left: 2px; padding: 2px 8px; border-radius: 999px;
+  font-size: 10.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+  color: var(--accent-ink); background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+}
