@@ -274,7 +274,7 @@ function createWindow(appId) {
     });
   }
 
-  win.loadFile(path.join(__dirname, 'src', 'index.html'), { query: { app: appId, ...(policies.edition() ? { edicao: policies.edition() } : {}) } });
+  win.loadFile(path.join(__dirname, 'src', 'index.html'), { query: { app: appId, versao: app.getVersion(), pasta: app.isPackaged ? path.dirname(process.execPath) : '', ...(policies.edition() ? { edicao: policies.edition() } : {}) } });
 
   // A aplicação é uma página local: nunca navega nem abre janelas.
   win.webContents.on('will-navigate', (e) => e.preventDefault());

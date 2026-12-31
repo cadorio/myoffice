@@ -571,7 +571,14 @@
       'dialog',
       { class: 'mo-dialog wide' },
       h('h2', null, BRAND),
-      h('p', null, 'Suite de escritório para desktop: Texto, Folhas e Diapositivos. Funciona sem ligação à Internet e os seus documentos ficam apenas no seu computador.'),
+      (() => {
+        // Versão e pasta de instalação: ajudam a perceber se ficou uma instalação antiga.
+        const q = new URLSearchParams(location.search);
+        const v = q.get('versao');
+        const dir = q.get('pasta');
+        return v ? h('p', { class: 'about-version' }, h('strong', null, 'Versão ' + v), dir ? h('small', null, ' · instalado em ' + dir) : null) : null;
+      })(),
+      h('p', null, 'Suite de escritório com treze programas: Texto, Folhas, Diapositivos, Desenho, Notas, Projetos, Imagem, PDF, Bases de dados, Estatística, Correio, Calendário e Assistente. Os seus documentos ficam no seu computador e funciona sem Internet.'),
       h('h3', null, 'Componentes de terceiros'),
       h('pre', { class: 'notices', tabindex: '0' }, MO.NOTICES || ''),
       h('div', { class: 'dialog-actions' }, h('button', { type: 'button', class: 'btn primary', onclick: () => dlg.close() }, 'Fechar'))
