@@ -16,7 +16,9 @@ const APPS = {
   pdf: ['icon-pdf.svg', '#c8463d'],
   db: ['icon-db.svg', '#a4373a'],
   stats: ['icon-stats.svg', '#9b6a12'],
-  assistant: ['icon-assistant.svg', '#6f5bd3']
+  assistant: ['icon-assistant.svg', '#6f5bd3'],
+  mail: ['icon-mail.svg', '#2563a8'],
+  calendar: ['icon-calendar.svg', '#d9533a']
 };
 const SIZES = [16, 24, 32, 48, 64, 128, 256];
 

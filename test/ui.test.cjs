@@ -1670,6 +1670,47 @@ const cellText = (page, a) =>
     await ctx2.close();
   });
 
+  await test('Calendário: criar evento, repetição, vistas, .ics e guardar', page, async () => {
+    await go(page, 'calendar');
+    await page.evaluate(() => { window.confirm = () => true; MO.modules.calendar.newDoc(); MO.modules.calendar._debug.setCursor('2027-03-01'); MO.modules.calendar._debug.setView('month'); });
+    // Novo evento pelo diálogo: semanal, 4 vezes.
+    await page.click('.cal-new');
+    await page.waitForSelector('.cal-dialog');
+    await page.fill('.cal-dialog form > input[type="text"]', 'Aula de piano');
+    await page.fill('.cal-dialog input[type="date"] >> nth=0', '2027-03-02');
+    await page.fill('.cal-dialog input[type="time"] >> nth=0', '18:00');
+    await page.fill('.cal-dialog input[type="date"] >> nth=1', '2027-03-02');
+    await page.fill('.cal-dialog input[type="time"] >> nth=1', '19:00');
+    await page.selectOption('.cal-dialog select >> nth=1', 'weekly');
+    await page.fill('.cal-dialog input[type="date"] >> nth=2', '2027-03-23');
+    await page.click('.cal-dialog button[type=submit]');
+    const occ = await page.evaluate(() => MO.modules.calendar._debug.between('2027-03-01', '2027-04-30').map((o) => o.start.getDate() + '/' + (o.start.getMonth() + 1)));
+    assert.deepEqual(occ, ['2/3', '9/3', '16/3', '23/3']);
+    assert.equal(await page.locator('.cal-month .cal-event:has-text("Aula de piano")').count(), 4);
+    // Vistas de semana, dia e agenda mostram o evento.
+    for (const v of ['week', 'day', 'agenda']) {
+      await page.evaluate((v) => { MO.modules.calendar._debug.setCursor('2027-03-09'); MO.modules.calendar._debug.setView(v); }, v);
+      assert.ok(await page.locator('.cal-grid .cal-event:has-text("Aula de piano"), .cal-agenda-row:has-text("Aula de piano")').count() >= 1, 'vista ' + v);
+    }
+    // .ics: exporta e volta a ler com a mesma repetição; importa eventos de outro calendário.
+    const ics = await page.evaluate(() => MO.modules.calendar._debug.toICS());
+    assert.match(ics, /RRULE:FREQ=WEEKLY;UNTIL=20270323/);
+    const back = await page.evaluate((t) => MO.modules.calendar._debug.fromICS(t), ics);
+    assert.equal(back[0].repeat, 'weekly');
+    await page.evaluate(() => MO.modules.calendar.load('BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:x1\r\nDTSTART;VALUE=DATE:20270410\r\nDTEND;VALUE=DATE:20270412\r\nSUMMARY:Feriado\\, ponte\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:x2\r\nDTSTART:20270405T080000Z\r\nDTEND:20270405T090000Z\r\nSUMMARY:Chamada\r\nRRULE:FREQ=DAILY;COUNT=3\r\nEXDATE:20270406T080000Z\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n', 'ics'));
+    const imp = await page.evaluate(() => MO.modules.calendar._debug.between('2027-04-01', '2027-04-30').map((o) => o.ev.title + ' ' + o.start.getDate()));
+    assert.deepEqual(imp, ['Chamada 5', 'Chamada 7', 'Feriado, ponte 10']);
+    // Guardar e voltar a abrir.
+    const saved = await page.evaluate(() => MO.modules.calendar.serialize());
+    await page.evaluate((t) => MO.modules.calendar.load(t, 'mocal'), saved);
+    assert.equal(await page.evaluate(() => MO.modules.calendar._debug.cal().events.length), 2);
+  });
+
+  await test('Correio: na versão web explica que precisa da aplicação instalada', page, async () => {
+    await go(page, 'mail');
+    assert.match(await page.locator('.mail-setup-card').innerText(), /aplicação instalada/);
+  });
+
   await test('Sem erros na consola da página', page, async () => {
     assert.deepEqual(errors, []);
   });

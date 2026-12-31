@@ -7,3 +7,5 @@ projects
 pdf
 db
 assistant
+mail
+calendar

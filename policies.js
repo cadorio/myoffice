@@ -9,12 +9,13 @@
 //   "programas": ["writer", ...],     só estes programas abrem (além da escolha no instalador)
 //   "iaOnline": false,                desliga a IA online
 //   "servidoresBaseDados": false,     proíbe ligações a MySQL, PostgreSQL e SQL Server
-//   "guardarPalavrasPasse": false     não deixa guardar palavras-passe de servidores
+//   "guardarPalavrasPasse": false     não deixa guardar palavras-passe de servidores e de correio
+//   "correio": false                  proíbe ligações a servidores de correio (IMAP/SMTP)
 // }
 const fs = require('fs');
 const path = require('path');
 
-const PROGRAMS = ['writer', 'sheets', 'slides', 'draw', 'notes', 'projects', 'image', 'pdf', 'db', 'stats', 'assistant'];
+const PROGRAMS = ['writer', 'sheets', 'slides', 'draw', 'notes', 'projects', 'image', 'pdf', 'db', 'stats', 'assistant', 'mail', 'calendar'];
 let cache;
 
 // Ao lado do executável (Windows, Linux) ou nos recursos da aplicação (macOS, Contents/Resources:
@@ -34,7 +35,7 @@ function read() {
     if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
       if (raw.edicao === 'empresa') cache.edicao = 'empresa';
       if (Array.isArray(raw.programas)) cache.programas = raw.programas.filter((p) => PROGRAMS.includes(p));
-      for (const k of ['iaOnline', 'servidoresBaseDados', 'guardarPalavrasPasse']) if (typeof raw[k] === 'boolean') cache[k] = raw[k];
+      for (const k of ['iaOnline', 'servidoresBaseDados', 'guardarPalavrasPasse', 'correio']) if (typeof raw[k] === 'boolean') cache[k] = raw[k];
     }
   } catch { /* sem políticas */ }
   return cache;
