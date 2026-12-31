@@ -147,7 +147,7 @@ function installedApps() {
   installedCache = null;
   try {
     if (app.isPackaged) {
-      const list = fsSync.readFileSync(path.join(path.dirname(process.execPath), 'programas.txt'), 'utf8')
+      const list = fsSync.readFileSync(policies.locate('programas.txt'), 'utf8')
         .split(/\r?\n/).map((x) => x.trim()).filter((x) => APPS.includes(x) && x !== 'home');
       if (list.length) installedCache = new Set(list);
     }

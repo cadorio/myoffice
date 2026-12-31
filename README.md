@@ -312,7 +312,7 @@ Para criar os instaladores localmente: `npm run dist:empresa:win` (ou `dist:empr
 - **Instalação em massa** com o MSI (GPO, Intune ou `msiexec /qn`), ou com o instalador `.exe`, onde se **escolhem os programas** a instalar.
 - **Dados em casa**: sem nuvem; documentos no PC ou no servidor da própria empresa (MySQL, PostgreSQL, SQL Server).
 - **IA online com dados na Europa** no plano Empresa, através de um fornecedor europeu com contrato de tratamento de dados, com créditos por utilizador e teto de gastos.
-- **Políticas centralizadas**: `politicas.json` na pasta de instalação (no macOS, em `Contents/MacOS`), distribuído por GPO ou Intune, vale para todos os utilizadores do computador:
+- **Políticas centralizadas**: `politicas.json` na pasta de instalação (no macOS, em `Contents/Resources`), distribuído por GPO ou Intune, vale para todos os utilizadores do computador:
 
   | Chave | Efeito |
   | --- | --- |

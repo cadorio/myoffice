@@ -1,6 +1,6 @@
 'use strict';
 
-// Políticas da empresa: politicas.json ao lado do executável (no macOS, em Contents/MacOS).
+// Políticas da empresa: politicas.json ao lado do executável (no macOS, em Contents/Resources).
 // O departamento de informática edita este ficheiro (ou distribui-o por GPO/Intune) e as regras
 // valem para todos os utilizadores do computador. Sem o ficheiro, nada fica restringido.
 //
@@ -17,9 +17,14 @@ const path = require('path');
 const PROGRAMS = ['writer', 'sheets', 'slides', 'draw', 'notes', 'projects', 'image', 'pdf', 'db', 'stats', 'assistant'];
 let cache;
 
-function file() {
-  return path.join(path.dirname(process.execPath), 'politicas.json');
+// Ao lado do executável (Windows, Linux) ou nos recursos da aplicação (macOS, Contents/Resources:
+// ficheiros em Contents/MacOS impediriam a assinatura do .app).
+function locate(name) {
+  const places = [path.join(path.dirname(process.execPath), name)];
+  if (process.resourcesPath) places.push(path.join(process.resourcesPath, name));
+  return places.find((p) => fs.existsSync(p)) || places[0];
 }
+const file = () => locate('politicas.json');
 
 function read() {
   if (cache !== undefined) return cache;
@@ -41,4 +46,4 @@ const allowsProgram = (id) => !read().programas || read().programas.includes(id)
 // Regras de sim/não: só "false" escrito no ficheiro proíbe.
 const allows = (key) => read()[key] !== false;
 
-module.exports = { read, edition, allowsProgram, allows, _reset: () => { cache = undefined; } };
+module.exports = { locate, read, edition, allowsProgram, allows, _reset: () => { cache = undefined; } };

@@ -13,8 +13,8 @@ module.exports = {
   appId: 'com.github.cadorio.myoffice.empresa',
   productName: 'MyOffice Empresa',
   directories: { ...base.directories, output: 'dist-empresa' },
-  extraFiles: empresaFiles,
-  win: { ...base.win },
+  // Cada sistema tem a sua lista (as listas gerais juntam-se às de cada sistema).
+  win: { ...base.win, extraFiles: empresaFiles },
   nsis: {
     ...base.nsis,
     shortcutName: 'MyOffice Empresa',
@@ -28,11 +28,12 @@ module.exports = {
     menuCategory: 'MyOffice Empresa',
     artifactName: 'MyOffice-Empresa-${version}-x64.msi'
   },
-  // No macOS o executável fica em Contents/MacOS: os ficheiros vão para lá.
-  mac: { ...base.mac, artifactName: 'MyOffice-Empresa-${version}-mac-${arch}.${ext}', extraFiles: [{ ...empresaFiles[0], to: 'MacOS' }] },
+  // No macOS vão para Contents/Resources (ficheiros em Contents/MacOS impedem a assinatura).
+  mac: { ...base.mac, artifactName: 'MyOffice-Empresa-${version}-mac-${arch}.${ext}', extraResources: [{ ...empresaFiles[0] }] },
   dmg: { ...base.dmg, title: 'MyOffice Empresa ${version}', artifactName: 'MyOffice-Empresa-${version}-mac-${arch}.${ext}' },
   linux: {
     ...base.linux,
+    extraFiles: empresaFiles,
     synopsis: 'Suite de escritório para empresas, privada e sem nuvem',
     description: 'Texto, Folhas, Diapositivos, Desenho, Notas, Projetos, PDF, Bases de dados e Assistente, com políticas centralizadas.',
     artifactName: 'MyOffice-Empresa-${version}-linux-${arch}.${ext}',

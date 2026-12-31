@@ -303,6 +303,8 @@ const cellText = (page, a) =>
     await page.click('.sheet-chart button[title="Editar o gráfico"]');
     await page.click('.chart-dialog .chart-type[data-type="pie"]');
     await page.click('.chart-dialog button[type=submit]');
+    // O diálogo fecha e o gráfico muda de seguida (em máquinas lentas pode demorar um instante).
+    await page.waitForFunction(() => JSON.parse(MO.modules.sheets.serialize()).sheets[0].charts[0].type === 'pie', null, { timeout: 5000 }).catch(() => {});
     charts = JSON.parse(await page.evaluate(() => MO.modules.sheets.serialize())).sheets[0].charts;
     assert.equal(charts[0].type, 'pie');
     // Eliminar e anular
