@@ -370,7 +370,8 @@ Cada versão traz três formatos. Escolha um:
 | [`MyOffice-1.30.0-x64-portatil.zip`](https://github.com/cadorio/myoffice/releases/download/v.1.30.0/MyOffice-1.30.0-x64-portatil.zip) | Sem instalação. Extraia e abra `MyOffice.exe` (por exemplo, numa pen USB). Não cria atalhos nem associações. |
 
 1. Descarregue o formato que quer na [página de versões](https://github.com/cadorio/myoffice/releases/latest).
-2. Abra o ficheiro e siga o assistente de instalação, em português; é mostrada a licença Apache 2.0 antes de instalar.
+2. Abra o ficheiro e siga o assistente de instalação, em português; é mostrada a licença Apache 2.0 antes de instalar. O MyOffice instala-se para o seu utilizador, sem pedir administrador.
+   > **Nas versões até à 1.42**, o instalador perguntava «Para quem instalar?»: escolha **Apenas para mim**. A opção «Todos os utilizadores» reabria o assistente desde o início (parecia que era preciso instalar duas vezes). Desde a 1.42.1 essa pergunta já não aparece; para instalar para todos os utilizadores use o MSI.
 3. **Escolha os programas**: o instalador mostra uma lista com os treze programas, todos marcados. Desmarque os que não quer; ficam sem atalho e não aparecem na aplicação. Para mudar a escolha, volte a executar o instalador (a escolha anterior vem preenchida).
 4. **Aviso do Windows:** enquanto não houver assinatura digital, o SmartScreen mostra "O Windows protegeu o computador". Clique em **Mais informações** e depois em **Executar mesmo assim**.
 
