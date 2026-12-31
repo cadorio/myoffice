@@ -128,7 +128,10 @@
       for (let attempt = 0; attempt < 3 && plain === null; attempt++) {
         const res = await MO.dialog({ title: 'Documento protegido', message: attempt ? 'Palavra-passe incorreta. Tente de novo.' : `"${file.name}" está protegido por palavra-passe.`, fields: [{ name: 'pw', label: 'Palavra-passe', type: 'password' }], okLabel: 'Abrir' });
         if (!res) return;
-        try { plain = await MO.Protect.decrypt(file.content, res.pw); password = res.pw; } catch (e) { if (attempt === 2) return MO.toast(e.message); }
+        try { plain = await MO.Protect.decrypt(file.content, res.pw); password = res.pw; } catch (e) {
+          if (attempt === 2) return MO.toast(e.message);
+          await new Promise((r) => setTimeout(r, 1000 * 2 ** attempt)); // espera crescente entre tentativas
+        }
       }
       file = { ...file, content: plain };
     }

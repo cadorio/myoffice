@@ -405,8 +405,42 @@ function lockDownSession() {
     }
     callback({ cancel: !allowed });
   });
+  denyDevices(ses);
+}
+
+// Câmara, microfone, ecrã, USB, HID, série, Bluetooth, localização, notificações…: tudo recusado.
+// Só o ecrã inteiro é permitido.
+function denyDevices(ses) {
   ses.setPermissionRequestHandler((_wc, permission, callback) => callback(permission === 'fullscreen'));
   ses.setPermissionCheckHandler((_wc, permission) => permission === 'fullscreen');
+  ses.setDevicePermissionHandler(() => false);
+  if (ses.setDisplayMediaRequestHandler) ses.setDisplayMediaRequestHandler((_req, callback) => callback({}));
+  ses.on('select-hid-device', (event, _details, callback) => { event.preventDefault(); callback(); });
+  ses.on('select-serial-port', (event, _ports, _wc, callback) => { event.preventDefault(); callback(''); });
+  ses.on('select-usb-device', (event, _details, callback) => { event.preventDefault(); callback(); });
+  ses.on('will-download', (event) => event.preventDefault());
+}
+
+// Pré-visualização de impressão: sessão própria, também sem rede. Só o PDF temporário (na pasta
+// temporária) e o leitor de PDF do Chromium podem ser carregados.
+let previewLocked = false;
+function lockDownPreview() {
+  const ses = session.fromPartition('myoffice-preview');
+  if (previewLocked) return ses;
+  previewLocked = true;
+  const tmp = path.resolve(app.getPath('temp'));
+  ses.webRequest.onBeforeRequest((details, callback) => {
+    let allowed = /^(data|blob|chrome-extension|chrome|devtools):/i.test(details.url);
+    if (!allowed && details.url.startsWith('file:')) {
+      try {
+        const p = fileURLToPath(details.url);
+        allowed = path.dirname(p) === tmp && /^myoffice-pre-visualizacao-\d+-\d+\.pdf$/.test(path.basename(p));
+      } catch { allowed = false; }
+    }
+    callback({ cancel: !allowed });
+  });
+  denyDevices(ses);
+  return ses;
 }
 
 const LICENSE_BLOCK = 'O período experimental terminou. Ative uma licença em Ficheiro › Licença para guardar e exportar.';
@@ -598,6 +632,7 @@ function registerIpc() {
     } catch {
       return { error: 'Não foi possível preparar a pré-visualização.' };
     }
+    lockDownPreview();
     const preview = new BrowserWindow({
       parent: winOf(event),
       width: 980,
@@ -626,6 +661,8 @@ function registerIpc() {
 app.on('web-contents-created', (_event, contents) => {
   contents.on('will-attach-webview', (event) => event.preventDefault());
   contents.on('will-navigate', (event) => event.preventDefault());
+  contents.on('will-redirect', (event) => event.preventDefault());
+  contents.on('will-frame-navigate', (event) => { if (!event.isMainFrame) event.preventDefault(); });
   contents.setWindowOpenHandler(() => ({ action: 'deny' }));
 });
 
@@ -713,6 +750,7 @@ function setupMacLaunchers(ids) {
     }
   } catch { /* sem atalhos: a aplicação continua a funcionar */ }
 }
+
 
 if (!app.requestSingleInstanceLock()) {
   app.quit();

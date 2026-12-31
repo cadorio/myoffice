@@ -1,6 +1,6 @@
 {
   "name": "myoffice",
-  "version": "1.39.0",
+  "version": "1.40.0",
   "private": true,
   "description": "Suite de escritório local com texto, folhas de cálculo, apresentações, desenho vetorial e assistente independente.",
   "main": "main.js",
@@ -181,7 +181,8 @@
       "runAsNode": false,
       "enableNodeOptionsEnvironmentVariable": false,
       "enableNodeCliInspectArguments": false,
-      "onlyLoadAppFromAsar": true
+      "onlyLoadAppFromAsar": true,
+      "enableCookieEncryption": true
     },
     "copyright": "Copyright © 2025-2026 MyOffice. Licença Apache 2.0.",
     "msi": {
