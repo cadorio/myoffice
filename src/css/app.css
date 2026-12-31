@@ -2962,3 +2962,5 @@ body[data-current="calendar"] { --accent: #d9533a; --app-icon: url("../assets/ic
 .mail-compose-dialog textarea { resize: vertical; font: inherit; min-height: 220px; }
 .mail-from { font-size: 12.5px; color: var(--studio-muted); }
 @media (max-width: 1000px) { .mail-layout { grid-template-columns: 170px 260px minmax(0, 1fr); } .cal-side { display: none; } }
+.workspace-tool.mail { --tool-color: #2563a8; }
+.workspace-tool.calendar { --tool-color: #d9533a; }
