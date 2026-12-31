@@ -22,7 +22,7 @@ Gratuito e de código aberto. Somas SHA-256: [Windows](https://github.com/cadori
 
 [Notas da versão](https://github.com/cadorio/myoffice/releases/tag/v.1.30.0) · [Versões anteriores](https://github.com/cadorio/myoffice/releases) · [Reportar um problema](https://github.com/cadorio/myoffice/issues)
 
-> Os instaladores acima são da **versão 1.30**. As novidades da 1.31 à 1.37 (Estatística, versão para Chromebook, mais leve e mais rápido, análises para teses, compatibilidade com o Office, folhas grandes mais rápidas e atalhos por programa no macOS) já estão no código e entram nos instaladores quando for publicada a próxima versão.
+> Os instaladores acima são da **versão 1.30**. As novidades da 1.31 à 1.40 (Estatística, versão para Chromebook, mais leve e mais rápido, análises para teses, compatibilidade com o Office, folhas grandes mais rápidas, programas separados, atalhos por programa no macOS, proteção contra injeção de SQL, documentos protegidos por palavra-passe e segurança reforçada) já estão no código e entram nos instaladores quando for publicada a próxima versão.
 
 ![MyOffice Bases de dados](docs/screenshots/bases-de-dados.png)
 
@@ -523,10 +523,10 @@ git clone https://github.com/cadorio/myoffice.git
 cd myoffice
 npm install
 npm start          # abre a aplicação
-npm test           # testes do motor de fórmulas, do assistente, da IA online e do servidor de créditos, das licenças e das ligações a servidores
+npm test           # testes do motor de fórmulas, do assistente, da IA online e do servidor de créditos, das licenças, das ligações a servidores, da proteção contra injeção de SQL, dos documentos protegidos e da Estatística
 MO_TEST_MYSQL=utilizador:senha@127.0.0.1:3306/base MO_TEST_PG=utilizador:senha@127.0.0.1:5432/base node test/dbserver-live.test.js   # testes com servidores reais (opcional)
 npm run server     # servidor de IA (contas e créditos); ver docs/ia-online.md
-npm run test:ui    # 60 testes da interface no browser: Texto, Folhas, Desenho, Notas, Projetos, Imagem, Bases de dados… (requer o Playwright)
+npm run test:ui    # 61 testes da interface e 3 de compatibilidade com o Office no browser: Texto, Folhas, Desenho, Notas, Projetos, Imagem, Bases de dados… (requer o Playwright)
 npm run dist:win   # instaladores Windows na pasta dist/ (também dist:mac e dist:linux)
 npm run train:ai   # reconstrói o índice do Assistente depois de alterar este README
 npm run notices    # atualiza os avisos de licença de terceiros
@@ -534,7 +534,7 @@ node tools/vendor-pdf.js   # atualiza as bibliotecas de PDF em src/vendor
 node tools/vendor-db.js    # atualiza o SQLite e o leitor de Access em src/vendor
 ```
 
-O workflow **Instaladores** do GitHub Actions corre os testes e cria os instaladores de Windows, macOS e Linux em cada alteração ao `main`. Uma tag `vX.Y.Z` (com `v` minúsculo) publica também uma release com todos os ficheiros e as somas SHA-256.
+O workflow **Instaladores** do GitHub Actions corre os testes e cria os instaladores de Windows, macOS e Linux em cada alteração ao `main`. Uma tag `vX.Y.Z` (com `v` minúsculo) publica também uma release com todos os ficheiros e as somas SHA-256. Em cada pedido de alteração, o workflow de testes corre também o `npm audit` (falha com vulnerabilidades críticas) e o Dependabot propõe atualizações das dependências todas as semanas.
 
 ### Estrutura
 
@@ -564,6 +564,8 @@ server/gateway.js  Servidor de IA: contas, créditos, limites e fornecedores
   js/statlib.js    Estatística: testes, distribuições e ficheiros .sav
   js/charts.js     Motor de gráficos (Folhas, Texto e Diapositivos)
   js/formula.js    Motor de fórmulas
+  js/sqlguard.js   Proteção contra injeção de SQL (página e processo principal)
+  js/protect.js    Documentos protegidos por palavra-passe (AES-256-GCM)
   js/ooxml.js      Conversão DOCX, XLSX e PPTX
   js/formats.js    Abrir ODT, ODS, ODP, RTF e Markdown; exportar Markdown
   js/themes.js     Temas partilhados
