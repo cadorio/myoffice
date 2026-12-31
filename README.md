@@ -473,6 +473,9 @@ Por omissão, o Assistente funciona inteiramente no computador, sem Internet, co
 | **Ctrl+roda do rato** | Zoom no Desenho |
 | **Tab / Ctrl+Enter** | Novo ramo / novo irmão num mapa mental (Desenho) |
 | **Enter / F2** | Editar a célula selecionada (Estatística) |
+| **← / → · T** | Período anterior / seguinte · hoje (Calendário) |
+| **D · S · M · A** | Vista de dia, semana, mês ou agenda (Calendário) |
+| **Ctrl+N** | Nova mensagem (Correio) |
 
 ## Fórmulas
 
@@ -540,14 +543,15 @@ Também aceitam colunas e linhas inteiras (`=SOMA(A:A)`, `=SOMA(2:2)`) e os nome
 - A ligação ao SQL Server ainda não foi testada com um servidor real. Nas tabelas do servidor não há diagrama de relações nem subformulários, e as perguntas em português não seguem ligações entre tabelas.
 - A IA online precisa do servidor de IA do MyOffice a funcionar (não vem com a aplicação; ver [docs/ia-online.md](docs/ia-online.md)).
 - Coautoria em tempo real e armazenamento na nuvem.
-- Correio eletrónico e calendário.
+- No Correio: entrar com a conta Google ou Microsoft sem palavra-passe de aplicação (OAuth), contas Exchange/ActiveSync, rascunhos guardados no servidor, assinaturas e regras; as mensagens escrevem-se em texto simples.
+- No Calendário: sincronizar com o Google Calendar, Outlook ou iCloud (CalDAV) e enviar ou responder a convites; os lembretes só aparecem com o programa aberto.
 - As versões para macOS e Linux são novas e ainda não foram testadas em computadores reais; no macOS ainda não há certificado da Apple (é preciso abrir com o botão direito na 1.ª vez). A escolha dos programas no instalador só existe no Windows.
 
 ## Perguntas frequentes
 
 **É grátis?** Sim. Os programas são gratuitos e de código aberto (Apache 2.0). Só a IA online, que é opcional, gasta créditos.
 
-**Preciso de Internet?** Não. Tudo funciona sem ligação; a Internet só é usada se ligar a IA online ou um servidor de bases de dados.
+**Preciso de Internet?** Não. Tudo funciona sem ligação; a Internet só é usada se ligar a IA online, um servidor de bases de dados ou uma conta no Correio.
 
 **Consigo abrir os meus ficheiros do Word, Excel e PowerPoint?** Sim, e voltar a gravá-los nesses formatos. Também abre ficheiros do LibreOffice (ODT, ODS, ODP), RTF e Markdown. Documentos muito complexos podem perder alguns elementos (ver [Ficheiros do Microsoft Office](#ficheiros-do-microsoft-office)); o original nunca é alterado.
 
@@ -556,6 +560,8 @@ Também aceitam colunas e linhas inteiras (`=SOMA(A:A)`, `=SOMA(2:2)`) e os nome
 **Funciona em Mac e Linux?** Sim, desde a versão 1.29: DMG para Mac (Apple Silicon e Intel), .deb e AppImage para Linux. São versões novas, ainda pouco testadas.
 
 **Posso instalar só alguns programas?** Sim, o instalador `.exe` deixa escolher. Volte a executá-lo para mudar a escolha.
+
+**Posso usar o Gmail ou o Outlook no Correio?** Sim. Crie uma «palavra-passe de aplicação» nas definições de segurança da conta (Google: Segurança › Palavras-passe de aplicações; Microsoft: Segurança › Opções avançadas) e use-a no MyOffice. A ligação é sempre cifrada.
 
 **Prefiro as ferramentas ao lado.** Clique no botão ⇆ no cabeçalho das ferramentas e escolha À direita ou À esquerda.
 
