@@ -53,6 +53,10 @@ Var moChk_db
 Var moSel_assistant
 Var moSel_stats
 Var moChk_stats
+Var moSel_mail
+Var moChk_mail
+Var moSel_calendar
+Var moChk_calendar
 Var moChk_assistant
 
 Function moProgramsPage
@@ -128,6 +132,18 @@ Function moProgramsPage
   ReadRegStr $1 HKCU "Software\MyOffice\Programas" "stats"
   ${If} $1 != "0"
     ${NSD_Check} $moChk_stats
+  ${EndIf}
+  ${NSD_CreateCheckbox} 52% 108u 47% 12u "Correio — ler e enviar e-mails"
+  Pop $moChk_mail
+  ReadRegStr $1 HKCU "Software\MyOffice\Programas" "mail"
+  ${If} $1 != "0"
+    ${NSD_Check} $moChk_mail
+  ${EndIf}
+  ${NSD_CreateCheckbox} 4u 124u 47% 12u "Calendário — eventos e lembretes"
+  Pop $moChk_calendar
+  ReadRegStr $1 HKCU "Software\MyOffice\Programas" "calendar"
+  ${If} $1 != "0"
+    ${NSD_Check} $moChk_calendar
   ${EndIf}
   nsDialogs::Show
 FunctionEnd
@@ -211,6 +227,20 @@ Function moProgramsLeave
   ${Else}
     StrCpy $moSel_stats "0"
   ${EndIf}
+  ${NSD_GetState} $moChk_mail $moSel_mail
+  ${If} $moSel_mail == ${BST_CHECKED}
+    StrCpy $moSel_mail "1"
+    IntOp $2 $2 + 1
+  ${Else}
+    StrCpy $moSel_mail "0"
+  ${EndIf}
+  ${NSD_GetState} $moChk_calendar $moSel_calendar
+  ${If} $moSel_calendar == ${BST_CHECKED}
+    StrCpy $moSel_calendar "1"
+    IntOp $2 $2 + 1
+  ${Else}
+    StrCpy $moSel_calendar "0"
+  ${EndIf}
   ${If} $2 == 0
     MessageBox MB_OK|MB_ICONEXCLAMATION "Escolha pelo menos um programa."
     Abort
@@ -253,6 +283,8 @@ FunctionEnd
   !insertmacro moMaybeShortcut "db" "MyOffice Bases de dados" "--db" "pt.myoffice.db" "Tabelas, formulários, consultas e relatórios"
   !insertmacro moMaybeShortcut "stats" "MyOffice Estatística" "--stats" "pt.myoffice.stats" "Análise de dados: descritivas, testes, correlação e regressão"
   !insertmacro moMaybeShortcut "assistant" "MyOffice Assistente" "--assistant" "pt.myoffice.assistant" "Ajuda, fórmulas e rascunhos sem Internet"
+  !insertmacro moMaybeShortcut "mail" "MyOffice Correio" "--mail" "pt.myoffice.mail" "Ler e enviar correio eletrónico (IMAP e SMTP)"
+  !insertmacro moMaybeShortcut "calendar" "MyOffice Calendário" "--calendar" "pt.myoffice.calendar" "Eventos, lembretes e calendários .ics"
   FileClose $9
 !macroend
 
@@ -270,6 +302,8 @@ FunctionEnd
   !insertmacro moRemoveShortcut "MyOffice Bases de dados" "pt.myoffice.db"
   !insertmacro moRemoveShortcut "MyOffice Estatística" "pt.myoffice.stats"
   !insertmacro moRemoveShortcut "MyOffice Assistente" "pt.myoffice.assistant"
+  !insertmacro moRemoveShortcut "MyOffice Correio" "pt.myoffice.mail"
+  !insertmacro moRemoveShortcut "MyOffice Calendário" "pt.myoffice.calendar"
   WinShell::UninstAppUserModelId "pt.myoffice.home"
   Delete "$INSTDIR\programas.txt"
   ${ifNot} ${isUpdated}

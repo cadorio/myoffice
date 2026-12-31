@@ -6,26 +6,27 @@ const { fileURLToPath } = require('url');
 const license = require('./license.js').createManager(app);
 const ai = require('./ai');
 const dbServers = require('./dbserver.js').createManager(app, safeStorage);
+const mailServers = require('./mailserver.js').createManager(app, safeStorage, dialog);
 const spell = require('./spell.js').createThreaded(app.getPath('userData'));
 const path = require('path');
 const fs = require('fs/promises');
 const fsSync = require('fs');
 
-const NATIVE_EXT = ['modoc', 'mosheet', 'moslides', 'modraw', 'monotes', 'moproj', 'moimg', 'pdf', 'modb', 'mostat'];
+const NATIVE_EXT = ['modoc', 'mosheet', 'moslides', 'modraw', 'monotes', 'moproj', 'moimg', 'pdf', 'modb', 'mostat', 'mocal'];
 // Formatos do Word, Excel e PowerPoint: são binários (ZIP) e convertidos na interface.
 const BINARY_EXT = ['docx', 'xlsx', 'pptx', 'pdf', 'modb', 'accdb', 'mdb', 'png', 'jpg', 'jpeg', 'webp', 'sav'];
 // Só para abrir: OpenDocument, modelos e ficheiros com macros do Office, GIF e BMP.
 const BINARY_OPEN = [...BINARY_EXT, 'docm', 'dotx', 'dotm', 'xlsm', 'xltx', 'xltm', 'pptm', 'potx', 'potm', 'ppsx', 'ppsm', 'odt', 'ods', 'odp', 'gif', 'bmp'];
-const OPEN_EXT = [...NATIVE_EXT, ...BINARY_OPEN, 'html', 'htm', 'txt', 'csv', 'tsv', 'tab', 'rtf', 'md', 'markdown'];
+const OPEN_EXT = [...NATIVE_EXT, ...BINARY_OPEN, 'html', 'htm', 'txt', 'csv', 'tsv', 'tab', 'rtf', 'md', 'markdown', 'ics'];
 const MAX_FILE_BYTES = 64 * 1024 * 1024;
 const MAX_RECENT = 8;
 const APP_ROOT = path.join(__dirname, 'src') + path.sep;
 
 // Cada programa tem a sua janela, independente das outras (como o Word e o Excel):
 // 'home' é o ecrã inicial; os restantes são os programas.
-const APPS = ['home', 'writer', 'sheets', 'slides', 'draw', 'notes', 'projects', 'image', 'pdf', 'db', 'stats', 'assistant'];
-const APP_TITLE = { home: 'MyOffice', writer: 'MyOffice Texto', sheets: 'MyOffice Folhas', slides: 'MyOffice Diapositivos', draw: 'MyOffice Desenho', notes: 'MyOffice Notas', projects: 'MyOffice Projetos', image: 'MyOffice Imagem', pdf: 'MyOffice PDF', db: 'MyOffice Bases de dados', stats: 'MyOffice Estatística', assistant: 'MyOffice Assistente' };
-const EXT_APP = { modoc: 'writer', docx: 'writer', docm: 'writer', dotx: 'writer', dotm: 'writer', odt: 'writer', rtf: 'writer', md: 'writer', markdown: 'writer', xlsm: 'sheets', xltx: 'sheets', xltm: 'sheets', ods: 'sheets', tsv: 'sheets', tab: 'sheets', pptm: 'slides', potx: 'slides', potm: 'slides', ppsx: 'slides', ppsm: 'slides', odp: 'slides', gif: 'image', bmp: 'image', html: 'writer', htm: 'writer', txt: 'writer', mosheet: 'sheets', xlsx: 'sheets', csv: 'sheets', moslides: 'slides', pptx: 'slides', modraw: 'draw', monotes: 'notes', moproj: 'projects', moimg: 'image', png: 'image', jpg: 'image', jpeg: 'image', webp: 'image', pdf: 'pdf', modb: 'db', accdb: 'db', mdb: 'db', mostat: 'stats', sav: 'stats' };
+const APPS = ['home', 'writer', 'sheets', 'slides', 'draw', 'notes', 'projects', 'image', 'pdf', 'db', 'stats', 'assistant', 'mail', 'calendar'];
+const APP_TITLE = { home: 'MyOffice', writer: 'MyOffice Texto', sheets: 'MyOffice Folhas', slides: 'MyOffice Diapositivos', draw: 'MyOffice Desenho', notes: 'MyOffice Notas', projects: 'MyOffice Projetos', image: 'MyOffice Imagem', pdf: 'MyOffice PDF', db: 'MyOffice Bases de dados', stats: 'MyOffice Estatística', assistant: 'MyOffice Assistente', mail: 'MyOffice Correio', calendar: 'MyOffice Calendário' };
+const EXT_APP = { mocal: 'calendar', ics: 'calendar', modoc: 'writer', docx: 'writer', docm: 'writer', dotx: 'writer', dotm: 'writer', odt: 'writer', rtf: 'writer', md: 'writer', markdown: 'writer', xlsm: 'sheets', xltx: 'sheets', xltm: 'sheets', ods: 'sheets', tsv: 'sheets', tab: 'sheets', pptm: 'slides', potx: 'slides', potm: 'slides', ppsx: 'slides', ppsm: 'slides', odp: 'slides', gif: 'image', bmp: 'image', html: 'writer', htm: 'writer', txt: 'writer', mosheet: 'sheets', xlsx: 'sheets', csv: 'sheets', moslides: 'slides', pptx: 'slides', modraw: 'draw', monotes: 'notes', moproj: 'projects', moimg: 'image', png: 'image', jpg: 'image', jpeg: 'image', webp: 'image', pdf: 'pdf', modb: 'db', accdb: 'db', mdb: 'db', mostat: 'stats', sav: 'stats' };
 const windows = new Map(); // app -> { win, dirty, ready, queue }
 let pendingFile = null;
 let pendingView = null;
@@ -65,7 +66,7 @@ function rememberApp(appId) {
 
 function viewFromArgv(argv) {
   const args = new Set(argv);
-  for (const id of ['writer', 'sheets', 'slides', 'draw', 'notes', 'projects', 'image', 'pdf', 'db', 'stats', 'assistant']) {
+  for (const id of ['writer', 'sheets', 'slides', 'draw', 'notes', 'projects', 'image', 'pdf', 'db', 'stats', 'assistant', 'mail', 'calendar']) {
     if (args.has('--' + id)) return id;
   }
   return null;
@@ -338,7 +339,7 @@ const winOf = (event) => entryOf(event).win;
 
 // ---------- Recuperação automática ----------
 // A interface envia de 30 em 30 segundos uma cópia dos documentos com alterações por guardar.
-const DRAFT_MODULES = ['writer', 'sheets', 'slides', 'draw', 'notes', 'projects', 'stats'];
+const DRAFT_MODULES = ['writer', 'sheets', 'slides', 'draw', 'notes', 'projects', 'stats', 'calendar'];
 const draftFile = (id) => path.join(app.getPath('userData'), 'drafts', id + '.json');
 
 async function saveDraft(draft) {
@@ -380,7 +381,7 @@ async function clearDrafts(id) {
   }
 }
 
-const SAVE_EXT = [...NATIVE_EXT, ...BINARY_EXT, 'html', 'txt', 'csv', 'svg', 'md'];
+const SAVE_EXT = [...NATIVE_EXT, ...BINARY_EXT, 'html', 'txt', 'csv', 'svg', 'md', 'ics'];
 // Formatos gravados como bytes (os restantes são texto).
 const BINARY_SAVE = [...BINARY_EXT];
 function cleanExt(filters) {
@@ -450,6 +451,8 @@ function registerIpc() {
   ai.register(ipcMain, fromOurWindow, { app, safeStorage });
   // Ligações a servidores de bases de dados: só a janela do programa Bases de dados as pode usar.
   dbServers.register(ipcMain, (event) => fromOurWindow(event) && entryOf(event).appId === 'db');
+  // Correio: só a janela do programa Correio fala com os servidores de correio.
+  mailServers.register(ipcMain, (event) => fromOurWindow(event) && entryOf(event).appId === 'mail', winOf);
   ipcMain.handle('spell:languages', (event) => (fromOurWindow(event) ? spell.languages() : []));
   ipcMain.handle('spell:check', (event, lang, words) => (fromOurWindow(event) ? spell.check(lang, words) : []));
   ipcMain.handle('spell:suggest', (event, lang, word) => (fromOurWindow(event) ? spell.suggest(lang, word) : []));
@@ -669,7 +672,7 @@ app.on('web-contents-created', (_event, contents) => {
 
 // macOS e Linux: cada programa abre-se do menu da Dock (macOS) ou tem o seu próprio atalho
 // no menu de aplicações (Linux, ~/.local/share/applications), como os atalhos do Windows.
-const DESKTOP_NAME = { writer: 'Texto', sheets: 'Folhas', slides: 'Diapositivos', draw: 'Desenho', notes: 'Notas', projects: 'Projetos', image: 'Imagem', pdf: 'PDF', db: 'Bases de dados', stats: 'Estatística', assistant: 'Assistente' };
+const DESKTOP_NAME = { writer: 'Texto', sheets: 'Folhas', slides: 'Diapositivos', draw: 'Desenho', notes: 'Notas', projects: 'Projetos', image: 'Imagem', pdf: 'PDF', db: 'Bases de dados', stats: 'Estatística', assistant: 'Assistente', mail: 'Correio', calendar: 'Calendário' };
 const DESKTOP_MIME = { writer: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document;application/vnd.oasis.opendocument.text;application/rtf;text/markdown;', sheets: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;application/vnd.oasis.opendocument.spreadsheet;text/csv;', slides: 'application/vnd.openxmlformats-officedocument.presentationml.presentation;application/vnd.oasis.opendocument.presentation;', image: 'image/png;image/jpeg;image/webp;image/gif;image/bmp;', pdf: 'application/pdf;' };
 function setupLaunchers() {
   const ids = Object.keys(DESKTOP_NAME).filter((id) => isInstalled(id));
@@ -789,7 +792,7 @@ if (!app.requestSingleInstanceLock()) {
     });
   });
 
-  app.on('before-quit', () => { dbServers.closeAll(); });
+  app.on('before-quit', () => { dbServers.closeAll(); mailServers.closeAll(); });
 
   app.on('window-all-closed', () => {
     if (process.platform !== 'darwin') app.quit();

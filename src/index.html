@@ -31,6 +31,8 @@
             <button type="button" class="menu-item" data-view="pdf"><span class="app-tile pdf"><img src="assets/icon-pdf.svg" alt=""></span>PDF</button>
             <button type="button" class="menu-item" data-view="db"><span class="app-tile db"><img src="assets/icon-db.svg" alt=""></span>Bases de dados</button>
             <button type="button" class="menu-item" data-view="stats"><span class="app-tile stats"><img src="assets/icon-stats.svg" alt=""></span>Estatística</button>
+            <button type="button" class="menu-item" data-view="mail"><span class="app-tile mail"><img src="assets/icon-mail.svg" alt=""></span>Correio</button>
+            <button type="button" class="menu-item" data-view="calendar"><span class="app-tile calendar"><img src="assets/icon-calendar.svg" alt=""></span>Calendário</button>
             <button type="button" class="menu-item" data-view="assistant"><span class="app-tile assistant"><img src="assets/icon-assistant.svg" alt=""></span>Assistente IA</button>
           </div>
         </div>
@@ -57,6 +59,8 @@
         <button type="button" class="rail-btn" data-view="pdf"><span class="app-tile pdf"><img src="assets/icon-pdf.svg" alt=""></span>PDF</button>
         <button type="button" class="rail-btn" data-view="db"><span class="app-tile db"><img src="assets/icon-db.svg" alt=""></span>Bases de dados</button>
         <button type="button" class="rail-btn" data-view="stats"><span class="app-tile stats"><img src="assets/icon-stats.svg" alt=""></span>Estatística</button>
+        <button type="button" class="rail-btn" data-view="mail"><span class="app-tile mail"><img src="assets/icon-mail.svg" alt=""></span>Correio</button>
+        <button type="button" class="rail-btn" data-view="calendar"><span class="app-tile calendar"><img src="assets/icon-calendar.svg" alt=""></span>Calendário</button>
         <button type="button" class="rail-btn" data-view="assistant"><span class="app-tile assistant"><img src="assets/icon-assistant.svg" alt=""></span>Assistente</button>
       </nav>
 
@@ -109,6 +113,12 @@
                 </button>
                 <button type="button" class="workspace-tool db" data-view="db">
                   <span class="tool-symbol"><img src="assets/icon-db.svg" alt=""></span><span class="tool-copy"><strong>Bases de dados</strong><small>Tabelas, formulários e consultas</small></span><span class="tool-arrow">↗</span>
+                </button>
+                <button type="button" class="workspace-tool mail" data-view="mail">
+                  <span class="tool-symbol"><img src="assets/icon-mail.svg" alt=""></span><span class="tool-copy"><strong>Correio</strong><small>Leia e envie e-mails</small></span><span class="tool-arrow">↗</span>
+                </button>
+                <button type="button" class="workspace-tool calendar" data-view="calendar">
+                  <span class="tool-symbol"><img src="assets/icon-calendar.svg" alt=""></span><span class="tool-copy"><strong>Calendário</strong><small>Eventos, lembretes e agenda</small></span><span class="tool-arrow">↗</span>
                 </button>
                 <button type="button" class="workspace-tool assistant" data-view="assistant">
                   <span class="tool-symbol"><img src="assets/icon-assistant.svg" alt=""></span><span class="tool-copy"><strong>Assistente IA</strong><small>Peça ajuda aos seus programas</small></span><span class="tool-arrow">↗</span>
@@ -174,6 +184,8 @@
         <section id="view-pdf" class="view module" hidden></section>
         <section id="view-db" class="view module" hidden></section>
         <section id="view-stats" class="view module" hidden></section>
+        <section id="view-mail" class="view module" hidden></section>
+        <section id="view-calendar" class="view module" hidden></section>
         <section id="view-assistant" class="view" hidden></section>
       </div>
     </div>
@@ -231,6 +243,8 @@
   <script src="js/db.js"></script>
   <script src="js/statlib.js"></script>
   <script src="js/stats.js"></script>
+  <script src="js/mail.js"></script>
+  <script src="js/calendar.js"></script>
   <script src="js/assistant-app.js"></script>
   <script src="js/app.js"></script>
 </body>

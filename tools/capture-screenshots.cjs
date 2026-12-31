@@ -14,7 +14,7 @@ const { pathToFileURL } = require('node:url');
   console.log('A abrir o MyOffice...');
   await page.goto(pathToFileURL(path.resolve('src/index.html')).href, { waitUntil: 'load', timeout: 60000 });
   // Os programas só são preparados quando abertos; as capturas preparam-nos todos antes de os encher.
-  await page.evaluate(() => ['writer', 'sheets', 'slides', 'draw', 'notes', 'projects', 'image', 'pdf', 'db', 'stats'].forEach((id) => MO.ensureModule(id)));
+  await page.evaluate(() => ['writer', 'sheets', 'slides', 'draw', 'notes', 'projects', 'image', 'pdf', 'db', 'stats', 'mail', 'calendar'].forEach((id) => MO.ensureModule(id)));
   // As fotos mostram cada programa como na aplicação instalada: sem a barra com os outros programas.
   await page.addStyleTag({ content: '#rail, #launcher, #launcher-menu { display: none !important; }' });
   await page.waitForTimeout(1200);
@@ -177,6 +177,52 @@ const { pathToFileURL } = require('node:url');
   await page.waitForTimeout(600);
   await page.evaluate(() => { document.querySelector('.st-outpane').scrollTop = 0; });
   await capture('stats', 'estatistica.png');
+  // Calendário com uma semana de trabalho.
+  await page.evaluate(() => {
+    const d = new Date();
+    const mon = new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7));
+    const at = (day, h, m = 0) => { const x = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + day, h, m); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}T${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`; };
+    const day = (n) => at(n, 0).slice(0, 10);
+    MO.modules.calendar.load(JSON.stringify({ format: 'myoffice-calendar', version: 1, calendars: [{ id: 'c1', name: 'Pessoal', color: '#d9533a', visible: true }, { id: 'c2', name: 'Trabalho', color: '#2563a8', visible: true }, { id: 'c3', name: 'Família', color: '#17806a', visible: true }], events: [
+      { id: 'a', title: 'Reunião de equipa', start: at(0, 9, 30), end: at(0, 10, 30), cal: 'c2', repeat: 'weekly', location: 'Sala 2' },
+      { id: 'b', title: 'Apresentação ao cliente', start: at(1, 14), end: at(1, 15, 30), cal: 'c2', location: 'Lisboa' },
+      { id: 'c', title: 'Ginásio', start: at(0, 18, 30), end: at(0, 19, 30), cal: 'c1', repeat: 'weekly' },
+      { id: 'c4', title: 'Ginásio', start: at(2, 18, 30), end: at(2, 19, 30), cal: 'c1', repeat: 'weekly' },
+      { id: 'd', title: 'Almoço com a Marta', start: at(2, 12, 30), end: at(2, 14), cal: 'c1' },
+      { id: 'e', title: 'Revisão do orçamento', start: at(3, 10), end: at(3, 12), cal: 'c2' },
+      { id: 'f', title: 'Aniversário da avó', start: day(5), end: day(5), allDay: true, cal: 'c3' },
+      { id: 'g', title: 'Dentista', start: at(4, 16), end: at(4, 17), cal: 'c1', remind: 60 },
+      { id: 'h', title: 'Formação: segurança', start: at(3, 15), end: at(3, 17), cal: 'c2', location: 'Online' }
+    ] }), 'mocal');
+    MO.modules.calendar._debug.setCursor(day(0));
+    MO.modules.calendar._debug.setView('week');
+  });
+  await capture('calendar', 'calendario.png');
+  // Correio: só funciona na aplicação instalada; para a foto, a ligação ao servidor é simulada
+  // com mensagens de exemplo (a interface é a verdadeira).
+  await page.evaluate(() => {
+    const now = Date.now();
+    const iso = (h) => new Date(now - h * 3600000).toISOString();
+    const items = [
+      { uid: 6, from: { name: 'Rui Costa', address: 'rui@exemplo.pt' }, subject: 'Reunião de segunda-feira', date: iso(0.4), seen: false, flagged: false, attachments: false },
+      { uid: 5, from: { name: 'Marta Lopes', address: 'marta@exemplo.pt' }, subject: 'Fotografias do evento', date: iso(2), seen: false, flagged: true, attachments: true },
+      { uid: 4, from: { name: 'Contabilidade', address: 'contas@exemplo.pt' }, subject: 'Orçamento 2027 — versão final', date: iso(5), seen: true, flagged: false, attachments: true },
+      { uid: 3, from: { name: 'Newsletter Livraria', address: 'novidades@livraria.example' }, subject: 'Os livros mais vendidos da semana', date: iso(26), seen: true, flagged: false, attachments: false },
+      { uid: 2, from: { name: 'João Pereira', address: 'joao@exemplo.pt' }, subject: 'Re: Proposta de formação', date: iso(50), seen: true, flagged: false, attachments: false }
+    ];
+    const msg = { uid: 4, from: items[2].from, to: [{ name: 'Ana Silva', address: 'ana@exemplo.pt' }], cc: [{ name: 'Rui Costa', address: 'rui@exemplo.pt' }], replyTo: [], subject: items[2].subject, date: items[2].date, messageId: '<x@exemplo.pt>', references: [],
+      html: '<p>Olá Ana,</p><p>Segue em anexo a versão final do orçamento para 2027, já com as alterações que combinámos na reunião.</p><ul><li>Despesas de pessoal revistas</li><li>Investimento em equipamento: <b>12 500 €</b></li><li>Reserva para formação</li></ul><p>Se estiver tudo bem, envio hoje à administração.</p><p>Obrigada,<br>Sofia<br><span style="color:#666">Contabilidade</span></p><img src="https://rastreio.example/p.gif">',
+      text: '', attachments: [{ index: 0, filename: 'Orcamento-2027.xlsx', contentType: 'application/vnd.ms-excel', size: 48213, inline: false }, { index: 1, filename: 'Notas.pdf', contentType: 'application/pdf', size: 120400, inline: false }] };
+    const ok = (result) => Promise.resolve({ ok: true, result });
+    window.api = { mail: { list: () => ok({ total: items.length, items }), read: () => ok(msg), flag: () => ok(true), saved: () => ok([]), disconnect: () => ok(true) } };
+    MO.modules.mail._debug.opened({ id: 'c1', email: 'ana@exemplo.pt', name: 'Ana Silva', folders: [{ path: 'INBOX', name: 'Caixa de entrada', special: 'inbox' }, { path: 'Sent', name: 'Enviados', special: 'sent' }, { path: 'Drafts', name: 'Rascunhos', special: 'drafts' }, { path: 'Archive', name: 'Arquivo', special: 'archive' }, { path: 'Trash', name: 'Lixo', special: 'trash' }] });
+  });
+  await page.evaluate(() => document.querySelector('.rail-btn[data-view="mail"]').click());
+  await page.waitForSelector('.mail-row');
+  await page.click('.mail-row[data-uid="4"]');
+  await page.waitForSelector('.mail-subject');
+  await capture('mail', 'correio.png');
+  await page.evaluate(() => { delete window.api; });
   await capture('assistant', 'assistente-ia.png');
   if (!(await page.locator('#view-assistant textarea[aria-label="Mensagem para o Assistente"]').count())) {
     throw new Error('A aplicação Assistente IA não foi inicializada.');

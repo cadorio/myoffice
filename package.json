@@ -1,6 +1,6 @@
 {
   "name": "myoffice",
-  "version": "1.41.0",
+  "version": "1.42.0",
   "private": true,
   "description": "Suite de escritório local com texto, folhas de cálculo, apresentações, desenho vetorial e assistente independente.",
   "main": "main.js",
@@ -12,7 +12,7 @@
   "license": "Apache-2.0",
   "scripts": {
     "start": "electron .",
-    "test": "node test/formula.test.js && node test/assistant.test.js && node test/ai-online.test.js && node test/license.test.js && node test/dbserver.test.js && node test/sqlguard.test.js && node test/protect.test.js && node test/policies.test.js && node test/spell.test.js && node test/stats.test.js",
+    "test": "node test/formula.test.js && node test/assistant.test.js && node test/ai-online.test.js && node test/license.test.js && node test/dbserver.test.js && node test/sqlguard.test.js && node test/protect.test.js && node test/policies.test.js && node test/mailserver.test.js && node test/spell.test.js && node test/stats.test.js",
     "dist": "electron-builder --publish never",
     "dist:win": "electron-builder --win --publish never",
     "notices": "node tools/notices.js",
@@ -38,6 +38,7 @@
       "ai.js",
       "ai-online.js",
       "dbserver.js",
+      "mailserver.js",
       "license.js",
       "policies.js",
       "spell.js",
@@ -134,6 +135,18 @@
         "ext": "modb",
         "name": "Base de dados MyOffice",
         "description": "Base de dados MyOffice (tabelas, formulários e consultas)",
+        "role": "Editor"
+      },
+      {
+        "ext": "mocal",
+        "name": "Calendário MyOffice",
+        "description": "Calendário MyOffice",
+        "role": "Editor"
+      },
+      {
+        "ext": "ics",
+        "name": "Calendário iCalendar (MyOffice)",
+        "description": "Abrir calendários .ics com MyOffice Calendário",
         "role": "Editor"
       },
       {
@@ -299,7 +312,10 @@
     "dictionary-pt": "4.0.0",
     "dictionary-pt-br": "2.0.1",
     "hunspell-asm": "4.0.2",
+    "imapflow": "2.15.0",
+    "mailparser": "3.15.17",
     "mysql2": "3.27.0",
+    "nodemailer": "10.6.7",
     "pg": "8.23.1",
     "tedious": "20.6.0"
   }

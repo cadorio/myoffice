@@ -27,6 +27,10 @@ Só a versão mais recente recebe correções de segurança.
   gigantes, macros nunca executadas, CSV exportado sem fórmulas perigosas.
 - **Documentos protegidos:** AES-256-GCM com PBKDF2-SHA-256 (600 000 iterações); espera
   crescente entre tentativas de palavra-passe; sem rascunhos por cifrar no disco.
+- **Correio:** IMAP e SMTP só com TLS (SSL/TLS ou STARTTLS obrigatório; nunca a palavra-passe em
+  claro), palavra-passe no cofre do sistema, HTML das mensagens limpo e isolado, imagens externas
+  bloqueadas, ligações que nunca abrem sozinhas (com aviso de texto enganador), destinatários com
+  quebras de linha recusados e anexos escolhidos num diálogo do sistema (a página não vê caminhos).
 - **Bases de dados:** valores sempre como parâmetros, nomes validados, consultas de leitura
   verificadas e executadas em transações só de leitura; palavras-passe guardadas pelo cofre do
   sistema operativo.

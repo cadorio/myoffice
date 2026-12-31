@@ -4,7 +4,7 @@
 
 **Suite de escritório para Windows, macOS e Linux: simples, privada e leve.**
 
-Onze programas independentes — **Texto, Folhas, Diapositivos, Desenho, Notas, Projetos, Imagem, PDF, Bases de dados, Estatística e Assistente** — instalados de uma só vez. Os documentos ficam no seu computador: não é precisa conta, nuvem nem ligação à Internet. Abre e grava ficheiros do Word, Excel e PowerPoint, importa bases de dados do Access e trabalha diretamente em servidores MySQL, PostgreSQL e SQL Server. Tem um Assistente que funciona sem Internet e, se quiser, **IA online com créditos** que verifica o que responde.
+Treze programas independentes — **Texto, Folhas, Diapositivos, Desenho, Notas, Projetos, Imagem, PDF, Bases de dados, Estatística, Correio, Calendário e Assistente** — instalados de uma só vez. Os documentos ficam no seu computador: não é precisa conta, nuvem nem ligação à Internet. Abre e grava ficheiros do Word, Excel e PowerPoint, importa bases de dados do Access e trabalha diretamente em servidores MySQL, PostgreSQL e SQL Server. Tem um Assistente que funciona sem Internet e, se quiser, **IA online com créditos** que verifica o que responde.
 
 > **Versão beta.** As versões publicadas são de teste (pre-release): estão completas, mas ainda não foram usadas por muitas pessoas. Reporte o que encontrar em [Issues](https://github.com/cadorio/myoffice/issues).
 
@@ -18,13 +18,13 @@ Onze programas independentes — **Texto, Folhas, Diapositivos, Desenho, Notas, 
 | **Linux** (Ubuntu, Debian, Mint) | [Pacote .deb](https://github.com/cadorio/myoffice/releases/download/v.1.30.0/MyOffice-1.30.0-linux-amd64.deb) | [AppImage](https://github.com/cadorio/myoffice/releases/download/v.1.30.0/MyOffice-1.30.0-linux-x86_64.AppImage) (outras distribuições) |
 | **Chromebook** e **Google Chrome** | [Abrir e instalar a versão web](https://cadorio.github.io/myoffice/) | Funciona sem Internet depois de instalada · [como instalar](#chromebook-e-chrome-versão-web) |
 
-**Para empresas:** a [edição Empresa](#edição-empresa) (9 programas para o escritório e políticas centralizadas) sai com os ficheiros `MyOffice-Empresa-…` a partir da próxima versão publicada.
+**Para empresas:** a [edição Empresa](#edição-empresa) (11 programas para o escritório e políticas centralizadas) sai com os ficheiros `MyOffice-Empresa-…` a partir da próxima versão publicada.
 
 Gratuito e de código aberto. Somas SHA-256: [Windows](https://github.com/cadorio/myoffice/releases/download/v.1.30.0/SHA256SUMS.txt) · [macOS](https://github.com/cadorio/myoffice/releases/download/v.1.30.0/SHA256SUMS-mac.txt) · [Linux](https://github.com/cadorio/myoffice/releases/download/v.1.30.0/SHA256SUMS-linux.txt)
 
 [Notas da versão](https://github.com/cadorio/myoffice/releases/tag/v.1.30.0) · [Versões anteriores](https://github.com/cadorio/myoffice/releases) · [Reportar um problema](https://github.com/cadorio/myoffice/issues)
 
-> Os instaladores acima são da **versão 1.30**. As novidades da 1.31 à 1.41 (Estatística, versão para Chromebook, mais leve e mais rápido, análises para teses, compatibilidade com o Office, folhas grandes mais rápidas, programas separados, atalhos por programa no macOS, proteção contra injeção de SQL, documentos protegidos por palavra-passe segurança reforçada, edição Empresa e design renovado) já estão no código e entram nos instaladores quando for publicada a próxima versão.
+> Os instaladores acima são da **versão 1.30**. As novidades da 1.31 à 1.42 (Estatística, versão para Chromebook, mais leve e mais rápido, análises para teses, compatibilidade com o Office, folhas grandes mais rápidas, programas separados, atalhos por programa no macOS, proteção contra injeção de SQL, documentos protegidos por palavra-passe segurança reforçada, edição Empresa, design renovado, Correio e Calendário) já estão no código e entram nos instaladores quando for publicada a próxima versão.
 
 ![MyOffice Bases de dados](docs/screenshots/bases-de-dados.png)
 
@@ -34,11 +34,13 @@ Gratuito e de código aberto. Somas SHA-256: [Windows](https://github.com/cadori
 2. Abra, por exemplo, **MyOffice Texto** (menu Iniciar no Windows, Launchpad ou Dock no macOS, menu de aplicações no Linux): abre logo num documento em branco.
 3. As ferramentas estão em cima, por separadores. Prefere-as ao lado? Botão **⇆**.
 4. Não sabe onde está um botão? Carregue em **Ctrl+K** e escreva o que quer fazer. Tem dúvidas? Pergunte ao **Assistente**.
+5. Para o e-mail, abra o **MyOffice Correio**, escreva o endereço e a palavra-passe (no Gmail, Outlook e iCloud, uma [palavra-passe de aplicação](#perguntas-frequentes)) e está pronto.
 
 ## Novidades
 
 | Versão | O que trouxe |
 | --- | --- |
+| **1.42** | **Correio** (qualquer conta IMAP/SMTP: Gmail, Outlook, iCloud, SAPO ou o servidor da empresa; ligações sempre cifradas, imagens de rastreio bloqueadas e aviso de ligações enganadoras) e **Calendário** (dia, semana, mês e agenda, repetições, lembretes e ficheiros `.ics` do Outlook, Google e Apple) |
 | **1.41** | **Edição Empresa** (9 programas para o escritório, políticas centralizadas: programas, IA online, servidores e palavras-passe) e **design renovado**: ícone e cor de cada programa no título, fio de cor no painel de ferramentas, botões e diálogos na cor do programa |
 | **1.40** | **Segurança reforçada**: câmara, microfone, ecrã, USB, HID, portas série e transferências recusados; pré-visualização de impressão sem rede; navegação e redirecionamentos bloqueados; política de conteúdo mais restrita; cookies cifrados; espera crescente entre tentativas de palavra-passe; verificação automática das dependências; [SECURITY.md](SECURITY.md) |
 | **1.39** | **Documentos protegidos por palavra-passe** (AES-256, em Ficheiro › Proteger com palavra-passe) e aviso ao abrir ficheiros com macros, que nunca são executadas |
@@ -102,6 +104,8 @@ Tons calmos de verde e papel, com modo claro e escuro.
 | **PDF** | Ler, anotar, assinar, preencher formulários, numerar páginas, carimbar, juntar e organizar ficheiros PDF | PDF · TXT · PNG |
 | **Bases de dados** | Tabelas, formulários, consultas, relatórios e perguntas em português, como o Access; trabalha também diretamente em MySQL, PostgreSQL e SQL Server | `.modb` (SQLite) · XLSX · CSV · importa Access |
 | **Estatística** | Análise de dados como o SPSS: vista de dados e de variáveis (rótulos, valores, medida), descritivas, frequências, tabelas cruzadas com qui-quadrado, testes t, ANOVA, correlação, regressão linear e logística, post hoc, alfa de Cronbach, normalidade, testes não paramétricos e gráficos | `.mostat` · abre e grava `.sav` (SPSS) · CSV · resultados em HTML |
+| **Correio** | Ler, procurar, responder, reencaminhar e enviar correio com anexos, em qualquer conta IMAP/SMTP (Gmail, Outlook, iCloud, Yahoo, SAPO, servidor da empresa); pastas, estrelas e lixo | IMAP · SMTP |
+| **Calendário** | Eventos com vistas de dia, semana, mês e agenda, vários calendários com cores, repetições, lembretes e importação/exportação iCalendar | `.mocal` · `.ics` · CSV |
 | **Assistente** | Guias passo a passo, contas (percentagens, IVA, datas), fórmulas, rascunhos de cartas e propostas e análise de textos e tabelas, sem Internet; IA online opcional com créditos | — |
 
 **Modelos prontos a usar** em Ficheiro › Novo de cada programa: relatório e ata de reunião (Texto), orçamento mensal e gestor de tarefas (Folhas), apresentação de projeto e de aula (Diapositivos), fluxograma, mapa mental, organograma, linha temporal e SWOT (Desenho), reuniões, estudos e projeto (Notas), projeto simples, lançamento de produto e evento (Projetos), publicação quadrada, banner e página A4 (Imagem), clientes, inventário e encomendas (Bases de dados), inquérito de exemplo (Estatística).
@@ -287,9 +291,31 @@ Um editor de imagens simples, com o trabalho guardado num ficheiro `.moimg` que 
 - **Remover fundo** de cor uniforme (por exemplo, um produto fotografado num fundo branco).
 - Anular e refazer (Ctrl+Z / Ctrl+Y) e zoom com Ctrl + roda do rato.
 
+### Correio
+
+![MyOffice Correio](docs/screenshots/correio.png)
+
+Correio eletrónico de qualquer fornecedor, sem passar por serviços de terceiros: o MyOffice liga diretamente ao servidor da sua conta.
+
+- **Contas**: escreva o endereço e a palavra-passe; Gmail, Outlook/Hotmail, iCloud, Yahoo, SAPO e GMX são configurados sozinhos. Para outros servidores (por exemplo o da empresa), indique o IMAP e o SMTP. No Gmail, no Outlook e no iCloud use uma **palavra-passe de aplicação**, criada nas definições de segurança da conta.
+- **Ler**: pastas (caixa de entrada, enviados, rascunhos, arquivo, lixo), procura no servidor (assunto, remetente e texto), mensagens por ler a negrito, estrelas, anexos para guardar, imagens embutidas.
+- **Escrever**: nova mensagem, responder, responder a todos e reencaminhar, com Cc, Bcc e anexos até 25 MB. As mensagens enviadas ficam em Enviados.
+- **Segurança**: a ligação é **sempre cifrada** (SSL/TLS ou STARTTLS obrigatório — a palavra-passe nunca segue em claro); a palavra-passe fica no cofre do sistema; o HTML das mensagens é limpo (sem scripts) e mostrado isolado; **imagens externas bloqueadas** (o remetente não sabe quando nem onde abriu a mensagem); as ligações nunca abrem sozinhas, e o MyOffice **avisa quando o texto da ligação não corresponde ao destino** (um sinal típico de *phishing*); quebras de linha nos destinatários (injeção de cabeçalhos) são recusadas.
+- O Correio precisa da aplicação instalada: na versão web, por segurança, a página não abre ligações de rede.
+
+### Calendário
+
+![MyOffice Calendário](docs/screenshots/calendario.png)
+
+- **Vistas** de dia, semana, mês e agenda (próximos 60 dias), com mini-calendário para saltar de data. Atalhos: ← → (anterior/seguinte), T (hoje), D, S, M, A (vistas).
+- **Eventos** com hora ou de dia inteiro, local, notas e **repetições** (todos os dias, dias úteis, semanas, meses ou anos, até uma data); numa repetição pode eliminar só uma ocorrência.
+- **Vários calendários** com cores (Pessoal, Trabalho, Família…), que se mostram ou escondem.
+- **Lembretes** à hora marcada enquanto o programa está aberto.
+- **iCalendar (.ics)**: abre, importa e exporta calendários do Outlook, do Google Calendar e do calendário da Apple (com repetições, exceções e lembretes); exporta também para o Excel (CSV).
+
 ### Em todas as aplicações
 
-- **Programas independentes**: Texto, Folhas, Diapositivos, Desenho, Notas, Projetos, Imagem, PDF, Bases de dados, Estatística e Assistente abrem cada um na sua janela, com o seu atalho no menu Iniciar e a sua entrada na barra de tarefas, como o Word e o Excel. Cada programa abre logo num documento em branco (os modelos e os recentes estão em Ficheiro › Novo) e não há menu principal. Fechar um programa não fecha os outros, e cada um recupera o seu próprio trabalho. Dentro de cada programa não há atalhos para os outros: nem barra lateral, nem lista de aplicações no menu Ver ou na procura de comandos (desde a 1.37). Cada programa tem o seu ícone no ambiente de trabalho; abrir o `MyOffice.exe` sem escolher o programa abre o último usado.
+- **Programas independentes**: Texto, Folhas, Diapositivos, Desenho, Notas, Projetos, Imagem, PDF, Bases de dados, Estatística, Correio, Calendário e Assistente abrem cada um na sua janela, com o seu atalho no menu Iniciar e a sua entrada na barra de tarefas, como o Word e o Excel. Cada programa abre logo num documento em branco (os modelos e os recentes estão em Ficheiro › Novo) e não há menu principal. Fechar um programa não fecha os outros, e cada um recupera o seu próprio trabalho. Dentro de cada programa não há atalhos para os outros: nem barra lateral, nem lista de aplicações no menu Ver ou na procura de comandos (desde a 1.37). Cada programa tem o seu ícone no ambiente de trabalho; abrir o `MyOffice.exe` sem escolher o programa abre o último usado.
 - **Ferramentas** em cima por omissão, ou à direita ou à esquerda (botão ⇆), em secções. Ctrl+. esconde ou mostra o painel.
 - **Ctrl+K** abre a procura de comandos: escreva o que quer fazer.
 - Modo claro e escuro, que acompanha o sistema ou se escolhe na aplicação.
@@ -303,7 +329,7 @@ Um editor de imagens simples, com o trabalho guardado num ficheiro `.moimg` que 
 
 ### Edição Empresa
 
-O **MyOffice Empresa** é a mesma aplicação, preparada para o escritório: vem com os programas do trabalho do dia a dia — **Texto, Folhas, Diapositivos, Desenho, Notas, Projetos, PDF, Bases de dados e Assistente** — e com o `politicas.json` já instalado, para o departamento de informática ajustar. A Imagem e a Estatística ficam de fora (podem ser acrescentadas na lista `programas`). Os instaladores têm o nome `MyOffice-Empresa-…` (Windows `.exe` e `.msi`, macOS `.dmg`, Linux `.deb` e AppImage) e saem na mesma release. Instale uma só edição por computador: os atalhos dos programas têm os mesmos nomes.
+O **MyOffice Empresa** é a mesma aplicação, preparada para o escritório: vem com os programas do trabalho do dia a dia — **Texto, Folhas, Diapositivos, Desenho, Notas, Projetos, PDF, Bases de dados, Correio, Calendário e Assistente** — e com o `politicas.json` já instalado, para o departamento de informática ajustar. A Imagem e a Estatística ficam de fora (podem ser acrescentadas na lista `programas`). Os instaladores têm o nome `MyOffice-Empresa-…` (Windows `.exe` e `.msi`, macOS `.dmg`, Linux `.deb` e AppImage) e saem na mesma release. Instale uma só edição por computador: os atalhos dos programas têm os mesmos nomes.
 
 Para criar os instaladores localmente: `npm run dist:empresa:win` (ou `dist:empresa:mac`, `dist:empresa:linux`).
 
@@ -317,10 +343,11 @@ Para criar os instaladores localmente: `npm run dist:empresa:win` (ou `dist:empr
   | Chave | Efeito |
   | --- | --- |
   | `"edicao": "empresa"` | Mostra **MyOffice Empresa** no título e um selo «Empresa» em cada programa |
-  | `"programas": ["writer", "sheets", …]` | Só estes programas abrem e têm atalho (`writer`, `sheets`, `slides`, `draw`, `notes`, `projects`, `image`, `pdf`, `db`, `stats`, `assistant`) |
+  | `"programas": ["writer", "sheets", …]` | Só estes programas abrem e têm atalho (`writer`, `sheets`, `slides`, `draw`, `notes`, `projects`, `image`, `pdf`, `db`, `stats`, `mail`, `calendar`, `assistant`) |
   | `"iaOnline": false` | Desliga a IA online |
   | `"servidoresBaseDados": false` | Proíbe ligações a MySQL, PostgreSQL e SQL Server |
-  | `"guardarPalavrasPasse": false` | Não deixa guardar palavras-passe de servidores |
+  | `"guardarPalavrasPasse": false` | Não deixa guardar palavras-passe de servidores e de contas de correio |
+  | `"correio": false` | Proíbe ligações a servidores de correio (o Correio fica desligado) |
 - **Licença Apache 2.0**: pode usar, adaptar e distribuir o código, também comercialmente.
 
 Suporte, instalação, formação e o servidor de IA: contacte através de [Issues](https://github.com/cadorio/myoffice/issues).
@@ -343,7 +370,7 @@ Cada versão traz três formatos. Escolha um:
 
 1. Descarregue o formato que quer na [página de versões](https://github.com/cadorio/myoffice/releases/latest).
 2. Abra o ficheiro e siga o assistente de instalação, em português; é mostrada a licença Apache 2.0 antes de instalar.
-3. **Escolha os programas**: o instalador mostra uma lista com os onze programas, todos marcados. Desmarque os que não quer; ficam sem atalho e não aparecem na aplicação. Para mudar a escolha, volte a executar o instalador (a escolha anterior vem preenchida).
+3. **Escolha os programas**: o instalador mostra uma lista com os treze programas, todos marcados. Desmarque os que não quer; ficam sem atalho e não aparecem na aplicação. Para mudar a escolha, volte a executar o instalador (a escolha anterior vem preenchida).
 4. **Aviso do Windows:** enquanto não houver assinatura digital, o SmartScreen mostra "O Windows protegeu o computador". Clique em **Mais informações** e depois em **Executar mesmo assim**.
 
 ### macOS
@@ -376,7 +403,7 @@ Em alternativa, num Chromebook com o Linux ativado (Definições › Programador
 
 **Antivírus:** cada versão traz `SHA256SUMS.txt`. Confirme que o ficheiro descarregado é o original com `Get-FileHash .\MyOffice-Setup-1.30.0.exe` no PowerShell e compare o valor. Se o antivírus bloquear o MyOffice, é um falso positivo comum em programas novos sem assinatura; veja [docs/assinatura-windows.md](docs/assinatura-windows.md) para saber como o reportar.
 
-O instalador cria, no menu Iniciar (sem pasta) e no ambiente de trabalho, um atalho com ícone próprio para cada programa (MyOffice Texto, Folhas, Diapositivos, Desenho, Notas, Projetos, Imagem, PDF, Bases de dados, Estatística e Assistente), cada um com a sua entrada na barra de tarefas. Não há menu inicial: abrir o `MyOffice.exe` diretamente (no ZIP portátil ou no MSI) abre o último programa usado. Os ficheiros `.modoc`, `.mosheet`, `.moslides`, `.modraw`, `.monotes`, `.moproj`, `.moimg`, `.modb` e `.mostat` passam a abrir com o MyOffice; `.docx`, `.pptx` e `.pdf` ficam disponíveis em "Abrir com".
+O instalador cria, no menu Iniciar (sem pasta) e no ambiente de trabalho, um atalho com ícone próprio para cada programa (MyOffice Texto, Folhas, Diapositivos, Desenho, Notas, Projetos, Imagem, PDF, Bases de dados, Estatística, Correio, Calendário e Assistente), cada um com a sua entrada na barra de tarefas. Não há menu inicial: abrir o `MyOffice.exe` diretamente (no ZIP portátil ou no MSI) abre o último programa usado. Os ficheiros `.modoc`, `.mosheet`, `.moslides`, `.modraw`, `.monotes`, `.moproj`, `.moimg`, `.modb`, `.mostat` e `.mocal` passam a abrir com o MyOffice; `.docx`, `.pptx` e `.pdf` ficam disponíveis em "Abrir com".
 
 > Os requisitos de memória são objetivos e ainda não foram confirmados em computadores de diferentes idades.
 
@@ -447,6 +474,9 @@ Por omissão, o Assistente funciona inteiramente no computador, sem Internet, co
 | **Ctrl+roda do rato** | Zoom no Desenho |
 | **Tab / Ctrl+Enter** | Novo ramo / novo irmão num mapa mental (Desenho) |
 | **Enter / F2** | Editar a célula selecionada (Estatística) |
+| **← / → · T** | Período anterior / seguinte · hoje (Calendário) |
+| **D · S · M · A** | Vista de dia, semana, mês ou agenda (Calendário) |
+| **Ctrl+N** | Nova mensagem (Correio) |
 
 ## Fórmulas
 
@@ -486,7 +516,7 @@ Também aceitam colunas e linhas inteiras (`=SOMA(A:A)`, `=SOMA(2:2)`) e os nome
 
 ## Privacidade e segurança
 
-- **Sem rede por omissão:** a aplicação bloqueia todos os pedidos de rede e não abre páginas externas. As únicas exceções são as que o utilizador liga: as ligações a servidores de bases de dados e a **IA online**, que vem desligada, mostra para onde vai cada pedido e pode ser proibida pela empresa com `politicas.json`. Ambas são feitas pelo processo principal.
+- **Sem rede por omissão:** a aplicação bloqueia todos os pedidos de rede e não abre páginas externas. As únicas exceções são as que o utilizador liga: as ligações a servidores de bases de dados, as contas do **Correio** (só ao servidor da conta, sempre com TLS) e a **IA online**, que vem desligada, mostra para onde vai cada pedido e pode ser proibida pela empresa com `politicas.json`. Todas são feitas pelo processo principal.
 - **Interface isolada:** corre em sandbox, sem acesso direto ao sistema; só o processo principal toca no disco, e apenas em ficheiros escolhidos nos diálogos do sistema.
 - **Ficheiros abertos são limpos:** scripts, ligações perigosas e estilos capazes de imitar a interface são removidos antes de o conteúdo ser mostrado.
 - **Gravação segura:** os ficheiros são gravados primeiro numa cópia temporária, por isso uma falha a meio não corrompe o documento.
@@ -494,7 +524,7 @@ Também aceitam colunas e linhas inteiras (`=SOMA(A:A)`, `=SOMA(2:2)`) e os nome
 - **PDF seguro:** o leitor de PDF (pdf.js, versão atual) nunca executa código contido nos ficheiros.
 - **Servidores de bases de dados:** as palavras-passe guardadas são encriptadas pelo sistema (Windows, Porta-chaves do macOS ou keyring do Linux); todas as instruções usam parâmetros, têm limite de tempo e as que alteram dados pedem confirmação.
 - **Dispositivos e transferências recusados:** a aplicação nunca pede câmara, microfone, captura de ecrã, USB, HID, portas série ou localização, e não faz transferências. A pré-visualização de impressão usa uma sessão própria, também sem rede. Para reportar uma falha de segurança, veja [SECURITY.md](SECURITY.md).
-- **Documentos protegidos por palavra-passe:** em Ficheiro › Proteger com palavra-passe, o documento é cifrado com AES-256-GCM e uma chave derivada da palavra-passe (PBKDF2-SHA-256, 600 000 iterações, sal aleatório). Uma palavra-passe errada ou um ficheiro adulterado são recusados; a palavra-passe nunca é gravada e os documentos protegidos não deixam rascunhos de recuperação por cifrar no disco. Funciona no Texto, nas Folhas, nos Diapositivos, no Desenho, nas Notas, nos Projetos, na Imagem e na Estatística.
+- **Documentos protegidos por palavra-passe:** em Ficheiro › Proteger com palavra-passe, o documento é cifrado com AES-256-GCM e uma chave derivada da palavra-passe (PBKDF2-SHA-256, 600 000 iterações, sal aleatório). Uma palavra-passe errada ou um ficheiro adulterado são recusados; a palavra-passe nunca é gravada e os documentos protegidos não deixam rascunhos de recuperação por cifrar no disco. Funciona no Texto, nas Folhas, nos Diapositivos, no Desenho, nas Notas, nos Projetos, na Imagem, na Estatística e no Calendário.
 - **Ficheiros com macros:** ao abrir `.docm`, `.xlsm`, `.pptm` e semelhantes, o MyOffice avisa que as macros nunca são executadas nem copiadas.
 - **Proteção contra injeção de SQL:** os valores seguem sempre como parâmetros (nunca colados no SQL) e os nomes de tabelas e campos são validados e postos entre aspas. As consultas geradas (perguntas em português, construtor de consultas) e as consultas de leitura passam por três barreiras: análise do SQL, que recusa várias instruções ou `INSERT`/`DROP`/`EXEC`/`INTO` escondidos depois de um `SELECT`; o protocolo do servidor (o PostgreSQL recusa várias instruções num pedido); e uma transação só de leitura, desfeita no fim. Os textos vindos do servidor são escritos com o escape de cada dialeto (no MySQL, também a barra invertida). Na base de dados local, qualquer SQL que não seja uma só consulta de leitura pede confirmação e pode ser anulado.
 
@@ -514,14 +544,15 @@ Também aceitam colunas e linhas inteiras (`=SOMA(A:A)`, `=SOMA(2:2)`) e os nome
 - A ligação ao SQL Server ainda não foi testada com um servidor real. Nas tabelas do servidor não há diagrama de relações nem subformulários, e as perguntas em português não seguem ligações entre tabelas.
 - A IA online precisa do servidor de IA do MyOffice a funcionar (não vem com a aplicação; ver [docs/ia-online.md](docs/ia-online.md)).
 - Coautoria em tempo real e armazenamento na nuvem.
-- Correio eletrónico e calendário.
+- No Correio: entrar com a conta Google ou Microsoft sem palavra-passe de aplicação (OAuth), contas Exchange/ActiveSync, rascunhos guardados no servidor, assinaturas e regras; as mensagens escrevem-se em texto simples.
+- No Calendário: sincronizar com o Google Calendar, Outlook ou iCloud (CalDAV) e enviar ou responder a convites; os lembretes só aparecem com o programa aberto.
 - As versões para macOS e Linux são novas e ainda não foram testadas em computadores reais; no macOS ainda não há certificado da Apple (é preciso abrir com o botão direito na 1.ª vez). A escolha dos programas no instalador só existe no Windows.
 
 ## Perguntas frequentes
 
 **É grátis?** Sim. Os programas são gratuitos e de código aberto (Apache 2.0). Só a IA online, que é opcional, gasta créditos.
 
-**Preciso de Internet?** Não. Tudo funciona sem ligação; a Internet só é usada se ligar a IA online ou um servidor de bases de dados.
+**Preciso de Internet?** Não. Tudo funciona sem ligação; a Internet só é usada se ligar a IA online, um servidor de bases de dados ou uma conta no Correio.
 
 **Consigo abrir os meus ficheiros do Word, Excel e PowerPoint?** Sim, e voltar a gravá-los nesses formatos. Também abre ficheiros do LibreOffice (ODT, ODS, ODP), RTF e Markdown. Documentos muito complexos podem perder alguns elementos (ver [Ficheiros do Microsoft Office](#ficheiros-do-microsoft-office)); o original nunca é alterado.
 
@@ -530,6 +561,8 @@ Também aceitam colunas e linhas inteiras (`=SOMA(A:A)`, `=SOMA(2:2)`) e os nome
 **Funciona em Mac e Linux?** Sim, desde a versão 1.29: DMG para Mac (Apple Silicon e Intel), .deb e AppImage para Linux. São versões novas, ainda pouco testadas.
 
 **Posso instalar só alguns programas?** Sim, o instalador `.exe` deixa escolher. Volte a executá-lo para mudar a escolha.
+
+**Posso usar o Gmail ou o Outlook no Correio?** Sim. Crie uma «palavra-passe de aplicação» nas definições de segurança da conta (Google: Segurança › Palavras-passe de aplicações; Microsoft: Segurança › Opções avançadas) e use-a no MyOffice. A ligação é sempre cifrada.
 
 **Prefiro as ferramentas ao lado.** Clique no botão ⇆ no cabeçalho das ferramentas e escolha À direita ou À esquerda.
 
@@ -542,10 +575,10 @@ git clone https://github.com/cadorio/myoffice.git
 cd myoffice
 npm install
 npm start          # abre a aplicação
-npm test           # testes do motor de fórmulas, do assistente, da IA online e do servidor de créditos, das licenças, das ligações a servidores, da proteção contra injeção de SQL, dos documentos protegidos, das políticas da empresa e da Estatística
+npm test           # testes do motor de fórmulas, do assistente, da IA online e do servidor de créditos, das licenças, das ligações a servidores, da proteção contra injeção de SQL, dos documentos protegidos, das políticas da empresa, do correio e da Estatística
 MO_TEST_MYSQL=utilizador:senha@127.0.0.1:3306/base MO_TEST_PG=utilizador:senha@127.0.0.1:5432/base node test/dbserver-live.test.js   # testes com servidores reais (opcional)
 npm run server     # servidor de IA (contas e créditos); ver docs/ia-online.md
-npm run test:ui    # 61 testes da interface e 3 de compatibilidade com o Office no browser: Texto, Folhas, Desenho, Notas, Projetos, Imagem, Bases de dados… (requer o Playwright)
+npm run test:ui    # 63 testes da interface e 3 de compatibilidade com o Office no browser: Texto, Folhas, Desenho, Notas, Projetos, Imagem, Bases de dados… (requer o Playwright)
 npm run dist:win   # instaladores Windows na pasta dist/ (também dist:mac e dist:linux)
 npm run dist:empresa:win   # edição Empresa na pasta dist-empresa/ (também dist:empresa:mac e dist:empresa:linux)
 npm run train:ai   # reconstrói o índice do Assistente depois de alterar este README
@@ -563,6 +596,7 @@ main.js            Processo principal: janelas dos programas, menus, ficheiros, 
 preload.js         Ponte controlada entre a interface e o processo principal
 ai.js              Assistente: pesquisa na documentação e análises
 dbserver.js        Ligações a MySQL/MariaDB, PostgreSQL e SQL Server (só no processo principal)
+mailserver.js      Correio: IMAP e SMTP com TLS obrigatório (só no processo principal)
 license.js         Chaves de licença e período experimental
 policies.js        Políticas da empresa (politicas.json ao lado do executável)
 electron-builder-empresa.cjs   Configuração dos instaladores da edição Empresa
@@ -588,6 +622,8 @@ server/gateway.js  Servidor de IA: contas, créditos, limites e fornecedores
   js/charts.js     Motor de gráficos (Folhas, Texto e Diapositivos)
   js/formula.js    Motor de fórmulas
   js/sqlguard.js   Proteção contra injeção de SQL (página e processo principal)
+  js/mail.js       Programa Correio
+  js/calendar.js   Programa Calendário (iCalendar incluído)
   js/protect.js    Documentos protegidos por palavra-passe (AES-256-GCM)
   js/ooxml.js      Conversão DOCX, XLSX e PPTX
   js/formats.js    Abrir ODT, ODS, ODP, RTF e Markdown; exportar Markdown

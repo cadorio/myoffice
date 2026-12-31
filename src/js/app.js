@@ -10,7 +10,7 @@
   // Na aplicação instalada, cada programa tem a sua janela: ?app=sheets mostra só as Folhas.
   const SOLO = (() => {
     const id = api ? new URLSearchParams(location.search).get('app') : null;
-    return ['home', 'writer', 'sheets', 'slides', 'draw', 'notes', 'projects', 'image', 'pdf', 'db', 'stats', 'assistant'].includes(id) ? id : null;
+    return ['home', 'writer', 'sheets', 'slides', 'draw', 'notes', 'projects', 'image', 'pdf', 'db', 'stats', 'assistant', 'mail', 'calendar'].includes(id) ? id : null;
   })();
   MO.solo = SOLO;
   // Edição Empresa (politicas.json com "edicao": "empresa"): nome e selo próprios.
@@ -19,10 +19,10 @@
     document.body.dataset.edition = 'empresa';
   }
 
-  const ORDER = ['writer', 'sheets', 'slides', 'draw', 'notes', 'projects', 'image', 'pdf', 'db', 'stats'];
-  const EXT_MODULE = { modoc: 'writer', html: 'writer', htm: 'writer', txt: 'writer', mosheet: 'sheets', csv: 'sheets', moslides: 'slides', modraw: 'draw', monotes: 'notes', moproj: 'projects', moimg: 'image', png: 'image', jpg: 'image', jpeg: 'image', webp: 'image', pdf: 'pdf', modb: 'db', accdb: 'db', mdb: 'db', mostat: 'stats', sav: 'stats', docx: 'writer', xlsx: 'sheets', pptx: 'slides', docm: 'writer', dotx: 'writer', dotm: 'writer', odt: 'writer', rtf: 'writer', md: 'writer', markdown: 'writer', xlsm: 'sheets', xltx: 'sheets', xltm: 'sheets', ods: 'sheets', tsv: 'sheets', tab: 'sheets', pptm: 'slides', potx: 'slides', potm: 'slides', ppsx: 'slides', ppsm: 'slides', odp: 'slides', gif: 'image', bmp: 'image' };
+  const ORDER = ['writer', 'sheets', 'slides', 'draw', 'notes', 'projects', 'image', 'pdf', 'db', 'stats', 'mail', 'calendar'];
+  const EXT_MODULE = { mocal: 'calendar', ics: 'calendar', modoc: 'writer', html: 'writer', htm: 'writer', txt: 'writer', mosheet: 'sheets', csv: 'sheets', moslides: 'slides', modraw: 'draw', monotes: 'notes', moproj: 'projects', moimg: 'image', png: 'image', jpg: 'image', jpeg: 'image', webp: 'image', pdf: 'pdf', modb: 'db', accdb: 'db', mdb: 'db', mostat: 'stats', sav: 'stats', docx: 'writer', xlsx: 'sheets', pptx: 'slides', docm: 'writer', dotx: 'writer', dotm: 'writer', odt: 'writer', rtf: 'writer', md: 'writer', markdown: 'writer', xlsm: 'sheets', xltx: 'sheets', xltm: 'sheets', ods: 'sheets', tsv: 'sheets', tab: 'sheets', pptm: 'slides', potx: 'slides', potm: 'slides', ppsx: 'slides', ppsm: 'slides', odp: 'slides', gif: 'image', bmp: 'image' };
   const BINARY_EXT = ['docx', 'xlsx', 'pptx', 'pdf', 'modb', 'accdb', 'mdb', 'png', 'jpg', 'jpeg', 'webp', 'sav', 'docm', 'dotx', 'dotm', 'xlsm', 'xltx', 'xltm', 'pptm', 'potx', 'potm', 'ppsx', 'ppsm', 'odt', 'ods', 'odp', 'gif', 'bmp'];
-  const APP_ICON = { writer: 'icon-text.svg', sheets: 'icon-sheets.svg', slides: 'icon-slides.svg', draw: 'icon-draw.svg', notes: 'icon-notes.svg', projects: 'icon-projects.svg', image: 'icon-image.svg', pdf: 'icon-pdf.svg', db: 'icon-db.svg', stats: 'icon-stats.svg', assistant: 'icon-assistant.svg' };
+  const APP_ICON = { writer: 'icon-text.svg', sheets: 'icon-sheets.svg', slides: 'icon-slides.svg', draw: 'icon-draw.svg', notes: 'icon-notes.svg', projects: 'icon-projects.svg', image: 'icon-image.svg', pdf: 'icon-pdf.svg', db: 'icon-db.svg', stats: 'icon-stats.svg', assistant: 'icon-assistant.svg', mail: 'icon-mail.svg', calendar: 'icon-calendar.svg' };
   const docs = {};
   let current = 'home';
 
@@ -31,6 +31,8 @@
 
   function titleOf(id) {
     const d = docs[id];
+    // Programas sem documento (Correio): o título vem do próprio programa.
+    if (MO.modules[id].noDocument) return MO.modules[id].docTitle ? MO.modules[id].docTitle() : MO.modules[id].label;
     return d.name ? baseName(d.name) : MO.modules[id].defaultName + ' sem título';
   }
 
@@ -38,7 +40,7 @@
     const inModule = ORDER.includes(current);
     if (inModule) {
       const d = docs[current];
-      const state = d.dirty ? ' • Por guardar' : d.path || d.name ? ' • Guardado' : '';
+      const state = MO.modules[current].noDocument ? '' : d.dirty ? ' • Por guardar' : d.path || d.name ? ' • Guardado' : '';
       $('#app-name').textContent = MO.modules[current].label;
       $('#doc-title').textContent = titleOf(current) + state;
       document.title = `${titleOf(current)}${d.dirty ? ' •' : ''} — ${MO.BRAND.name}${SOLO ? ' ' + MO.modules[current].label : ''}`;
@@ -366,8 +368,8 @@
     stats: [['example', 'Inquérito de exemplo', '60 respostas para experimentar as análises']],
     notes: [['meeting', 'Reuniões', 'Agenda, participantes e ações'], ['study', 'Estudos', 'Uma secção por disciplina'], ['project', 'Projeto', 'Visão geral, tarefas e ideias']]
   };
-  const START_TITLE = { writer: 'Texto', sheets: 'Folhas', slides: 'Diapositivos', draw: 'Desenho', notes: 'Notas', projects: 'Projetos', image: 'Imagem', pdf: 'PDF', db: 'Bases de dados', stats: 'Estatística' };
-  const START_BLANK = { writer: 'Documento em branco', sheets: 'Livro em branco', slides: 'Apresentação em branco', draw: 'Desenho em branco', notes: 'Caderno em branco', projects: 'Projeto em branco', image: 'Imagem em branco', pdf: null, db: 'Base de dados em branco', stats: 'Dados em branco' };
+  const START_TITLE = { writer: 'Texto', sheets: 'Folhas', slides: 'Diapositivos', draw: 'Desenho', notes: 'Notas', projects: 'Projetos', image: 'Imagem', pdf: 'PDF', db: 'Bases de dados', stats: 'Estatística', mail: 'Correio', calendar: 'Calendário' };
+  const START_BLANK = { writer: 'Documento em branco', sheets: 'Livro em branco', slides: 'Apresentação em branco', draw: 'Desenho em branco', notes: 'Caderno em branco', projects: 'Projeto em branco', image: 'Imagem em branco', pdf: null, db: 'Base de dados em branco', stats: 'Dados em branco', calendar: 'Calendário em branco', mail: null };
   let startEl = null;
 
   function hideStart() {
@@ -612,7 +614,7 @@
 
   // Proteger com palavra-passe (ou remover a proteção). A palavra-passe fica só em memória.
   async function protectDoc() {
-    if (current === 'home' || !MO.modules[current] || MO.modules[current].binary || BINARY_EXT.includes(MO.modules[current].ext)) return MO.toast('Este programa não guarda documentos protegidos por palavra-passe.');
+    if (current === 'home' || !MO.modules[current] || MO.modules[current].binary || MO.modules[current].noDocument || BINARY_EXT.includes(MO.modules[current].ext)) return MO.toast('Este programa não guarda documentos protegidos por palavra-passe.');
     const d = docs[current];
     if (d.password) {
       const off = await MO.dialog({ title: 'Remover a palavra-passe?', message: 'O documento volta a ser guardado sem proteção.', okLabel: 'Remover', cancelLabel: 'Manter' });
@@ -638,7 +640,7 @@
   }
 
   function run(action) {
-    const actions = { protect: protectDoc, new: () => (SOLO && MO.modules[current] ? showStart(current) : newDoc()), open: openFile, save: () => save(false), saveAs: () => save(true), exportPdf, printPreview, print: printNow, about, license: licenseDialog, closeFile: closeBackstage };
+    const actions = { protect: protectDoc, new: () => (MO.modules[current] && MO.modules[current].onNew ? MO.modules[current].onNew() : SOLO && MO.modules[current] ? showStart(current) : newDoc()), open: openFile, save: () => save(false), saveAs: () => save(true), exportPdf, printPreview, print: printNow, about, license: licenseDialog, closeFile: closeBackstage };
     if (actions[action]) {
       closeBackstage();
       actions[action]();
@@ -747,7 +749,7 @@
       ['Novo documento', 'new'], ['Abrir ficheiro…', 'open'], ['Guardar', 'save'], ['Guardar como…', 'saveAs'], ['Exportar como PDF', 'exportPdf'], ['Proteger com palavra-passe', 'protect'], ['Pré-visualizar impressão', 'printPreview'], ['Imprimir…', 'print'], ['Acerca do MyOffice', 'about']
     ];
     for (const [label, action] of actions) out.push({ label, hint: 'Ficheiro', run: () => run(action) });
-    for (const [label, id] of [['Abrir Texto', 'writer'], ['Abrir Folhas', 'sheets'], ['Abrir Diapositivos', 'slides'], ['Abrir Desenho', 'draw'], ['Abrir Notas', 'notes'], ['Abrir Projetos', 'projects'], ['Abrir Imagem', 'image'], ['Abrir PDF', 'pdf'], ['Abrir Bases de dados', 'db'], ['Abrir Estatística', 'stats'], ['Abrir Assistente', 'assistant']]) {
+    for (const [label, id] of [['Abrir Texto', 'writer'], ['Abrir Folhas', 'sheets'], ['Abrir Diapositivos', 'slides'], ['Abrir Desenho', 'draw'], ['Abrir Notas', 'notes'], ['Abrir Projetos', 'projects'], ['Abrir Imagem', 'image'], ['Abrir PDF', 'pdf'], ['Abrir Bases de dados', 'db'], ['Abrir Estatística', 'stats'], ['Abrir Assistente', 'assistant'], ['Abrir Correio', 'mail'], ['Abrir Calendário', 'calendar']]) {
       if (id === current || SOLO) continue; // na aplicação instalada cada programa é independente
       out.push({ label, hint: 'Aplicações', run: () => show(id) });
     }
