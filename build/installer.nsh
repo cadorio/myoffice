@@ -3,6 +3,14 @@
 ; Cada programa tem um atalho no menu Iniciar com o mesmo identificador (AppUserModelID) que a
 ; sua janela, para que fixar na barra de tarefas e as listas de atalhos funcionem por programa.
 
+; Instala sempre só para o utilizador atual, sem a página «Para quem instalar?». Nessa página,
+; escolher «Todos os utilizadores» reabria o instalador com permissões de administrador e o
+; assistente aparecia uma segunda vez, desde o início. Para instalar em todos os computadores de
+; uma empresa há o MSI. (Uma instalação antiga para todos os utilizadores continua a ser atualizada.)
+!macro customInstallMode
+  StrCpy $isForceCurrentInstall "1"
+!macroend
+
 ; Versões anteriores punham os atalhos numa pasta "MyOffice" e tinham um atalho geral.
 !macro moCleanOldFolder
   Delete "$SMPROGRAMS\MyOffice\*.lnk"

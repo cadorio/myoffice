@@ -40,6 +40,7 @@ Gratuito e de código aberto. Somas SHA-256: [Windows](https://github.com/cadori
 
 | Versão | O que trouxe |
 | --- | --- |
+| **1.42.1** | **Instalador do Windows corrigido**: deixa de abrir duas vezes (a página «Para quem instalar?» reabria o assistente com permissões de administrador); instala sempre para o utilizador atual, e o MSI continua a servir para todos os utilizadores |
 | **1.42** | **Correio** (qualquer conta IMAP/SMTP: Gmail, Outlook, iCloud, SAPO ou o servidor da empresa; ligações sempre cifradas, imagens de rastreio bloqueadas e aviso de ligações enganadoras) e **Calendário** (dia, semana, mês e agenda, repetições, lembretes e ficheiros `.ics` do Outlook, Google e Apple) |
 | **1.41** | **Edição Empresa** (9 programas para o escritório, políticas centralizadas: programas, IA online, servidores e palavras-passe) e **design renovado**: ícone e cor de cada programa no título, fio de cor no painel de ferramentas, botões e diálogos na cor do programa |
 | **1.40** | **Segurança reforçada**: câmara, microfone, ecrã, USB, HID, portas série e transferências recusados; pré-visualização de impressão sem rede; navegação e redirecionamentos bloqueados; política de conteúdo mais restrita; cookies cifrados; espera crescente entre tentativas de palavra-passe; verificação automática das dependências; [SECURITY.md](SECURITY.md) |
