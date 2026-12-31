@@ -18,6 +18,8 @@ Onze programas independentes — **Texto, Folhas, Diapositivos, Desenho, Notas, 
 | **Linux** (Ubuntu, Debian, Mint) | [Pacote .deb](https://github.com/cadorio/myoffice/releases/download/v.1.30.0/MyOffice-1.30.0-linux-amd64.deb) | [AppImage](https://github.com/cadorio/myoffice/releases/download/v.1.30.0/MyOffice-1.30.0-linux-x86_64.AppImage) (outras distribuições) |
 | **Chromebook** e **Google Chrome** | [Abrir e instalar a versão web](https://cadorio.github.io/myoffice/) | Funciona sem Internet depois de instalada · [como instalar](#chromebook-e-chrome-versão-web) |
 
+**Para empresas:** a [edição Empresa](#edição-empresa) (9 programas para o escritório e políticas centralizadas) sai com os ficheiros `MyOffice-Empresa-…` a partir da próxima versão publicada.
+
 Gratuito e de código aberto. Somas SHA-256: [Windows](https://github.com/cadorio/myoffice/releases/download/v.1.30.0/SHA256SUMS.txt) · [macOS](https://github.com/cadorio/myoffice/releases/download/v.1.30.0/SHA256SUMS-mac.txt) · [Linux](https://github.com/cadorio/myoffice/releases/download/v.1.30.0/SHA256SUMS-linux.txt)
 
 [Notas da versão](https://github.com/cadorio/myoffice/releases/tag/v.1.30.0) · [Versões anteriores](https://github.com/cadorio/myoffice/releases) · [Reportar um problema](https://github.com/cadorio/myoffice/issues)
@@ -540,11 +542,12 @@ git clone https://github.com/cadorio/myoffice.git
 cd myoffice
 npm install
 npm start          # abre a aplicação
-npm test           # testes do motor de fórmulas, do assistente, da IA online e do servidor de créditos, das licenças, das ligações a servidores, da proteção contra injeção de SQL, dos documentos protegidos e da Estatística
+npm test           # testes do motor de fórmulas, do assistente, da IA online e do servidor de créditos, das licenças, das ligações a servidores, da proteção contra injeção de SQL, dos documentos protegidos, das políticas da empresa e da Estatística
 MO_TEST_MYSQL=utilizador:senha@127.0.0.1:3306/base MO_TEST_PG=utilizador:senha@127.0.0.1:5432/base node test/dbserver-live.test.js   # testes com servidores reais (opcional)
 npm run server     # servidor de IA (contas e créditos); ver docs/ia-online.md
 npm run test:ui    # 61 testes da interface e 3 de compatibilidade com o Office no browser: Texto, Folhas, Desenho, Notas, Projetos, Imagem, Bases de dados… (requer o Playwright)
 npm run dist:win   # instaladores Windows na pasta dist/ (também dist:mac e dist:linux)
+npm run dist:empresa:win   # edição Empresa na pasta dist-empresa/ (também dist:empresa:mac e dist:empresa:linux)
 npm run train:ai   # reconstrói o índice do Assistente depois de alterar este README
 npm run notices    # atualiza os avisos de licença de terceiros
 node tools/vendor-pdf.js   # atualiza as bibliotecas de PDF em src/vendor
@@ -561,6 +564,9 @@ preload.js         Ponte controlada entre a interface e o processo principal
 ai.js              Assistente: pesquisa na documentação e análises
 dbserver.js        Ligações a MySQL/MariaDB, PostgreSQL e SQL Server (só no processo principal)
 license.js         Chaves de licença e período experimental
+policies.js        Políticas da empresa (politicas.json ao lado do executável)
+electron-builder-empresa.cjs   Configuração dos instaladores da edição Empresa
+build/empresa/     politicas.json e programas.txt da edição Empresa
 src/
   index.html       Interface
   ai-model.json    Índice do Assistente (gerado por npm run train:ai)
