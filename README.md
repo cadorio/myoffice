@@ -34,6 +34,7 @@ Gratuito e de código aberto. Somas SHA-256: [Windows](https://github.com/cadori
 2. Abra, por exemplo, **MyOffice Texto** (menu Iniciar no Windows, Launchpad ou Dock no macOS, menu de aplicações no Linux): abre logo num documento em branco.
 3. As ferramentas estão em cima, por separadores. Prefere-as ao lado? Botão **⇆**.
 4. Não sabe onde está um botão? Carregue em **Ctrl+K** e escreva o que quer fazer. Tem dúvidas? Pergunte ao **Assistente**.
+5. Para o e-mail, abra o **MyOffice Correio**, escreva o endereço e a palavra-passe (no Gmail, Outlook e iCloud, uma [palavra-passe de aplicação](#perguntas-frequentes)) e está pronto.
 
 ## Novidades
 
@@ -523,7 +524,7 @@ Também aceitam colunas e linhas inteiras (`=SOMA(A:A)`, `=SOMA(2:2)`) e os nome
 - **PDF seguro:** o leitor de PDF (pdf.js, versão atual) nunca executa código contido nos ficheiros.
 - **Servidores de bases de dados:** as palavras-passe guardadas são encriptadas pelo sistema (Windows, Porta-chaves do macOS ou keyring do Linux); todas as instruções usam parâmetros, têm limite de tempo e as que alteram dados pedem confirmação.
 - **Dispositivos e transferências recusados:** a aplicação nunca pede câmara, microfone, captura de ecrã, USB, HID, portas série ou localização, e não faz transferências. A pré-visualização de impressão usa uma sessão própria, também sem rede. Para reportar uma falha de segurança, veja [SECURITY.md](SECURITY.md).
-- **Documentos protegidos por palavra-passe:** em Ficheiro › Proteger com palavra-passe, o documento é cifrado com AES-256-GCM e uma chave derivada da palavra-passe (PBKDF2-SHA-256, 600 000 iterações, sal aleatório). Uma palavra-passe errada ou um ficheiro adulterado são recusados; a palavra-passe nunca é gravada e os documentos protegidos não deixam rascunhos de recuperação por cifrar no disco. Funciona no Texto, nas Folhas, nos Diapositivos, no Desenho, nas Notas, nos Projetos, na Imagem e na Estatística.
+- **Documentos protegidos por palavra-passe:** em Ficheiro › Proteger com palavra-passe, o documento é cifrado com AES-256-GCM e uma chave derivada da palavra-passe (PBKDF2-SHA-256, 600 000 iterações, sal aleatório). Uma palavra-passe errada ou um ficheiro adulterado são recusados; a palavra-passe nunca é gravada e os documentos protegidos não deixam rascunhos de recuperação por cifrar no disco. Funciona no Texto, nas Folhas, nos Diapositivos, no Desenho, nas Notas, nos Projetos, na Imagem, na Estatística e no Calendário.
 - **Ficheiros com macros:** ao abrir `.docm`, `.xlsm`, `.pptm` e semelhantes, o MyOffice avisa que as macros nunca são executadas nem copiadas.
 - **Proteção contra injeção de SQL:** os valores seguem sempre como parâmetros (nunca colados no SQL) e os nomes de tabelas e campos são validados e postos entre aspas. As consultas geradas (perguntas em português, construtor de consultas) e as consultas de leitura passam por três barreiras: análise do SQL, que recusa várias instruções ou `INSERT`/`DROP`/`EXEC`/`INTO` escondidos depois de um `SELECT`; o protocolo do servidor (o PostgreSQL recusa várias instruções num pedido); e uma transação só de leitura, desfeita no fim. Os textos vindos do servidor são escritos com o escape de cada dialeto (no MySQL, também a barra invertida). Na base de dados local, qualquer SQL que não seja uma só consulta de leitura pede confirmação e pode ser anulado.
 
