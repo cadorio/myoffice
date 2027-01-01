@@ -40,6 +40,7 @@ Gratuito e de código aberto. Somas SHA-256: [Windows](https://github.com/cadori
 
 | Versão | O que trouxe |
 | --- | --- |
+| **1.42.3** | **Arranque sem piscar**: a janela de cada programa só aparece quando já está desenhada (antes mostrava um quadro escuro e depois branco) |
 | **1.42.2** | **Atualizar sobre uma instalação antiga**: se o MyOffice estava instalado para todos os utilizadores, o instalador atualiza essa cópia em vez de criar outra (os atalhos antigos abriam a versão antiga); **Ficheiro › Acerca do MyOffice** mostra a versão e a pasta onde está instalado |
 | **1.42.1** | **Instalador do Windows corrigido**: deixa de abrir duas vezes (a página «Para quem instalar?» reabria o assistente com permissões de administrador); instala sempre para o utilizador atual, e o MSI continua a servir para todos os utilizadores |
 | **1.42** | **Correio** (qualquer conta IMAP/SMTP: Gmail, Outlook, iCloud, SAPO ou o servidor da empresa; ligações sempre cifradas, imagens de rastreio bloqueadas e aviso de ligações enganadoras) e **Calendário** (dia, semana, mês e agenda, repetições, lembretes e ficheiros `.ics` do Outlook, Google e Apple) |

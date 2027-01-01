@@ -247,6 +247,9 @@ function createWindow(appId) {
     y: windows.size ? 60 + offset : undefined,
     // Branco: esta cor também preenche as margens das páginas exportadas para PDF.
     backgroundColor: '#ffffff',
+    // A janela só aparece quando o programa está pronto: sem o quadro escuro e depois branco
+    // que o Windows mostrava enquanto a página carregava.
+    show: false,
     title: policies.edition() ? APP_TITLE[appId].replace('MyOffice', 'MyOffice Empresa') : APP_TITLE[appId],
     icon: windowIcon(appId),
     webPreferences: {
@@ -263,6 +266,11 @@ function createWindow(appId) {
   const entry = { win, appId, dirty: false, ready: false, queue: [] };
   rememberApp(appId);
   windows.set(appId, entry);
+  // Mostra quando a página avisa que está pronta (app:ready); por segurança, mostra na mesma
+  // pouco depois do primeiro desenho, se esse aviso não chegar.
+  entry.reveal = () => { if (!win.isDestroyed() && !win.isVisible()) { win.show(); win.focus(); } };
+  win.once('ready-to-show', () => setTimeout(entry.reveal, 1500));
+  setTimeout(entry.reveal, 6000);
 
   // Windows: cada programa é um grupo próprio na barra de tarefas.
   if (process.platform === 'win32') {
@@ -465,6 +473,13 @@ function registerIpc() {
     const entry = entryOf(event);
     entry.ready = true;
     for (const [channel, args] of entry.queue.splice(0)) entry.win.webContents.send(channel, ...args);
+  });
+
+  // O programa já desenhou o primeiro ecrã: mostra a janela.
+  ipcMain.on('app:painted', (event) => {
+    if (!fromOurWindow(event)) return;
+    const entry = entryOf(event);
+    if (entry.reveal) entry.reveal();
   });
 
   // Abrir outro programa na sua janela; opcionalmente com um modelo para começar.

@@ -956,6 +956,8 @@
     if (!api) initWebApp();
     const requestedView = SOLO || new URLSearchParams(location.search).get('view');
     show(ORDER.includes(requestedView) || requestedView === 'assistant' ? requestedView : 'home');
+    // Depois do primeiro desenho, a janela (ainda escondida) pode aparecer já com o programa.
+    if (api && api.painted) requestAnimationFrame(() => requestAnimationFrame(() => api.painted()));
     // Sem menu ao iniciar: o programa abre logo num documento em branco.
     // Os modelos e os recentes ficam em Ficheiro › Novo.
   }
