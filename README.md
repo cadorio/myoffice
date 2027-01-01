@@ -4,7 +4,7 @@
 
 **Suite de escritório para Windows, macOS e Linux: simples, privada e leve.**
 
-Treze programas independentes — **Texto, Folhas, Diapositivos, Desenho, Notas, Projetos, Imagem, PDF, Bases de dados, Estatística, Correio, Calendário e Assistente** — instalados de uma só vez. Os documentos ficam no seu computador: não é precisa conta, nuvem nem ligação à Internet. Abre e grava ficheiros do Word, Excel e PowerPoint, importa bases de dados do Access e trabalha diretamente em servidores MySQL, PostgreSQL e SQL Server. Tem um Assistente que funciona sem Internet e, se quiser, **IA online com créditos** que verifica o que responde.
+Doze programas independentes — **Texto, Folhas, Diapositivos, Desenho, Notas, Projetos, Imagem, PDF, Bases de dados, Estatística, Assistente e «Correio e Calendário»** — instalados de uma só vez. Os documentos ficam no seu computador: não é precisa conta, nuvem nem ligação à Internet. Abre e grava ficheiros do Word, Excel e PowerPoint, importa bases de dados do Access e trabalha diretamente em servidores MySQL, PostgreSQL e SQL Server. Tem um Assistente que funciona sem Internet e, se quiser, **IA online com créditos** que verifica o que responde.
 
 > **Versão beta.** As versões estão completas, mas ainda não foram usadas por muitas pessoas. Reporte o que encontrar em [Issues](https://github.com/cadorio/myoffice/issues).
 
@@ -18,7 +18,7 @@ Treze programas independentes — **Texto, Folhas, Diapositivos, Desenho, Notas,
 | **Linux** (Ubuntu, Debian, Mint) | [Pacote .deb](https://github.com/cadorio/myoffice/releases/download/v.1.42.1/MyOffice-1.42.1-linux-amd64.deb) | [AppImage](https://github.com/cadorio/myoffice/releases/download/v.1.42.1/MyOffice-1.42.1-linux-x86_64.AppImage) (outras distribuições) |
 | **Chromebook** e **Google Chrome** | [Abrir e instalar a versão web](https://cadorio.github.io/myoffice/) | Funciona sem Internet depois de instalada · [como instalar](#chromebook-e-chrome-versão-web) |
 
-**Para empresas:** a [edição Empresa](#edição-empresa) (11 programas para o escritório e políticas centralizadas): [Windows .exe](https://github.com/cadorio/myoffice/releases/download/v.1.42.1/MyOffice-Empresa-Setup-1.42.1.exe) · [MSI](https://github.com/cadorio/myoffice/releases/download/v.1.42.1/MyOffice-Empresa-1.42.1-x64.msi) · [macOS Apple Silicon](https://github.com/cadorio/myoffice/releases/download/v.1.42.1/MyOffice-Empresa-1.42.1-mac-arm64.dmg) · [macOS Intel](https://github.com/cadorio/myoffice/releases/download/v.1.42.1/MyOffice-Empresa-1.42.1-mac-x64.dmg) · [Linux .deb](https://github.com/cadorio/myoffice/releases/download/v.1.42.1/MyOffice-Empresa-1.42.1-linux-amd64.deb) · [AppImage](https://github.com/cadorio/myoffice/releases/download/v.1.42.1/MyOffice-Empresa-1.42.1-linux-x86_64.AppImage)
+**Para empresas:** a [edição Empresa](#edição-empresa) (10 programas para o escritório e políticas centralizadas): [Windows .exe](https://github.com/cadorio/myoffice/releases/download/v.1.42.1/MyOffice-Empresa-Setup-1.42.1.exe) · [MSI](https://github.com/cadorio/myoffice/releases/download/v.1.42.1/MyOffice-Empresa-1.42.1-x64.msi) · [macOS Apple Silicon](https://github.com/cadorio/myoffice/releases/download/v.1.42.1/MyOffice-Empresa-1.42.1-mac-arm64.dmg) · [macOS Intel](https://github.com/cadorio/myoffice/releases/download/v.1.42.1/MyOffice-Empresa-1.42.1-mac-x64.dmg) · [Linux .deb](https://github.com/cadorio/myoffice/releases/download/v.1.42.1/MyOffice-Empresa-1.42.1-linux-amd64.deb) · [AppImage](https://github.com/cadorio/myoffice/releases/download/v.1.42.1/MyOffice-Empresa-1.42.1-linux-x86_64.AppImage)
 
 Gratuito e de código aberto. Somas SHA-256: [Windows](https://github.com/cadorio/myoffice/releases/download/v.1.42.1/SHA256SUMS.txt) · [macOS](https://github.com/cadorio/myoffice/releases/download/v.1.42.1/SHA256SUMS-mac.txt) · [Linux](https://github.com/cadorio/myoffice/releases/download/v.1.42.1/SHA256SUMS-linux.txt)
 
@@ -34,12 +34,14 @@ Gratuito e de código aberto. Somas SHA-256: [Windows](https://github.com/cadori
 2. Abra, por exemplo, **MyOffice Texto** (menu Iniciar no Windows, Launchpad ou Dock no macOS, menu de aplicações no Linux): abre logo num documento em branco.
 3. As ferramentas estão em cima, por separadores. Prefere-as ao lado? Botão **⇆**.
 4. Não sabe onde está um botão? Carregue em **Ctrl+K** e escreva o que quer fazer. Tem dúvidas? Pergunte ao **Assistente**.
-5. Para o e-mail, abra o **MyOffice Correio**, escreva o endereço e a palavra-passe (no Gmail, Outlook e iCloud, uma [palavra-passe de aplicação](#perguntas-frequentes)) e está pronto.
+5. Para o e-mail, abra o **MyOffice Correio e Calendário**, escreva o endereço e a palavra-passe (no Gmail, Outlook e iCloud, uma [palavra-passe de aplicação](#perguntas-frequentes)) e está pronto.
 
 ## Novidades
 
 | Versão | O que trouxe |
 | --- | --- |
+| **1.43** | **Correio e Calendário num só programa**, como no Outlook: seletor no cabeçalho (Ctrl+1 / Ctrl+2), um atalho «MyOffice Correio e Calendário» (os atalhos antigos saem sozinhos) |
+| **1.42.3** | **Arranque sem piscar**: a janela de cada programa só aparece quando já está desenhada (antes mostrava um quadro escuro e depois branco) |
 | **1.42.2** | **Atualizar sobre uma instalação antiga**: se o MyOffice estava instalado para todos os utilizadores, o instalador atualiza essa cópia em vez de criar outra (os atalhos antigos abriam a versão antiga); **Ficheiro › Acerca do MyOffice** mostra a versão e a pasta onde está instalado |
 | **1.42.1** | **Instalador do Windows corrigido**: deixa de abrir duas vezes (a página «Para quem instalar?» reabria o assistente com permissões de administrador); instala sempre para o utilizador atual, e o MSI continua a servir para todos os utilizadores |
 | **1.42** | **Correio** (qualquer conta IMAP/SMTP: Gmail, Outlook, iCloud, SAPO ou o servidor da empresa; ligações sempre cifradas, imagens de rastreio bloqueadas e aviso de ligações enganadoras) e **Calendário** (dia, semana, mês e agenda, repetições, lembretes e ficheiros `.ics` do Outlook, Google e Apple) |
@@ -293,9 +295,15 @@ Um editor de imagens simples, com o trabalho guardado num ficheiro `.moimg` que 
 - **Remover fundo** de cor uniforme (por exemplo, um produto fotografado num fundo branco).
 - Anular e refazer (Ctrl+Z / Ctrl+Y) e zoom com Ctrl + roda do rato.
 
-### Correio
+### Correio e Calendário
 
-![MyOffice Correio](docs/screenshots/correio.png)
+Um só programa, como o Outlook: o seletor **Correio | Calendário** no cabeçalho (ou Ctrl+1 e Ctrl+2) passa de um para o outro na mesma janela.
+
+Nas fotos, o seletor está no topo, ao lado do nome: em cima o Correio, em baixo o Calendário, na mesma janela.
+
+#### Correio
+
+![MyOffice Correio e Calendário — vista do Correio](docs/screenshots/correio.png)
 
 Correio eletrónico de qualquer fornecedor, sem passar por serviços de terceiros: o MyOffice liga diretamente ao servidor da sua conta.
 
@@ -305,9 +313,9 @@ Correio eletrónico de qualquer fornecedor, sem passar por serviços de terceiro
 - **Segurança**: a ligação é **sempre cifrada** (SSL/TLS ou STARTTLS obrigatório — a palavra-passe nunca segue em claro); a palavra-passe fica no cofre do sistema; o HTML das mensagens é limpo (sem scripts) e mostrado isolado; **imagens externas bloqueadas** (o remetente não sabe quando nem onde abriu a mensagem); as ligações nunca abrem sozinhas, e o MyOffice **avisa quando o texto da ligação não corresponde ao destino** (um sinal típico de *phishing*); quebras de linha nos destinatários (injeção de cabeçalhos) são recusadas.
 - O Correio precisa da aplicação instalada: na versão web, por segurança, a página não abre ligações de rede.
 
-### Calendário
+#### Calendário
 
-![MyOffice Calendário](docs/screenshots/calendario.png)
+![MyOffice Correio e Calendário — vista do Calendário](docs/screenshots/calendario.png)
 
 - **Vistas** de dia, semana, mês e agenda (próximos 60 dias), com mini-calendário para saltar de data. Atalhos: ← → (anterior/seguinte), T (hoje), D, S, M, A (vistas).
 - **Eventos** com hora ou de dia inteiro, local, notas e **repetições** (todos os dias, dias úteis, semanas, meses ou anos, até uma data); numa repetição pode eliminar só uma ocorrência.
@@ -317,7 +325,7 @@ Correio eletrónico de qualquer fornecedor, sem passar por serviços de terceiro
 
 ### Em todas as aplicações
 
-- **Programas independentes**: Texto, Folhas, Diapositivos, Desenho, Notas, Projetos, Imagem, PDF, Bases de dados, Estatística, Correio, Calendário e Assistente abrem cada um na sua janela, com o seu atalho no menu Iniciar e a sua entrada na barra de tarefas, como o Word e o Excel. Cada programa abre logo num documento em branco (os modelos e os recentes estão em Ficheiro › Novo) e não há menu principal. Fechar um programa não fecha os outros, e cada um recupera o seu próprio trabalho. Dentro de cada programa não há atalhos para os outros: nem barra lateral, nem lista de aplicações no menu Ver ou na procura de comandos (desde a 1.37). Cada programa tem o seu ícone no ambiente de trabalho; abrir o `MyOffice.exe` sem escolher o programa abre o último usado.
+- **Programas independentes**: Texto, Folhas, Diapositivos, Desenho, Notas, Projetos, Imagem, PDF, Bases de dados, Estatística, Assistente e «Correio e Calendário» abrem cada um na sua janela, com o seu atalho no menu Iniciar e a sua entrada na barra de tarefas, como o Word e o Excel. Cada programa abre logo num documento em branco (os modelos e os recentes estão em Ficheiro › Novo) e não há menu principal. Fechar um programa não fecha os outros, e cada um recupera o seu próprio trabalho. Dentro de cada programa não há atalhos para os outros: nem barra lateral, nem lista de aplicações no menu Ver ou na procura de comandos (desde a 1.37). Cada programa tem o seu ícone no ambiente de trabalho; abrir o `MyOffice.exe` sem escolher o programa abre o último usado.
 - **Ferramentas** em cima por omissão, ou à direita ou à esquerda (botão ⇆), em secções. Ctrl+. esconde ou mostra o painel.
 - **Ctrl+K** abre a procura de comandos: escreva o que quer fazer.
 - Modo claro e escuro, que acompanha o sistema ou se escolhe na aplicação.
@@ -331,7 +339,7 @@ Correio eletrónico de qualquer fornecedor, sem passar por serviços de terceiro
 
 ### Edição Empresa
 
-O **MyOffice Empresa** é a mesma aplicação, preparada para o escritório: vem com os programas do trabalho do dia a dia — **Texto, Folhas, Diapositivos, Desenho, Notas, Projetos, PDF, Bases de dados, Correio, Calendário e Assistente** — e com o `politicas.json` já instalado, para o departamento de informática ajustar. A Imagem e a Estatística ficam de fora (podem ser acrescentadas na lista `programas`). Os instaladores têm o nome `MyOffice-Empresa-…` (Windows `.exe` e `.msi`, macOS `.dmg`, Linux `.deb` e AppImage) e saem na mesma release. Instale uma só edição por computador: os atalhos dos programas têm os mesmos nomes.
+O **MyOffice Empresa** é a mesma aplicação, preparada para o escritório: vem com os programas do trabalho do dia a dia — **Texto, Folhas, Diapositivos, Desenho, Notas, Projetos, PDF, Bases de dados, Assistente e «Correio e Calendário»** — e com o `politicas.json` já instalado, para o departamento de informática ajustar. A Imagem e a Estatística ficam de fora (podem ser acrescentadas na lista `programas`). Os instaladores têm o nome `MyOffice-Empresa-…` (Windows `.exe` e `.msi`, macOS `.dmg`, Linux `.deb` e AppImage) e saem na mesma release. Instale uma só edição por computador: os atalhos dos programas têm os mesmos nomes.
 
 Para criar os instaladores localmente: `npm run dist:empresa:win` (ou `dist:empresa:mac`, `dist:empresa:linux`).
 
@@ -345,7 +353,7 @@ Para criar os instaladores localmente: `npm run dist:empresa:win` (ou `dist:empr
   | Chave | Efeito |
   | --- | --- |
   | `"edicao": "empresa"` | Mostra **MyOffice Empresa** no título e um selo «Empresa» em cada programa |
-  | `"programas": ["writer", "sheets", …]` | Só estes programas abrem e têm atalho (`writer`, `sheets`, `slides`, `draw`, `notes`, `projects`, `image`, `pdf`, `db`, `stats`, `mail`, `calendar`, `assistant`) |
+  | `"programas": ["writer", "sheets", …]` | Só estes programas abrem e têm atalho (`writer`, `sheets`, `slides`, `draw`, `notes`, `projects`, `image`, `pdf`, `db`, `stats`, `mail` (Correio e Calendário), `assistant`) |
   | `"iaOnline": false` | Desliga a IA online |
   | `"servidoresBaseDados": false` | Proíbe ligações a MySQL, PostgreSQL e SQL Server |
   | `"guardarPalavrasPasse": false` | Não deixa guardar palavras-passe de servidores e de contas de correio |
@@ -373,7 +381,7 @@ Cada versão traz três formatos. Escolha um:
 1. Descarregue o formato que quer na [página de versões](https://github.com/cadorio/myoffice/releases/latest).
 2. Abra o ficheiro e siga o assistente de instalação, em português; é mostrada a licença Apache 2.0 antes de instalar. O MyOffice instala-se para o seu utilizador, sem pedir administrador.
    > Desde a 1.42.1 o instalador já não pergunta «Para quem instalar?» (essa pergunta reabria o assistente desde o início). Desde a 1.42.2, se o MyOffice já estava instalado **para todos os utilizadores**, é essa instalação que é atualizada (o Windows pede permissão de administrador uma vez, no início). Para instalar para todos os utilizadores de raiz, use o MSI.
-3. **Escolha os programas**: o instalador mostra uma lista com os treze programas, todos marcados. Desmarque os que não quer; ficam sem atalho e não aparecem na aplicação. Para mudar a escolha, volte a executar o instalador (a escolha anterior vem preenchida).
+3. **Escolha os programas**: o instalador mostra uma lista com os doze programas, todos marcados. Desmarque os que não quer; ficam sem atalho e não aparecem na aplicação. Para mudar a escolha, volte a executar o instalador (a escolha anterior vem preenchida).
 4. **Aviso do Windows:** enquanto não houver assinatura digital, o SmartScreen mostra "O Windows protegeu o computador". Clique em **Mais informações** e depois em **Executar mesmo assim**.
 
 ### macOS
@@ -406,7 +414,7 @@ Em alternativa, num Chromebook com o Linux ativado (Definições › Programador
 
 **Antivírus:** cada versão traz `SHA256SUMS.txt`. Confirme que o ficheiro descarregado é o original com `Get-FileHash .\MyOffice-Setup-1.42.1.exe` no PowerShell e compare o valor. Se o antivírus bloquear o MyOffice, é um falso positivo comum em programas novos sem assinatura; veja [docs/assinatura-windows.md](docs/assinatura-windows.md) para saber como o reportar.
 
-O instalador cria, no menu Iniciar (sem pasta) e no ambiente de trabalho, um atalho com ícone próprio para cada programa (MyOffice Texto, Folhas, Diapositivos, Desenho, Notas, Projetos, Imagem, PDF, Bases de dados, Estatística, Correio, Calendário e Assistente), cada um com a sua entrada na barra de tarefas. Não há menu inicial: abrir o `MyOffice.exe` diretamente (no ZIP portátil ou no MSI) abre o último programa usado. Os ficheiros `.modoc`, `.mosheet`, `.moslides`, `.modraw`, `.monotes`, `.moproj`, `.moimg`, `.modb`, `.mostat` e `.mocal` passam a abrir com o MyOffice; `.docx`, `.pptx` e `.pdf` ficam disponíveis em "Abrir com".
+O instalador cria, no menu Iniciar (sem pasta) e no ambiente de trabalho, um atalho com ícone próprio para cada programa (MyOffice Texto, Folhas, Diapositivos, Desenho, Notas, Projetos, Imagem, PDF, Bases de dados, Estatística, Assistente e «Correio e Calendário»), cada um com a sua entrada na barra de tarefas. Não há menu inicial: abrir o `MyOffice.exe` diretamente (no ZIP portátil ou no MSI) abre o último programa usado. Os ficheiros `.modoc`, `.mosheet`, `.moslides`, `.modraw`, `.monotes`, `.moproj`, `.moimg`, `.modb`, `.mostat` e `.mocal` passam a abrir com o MyOffice; `.docx`, `.pptx` e `.pdf` ficam disponíveis em "Abrir com".
 
 > Os requisitos de memória são objetivos e ainda não foram confirmados em computadores de diferentes idades.
 

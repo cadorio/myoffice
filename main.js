@@ -25,8 +25,8 @@ const APP_ROOT = path.join(__dirname, 'src') + path.sep;
 // Cada programa tem a sua janela, independente das outras (como o Word e o Excel):
 // 'home' é o ecrã inicial; os restantes são os programas.
 const APPS = ['home', 'writer', 'sheets', 'slides', 'draw', 'notes', 'projects', 'image', 'pdf', 'db', 'stats', 'assistant', 'mail', 'calendar'];
-const APP_TITLE = { home: 'MyOffice', writer: 'MyOffice Texto', sheets: 'MyOffice Folhas', slides: 'MyOffice Diapositivos', draw: 'MyOffice Desenho', notes: 'MyOffice Notas', projects: 'MyOffice Projetos', image: 'MyOffice Imagem', pdf: 'MyOffice PDF', db: 'MyOffice Bases de dados', stats: 'MyOffice Estatística', assistant: 'MyOffice Assistente', mail: 'MyOffice Correio', calendar: 'MyOffice Calendário' };
-const EXT_APP = { mocal: 'calendar', ics: 'calendar', modoc: 'writer', docx: 'writer', docm: 'writer', dotx: 'writer', dotm: 'writer', odt: 'writer', rtf: 'writer', md: 'writer', markdown: 'writer', xlsm: 'sheets', xltx: 'sheets', xltm: 'sheets', ods: 'sheets', tsv: 'sheets', tab: 'sheets', pptm: 'slides', potx: 'slides', potm: 'slides', ppsx: 'slides', ppsm: 'slides', odp: 'slides', gif: 'image', bmp: 'image', html: 'writer', htm: 'writer', txt: 'writer', mosheet: 'sheets', xlsx: 'sheets', csv: 'sheets', moslides: 'slides', pptx: 'slides', modraw: 'draw', monotes: 'notes', moproj: 'projects', moimg: 'image', png: 'image', jpg: 'image', jpeg: 'image', webp: 'image', pdf: 'pdf', modb: 'db', accdb: 'db', mdb: 'db', mostat: 'stats', sav: 'stats' };
+const APP_TITLE = { home: 'MyOffice', writer: 'MyOffice Texto', sheets: 'MyOffice Folhas', slides: 'MyOffice Diapositivos', draw: 'MyOffice Desenho', notes: 'MyOffice Notas', projects: 'MyOffice Projetos', image: 'MyOffice Imagem', pdf: 'MyOffice PDF', db: 'MyOffice Bases de dados', stats: 'MyOffice Estatística', assistant: 'MyOffice Assistente', mail: 'MyOffice Correio e Calendário', calendar: 'MyOffice Correio e Calendário' };
+const EXT_APP = { mocal: 'mail', ics: 'mail', modoc: 'writer', docx: 'writer', docm: 'writer', dotx: 'writer', dotm: 'writer', odt: 'writer', rtf: 'writer', md: 'writer', markdown: 'writer', xlsm: 'sheets', xltx: 'sheets', xltm: 'sheets', ods: 'sheets', tsv: 'sheets', tab: 'sheets', pptm: 'slides', potx: 'slides', potm: 'slides', ppsx: 'slides', ppsm: 'slides', odp: 'slides', gif: 'image', bmp: 'image', html: 'writer', htm: 'writer', txt: 'writer', mosheet: 'sheets', xlsx: 'sheets', csv: 'sheets', moslides: 'slides', pptx: 'slides', modraw: 'draw', monotes: 'notes', moproj: 'projects', moimg: 'image', png: 'image', jpg: 'image', jpeg: 'image', webp: 'image', pdf: 'pdf', modb: 'db', accdb: 'db', mdb: 'db', mostat: 'stats', sav: 'stats' };
 const windows = new Map(); // app -> { win, dirty, ready, queue }
 let pendingFile = null;
 let pendingView = null;
@@ -157,8 +157,16 @@ function installedApps() {
 }
 const isInstalled = (appId) => appId === 'home' || ((!installedApps() || installedApps().has(appId)) && policies.allowsProgram(appId));
 
+// O Calendário vive na janela do Correio (um só programa, como no Outlook).
+const WINDOW_OF = { calendar: 'mail' };
+
 function openApp(appId) {
   if (!APPS.includes(appId)) return null;
+  if (WINDOW_OF[appId]) {
+    const entry = openApp(WINDOW_OF[appId]);
+    if (entry) sendTo(WINDOW_OF[appId], 'open-view', appId);
+    return entry;
+  }
   if (!isInstalled(appId)) {
     dialog.showMessageBox({ type: 'info', title: 'MyOffice', message: `O ${APP_TITLE[appId]} não foi instalado.`, detail: 'Para o acrescentar, volte a executar o instalador do MyOffice e escolha este programa.' });
     return null;
@@ -247,6 +255,9 @@ function createWindow(appId) {
     y: windows.size ? 60 + offset : undefined,
     // Branco: esta cor também preenche as margens das páginas exportadas para PDF.
     backgroundColor: '#ffffff',
+    // A janela só aparece quando o programa está pronto: sem o quadro escuro e depois branco
+    // que o Windows mostrava enquanto a página carregava.
+    show: false,
     title: policies.edition() ? APP_TITLE[appId].replace('MyOffice', 'MyOffice Empresa') : APP_TITLE[appId],
     icon: windowIcon(appId),
     webPreferences: {
@@ -263,6 +274,11 @@ function createWindow(appId) {
   const entry = { win, appId, dirty: false, ready: false, queue: [] };
   rememberApp(appId);
   windows.set(appId, entry);
+  // Mostra quando a página avisa que está pronta (app:ready); por segurança, mostra na mesma
+  // pouco depois do primeiro desenho, se esse aviso não chegar.
+  entry.reveal = () => { if (!win.isDestroyed() && !win.isVisible()) { win.show(); win.focus(); } };
+  win.once('ready-to-show', () => setTimeout(entry.reveal, 1500));
+  setTimeout(entry.reveal, 6000);
 
   // Windows: cada programa é um grupo próprio na barra de tarefas.
   if (process.platform === 'win32') {
@@ -292,7 +308,7 @@ function createWindow(appId) {
     });
     if (choice === 0) e.preventDefault();
     // O utilizador escolheu descartar as alterações deste programa.
-    else if (DRAFT_MODULES.includes(appId)) fsSync.rmSync(draftFile(appId), { force: true });
+    else for (const id of [appId, ...Object.keys(WINDOW_OF).filter((k) => WINDOW_OF[k] === appId)]) if (DRAFT_MODULES.includes(id)) fsSync.rmSync(draftFile(id), { force: true });
   });
 
   // Se a página deixar de responder, o utilizador pode esperar ou recarregar; os rascunhos de
@@ -465,6 +481,13 @@ function registerIpc() {
     const entry = entryOf(event);
     entry.ready = true;
     for (const [channel, args] of entry.queue.splice(0)) entry.win.webContents.send(channel, ...args);
+  });
+
+  // O programa já desenhou o primeiro ecrã: mostra a janela.
+  ipcMain.on('app:painted', (event) => {
+    if (!fromOurWindow(event)) return;
+    const entry = entryOf(event);
+    if (entry.reveal) entry.reveal();
   });
 
   // Abrir outro programa na sua janela; opcionalmente com um modelo para começar.
@@ -672,7 +695,7 @@ app.on('web-contents-created', (_event, contents) => {
 
 // macOS e Linux: cada programa abre-se do menu da Dock (macOS) ou tem o seu próprio atalho
 // no menu de aplicações (Linux, ~/.local/share/applications), como os atalhos do Windows.
-const DESKTOP_NAME = { writer: 'Texto', sheets: 'Folhas', slides: 'Diapositivos', draw: 'Desenho', notes: 'Notas', projects: 'Projetos', image: 'Imagem', pdf: 'PDF', db: 'Bases de dados', stats: 'Estatística', assistant: 'Assistente', mail: 'Correio', calendar: 'Calendário' };
+const DESKTOP_NAME = { writer: 'Texto', sheets: 'Folhas', slides: 'Diapositivos', draw: 'Desenho', notes: 'Notas', projects: 'Projetos', image: 'Imagem', pdf: 'PDF', db: 'Bases de dados', stats: 'Estatística', assistant: 'Assistente', mail: 'Correio e Calendário' };
 const DESKTOP_MIME = { writer: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document;application/vnd.oasis.opendocument.text;application/rtf;text/markdown;', sheets: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;application/vnd.oasis.opendocument.spreadsheet;text/csv;', slides: 'application/vnd.openxmlformats-officedocument.presentationml.presentation;application/vnd.oasis.opendocument.presentation;', image: 'image/png;image/jpeg;image/webp;image/gif;image/bmp;', pdf: 'application/pdf;' };
 function setupLaunchers() {
   const ids = Object.keys(DESKTOP_NAME).filter((id) => isInstalled(id));
@@ -687,6 +710,8 @@ function setupLaunchers() {
     const dir = path.join(app.getPath('home'), '.local', 'share', 'applications');
     fsSync.mkdirSync(dir, { recursive: true });
     const quote = (p) => '"' + p.replace(/(["`$\\])/g, '\\$1') + '"';
+    // O Calendário passou a fazer parte do Correio (1.43): o atalho próprio sai.
+    fsSync.rmSync(path.join(dir, 'myoffice-calendar.desktop'), { force: true });
     for (const id of Object.keys(DESKTOP_NAME)) {
       const file = path.join(dir, `myoffice-${id}.desktop`);
       if (!ids.includes(id)) { fsSync.rmSync(file, { force: true }); continue; }
@@ -722,6 +747,7 @@ function setupMacLaunchers(ids) {
     const appBundle = path.resolve(process.execPath, '..', '..', '..'); // …/MyOffice.app
     const xml = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const sh = (t) => "'" + t.replace(/'/g, "'\\''") + "'";
+    fsSync.rmSync(path.join(root, 'MyOffice Calendário.app'), { recursive: true, force: true });
     for (const id of Object.keys(DESKTOP_NAME)) {
       const name = `MyOffice ${DESKTOP_NAME[id]}`;
       const bundle = path.join(root, name + '.app');

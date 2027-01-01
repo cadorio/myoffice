@@ -34,6 +34,7 @@ contextBridge.exposeInMainWorld('api', {
   },
   setDirty: (value) => ipcRenderer.send('app:dirty', Boolean(value)),
   ready: () => ipcRenderer.send('app:ready'),
+  painted: () => ipcRenderer.send('app:painted'),
   license: {
     status: () => ipcRenderer.invoke('license:status'),
     activate: (key) => ipcRenderer.invoke('license:activate', key)
