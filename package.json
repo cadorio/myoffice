@@ -1,6 +1,6 @@
 {
   "name": "myoffice",
-  "version": "1.43.0",
+  "version": "1.44.0",
   "private": true,
   "description": "Suite de escritório local com texto, folhas de cálculo, apresentações, desenho vetorial e assistente independente.",
   "main": "main.js",
@@ -57,7 +57,16 @@
       "!**/node_modules/**/{CHANGELOG,HISTORY,CHANGES}.md",
       "!**/node_modules/@azure/*/dist/{browser,esm,workerd,react-native}/**",
       "!**/node_modules/@typespec/*/dist/{browser,esm,react-native}/**",
-      "!**/node_modules/@azure/msal-browser/**"
+      "!**/node_modules/@azure/msal-browser/**",
+      "!**/node_modules/**/dist/esm/**",
+      "!**/node_modules/**/*.js.map",
+      "!**/node_modules/**/*.mjs.map",
+      "!**/node_modules/hunspell-asm/src/**",
+      "!**/node_modules/hunspell-asm/dist/cjs/lib/browser/**",
+      "!**/node_modules/@typespec/*/dist/workerd/**",
+      "!**/node_modules/@azure-rest/*/dist/{browser,esm,react-native}/**",
+      "!**/node_modules/**/{README,readme,Readme}*",
+      "!**/node_modules/**/docs/**"
     ],
     "fileAssociations": [
       {
@@ -156,6 +165,7 @@
         "role": "Editor"
       }
     ],
+    "compression": "maximum",
     "win": {
       "target": [
         {

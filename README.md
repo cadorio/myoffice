@@ -2,9 +2,54 @@
 
 [![Versão](https://img.shields.io/github/v/release/cadorio/myoffice?include_prereleases&label=vers%C3%A3o&color=1f7a5c)](https://github.com/cadorio/myoffice/releases) [![Plataformas](https://img.shields.io/badge/Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-33415c)](#instalação) [![Licença](https://img.shields.io/badge/licen%C3%A7a-Apache%202.0-blue)](LICENSE) [![Instaladores](https://github.com/cadorio/myoffice/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/cadorio/myoffice/actions/workflows/build.yml)
 
-**Suite de escritório para Windows, macOS e Linux: simples, privada e leve.**
+**O escritório completo, grátis e no seu computador.** Escreva, calcule, apresente, leia PDF, analise dados e trate do e-mail — sem subscrição, sem conta e sem entregar os seus documentos à nuvem.
 
-Doze programas independentes — **Texto, Folhas, Diapositivos, Desenho, Notas, Projetos, Imagem, PDF, Bases de dados, Estatística, Assistente e «Correio e Calendário»** — instalados de uma só vez. Os documentos ficam no seu computador: não é precisa conta, nuvem nem ligação à Internet. Abre e grava ficheiros do Word, Excel e PowerPoint, importa bases de dados do Access e trabalha diretamente em servidores MySQL, PostgreSQL e SQL Server. Tem um Assistente que funciona sem Internet e, se quiser, **IA online com créditos** que verifica o que responde.
+<p align="center">
+  <a href="https://github.com/cadorio/myoffice/releases/download/v.1.42.1/MyOffice-Setup-1.42.1.exe"><b>⬇ Descarregar para Windows</b></a> &nbsp;·&nbsp;
+  <a href="#-descarregar">macOS</a> &nbsp;·&nbsp;
+  <a href="#-descarregar">Linux</a> &nbsp;·&nbsp;
+  <a href="https://cadorio.github.io/myoffice/">Chromebook e web</a>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/texto.png" width="49%" alt="MyOffice Texto">
+  <img src="docs/screenshots/folhas.png" width="49%" alt="MyOffice Folhas">
+  <img src="docs/screenshots/correio.png" width="49%" alt="MyOffice Correio e Calendário">
+  <img src="docs/screenshots/estatistica.png" width="49%" alt="MyOffice Estatística">
+</p>
+
+## Porquê o MyOffice
+
+- **Grátis, para sempre.** Sem subscrição, sem anúncios, sem versão «premium». Código aberto (Apache 2.0), também para empresas.
+- **Os seus documentos são seus.** Não precisa de conta nem de Internet; nada é enviado para servidores de ninguém. Documentos protegidos por palavra-passe com cifra AES-256.
+- **Abre o que já tem.** Ficheiros do Word, Excel e PowerPoint (e LibreOffice, PDF, Access, SPSS) abrem e voltam a gravar nesses formatos.
+- **Tudo num só sítio.** Doze programas — **Texto, Folhas, Diapositivos, Desenho, Notas, Projetos, Imagem, PDF, Bases de dados, Estatística, Assistente e «Correio e Calendário»** — instalados de uma vez, com o mesmo aspeto e os mesmos atalhos.
+- **Simples de usar.** Em português de Portugal, com as ferramentas à vista e a procura de comandos (Ctrl+K): escreva o que quer fazer e carregue em Enter. Um Assistente ajuda sem Internet.
+- **Leve e rápido.** Cada programa abre na sua janela e funciona bem em computadores modestos (4 GB de memória).
+
+### Para quem é
+
+| | |
+| --- | --- |
+| 🎓 **Estudantes e escolas** | Trabalhos, apresentações e **análise estatística para teses** (testes t, ANOVA, regressão, alfa de Cronbach…) sem pagar licenças |
+| 🏢 **Pequenas empresas** | Faturas e orçamentos, bases de dados de clientes, ligação a MySQL/PostgreSQL/SQL Server, e-mail e calendário; **edição Empresa** com políticas centralizadas |
+| 🏠 **Casa e família** | Cartas, contas do mês, fotografias e PDF, sem subscrições nem contas para criar |
+| 🏛️ **Administração pública** | Dados que ficam em casa, formatos abertos e do Office, instalação em massa com MSI |
+
+### Comparação
+
+| | **MyOffice** | Microsoft 365 | Google Docs | LibreOffice |
+| --- | :---: | :---: | :---: | :---: |
+| Preço | **Grátis** | Subscrição | Grátis com conta (empresas pagam) | Grátis |
+| Precisa de conta | **Não** | Sim | Sim | Não |
+| Funciona sem Internet | **Sim** | Sim | Limitado | Sim |
+| Documentos ficam no computador | **Sim** | Por omissão na nuvem | Na nuvem | Sim |
+| Abre e grava Word, Excel e PowerPoint | **Sim** | Sim | Converte | Sim |
+| Editor de PDF (anotar, assinar, organizar) | **Sim** | Parcial | Não | Parcial |
+| Estatística ao estilo do SPSS | **Sim** | Parcial | Não | Parcial |
+| Bases de dados | **Sim** | Access (só Windows) | Não | Sim |
+| Correio e calendário | **Sim** | Sim | Sim (Gmail) | Não |
+| Assistente sem Internet | **Sim** | Não | Não | Não |
 
 > **Versão beta.** As versões estão completas, mas ainda não foram usadas por muitas pessoas. Reporte o que encontrar em [Issues](https://github.com/cadorio/myoffice/issues).
 
@@ -24,9 +69,7 @@ Gratuito e de código aberto. Somas SHA-256: [Windows](https://github.com/cadori
 
 [Notas da versão](https://github.com/cadorio/myoffice/releases/tag/v.1.42.1) · [Versões anteriores](https://github.com/cadorio/myoffice/releases) · [Reportar um problema](https://github.com/cadorio/myoffice/issues)
 
-> Os instaladores acima são da **versão 1.42.1**, com tudo o que está descrito nesta página.
-
-![MyOffice Bases de dados](docs/screenshots/bases-de-dados.png)
+> Os instaladores acima são da **versão 1.42.1**. As novidades a partir da 1.43 (Correio e Calendário num só programa, arranque sem piscar, design mais limpo e aplicação mais pequena) entram na próxima versão publicada.
 
 ## Começar em 1 minuto
 
@@ -40,6 +83,7 @@ Gratuito e de código aberto. Somas SHA-256: [Windows](https://github.com/cadori
 
 | Versão | O que trouxe |
 | --- | --- |
+| **1.44** | **Mais limpo, mais rápido e mais pequeno**: painel de ferramentas mais baixo (mais espaço para o documento); os programas guardam o código já compilado e abrem mais depressa a partir da segunda vez; a aplicação instalada ocupa menos (−29% no pacote da aplicação, sem cópias duplicadas de bibliotecas) e os instaladores usam compressão máxima |
 | **1.43** | **Correio e Calendário num só programa**, como no Outlook: seletor no cabeçalho (Ctrl+1 / Ctrl+2), um atalho «MyOffice Correio e Calendário» (os atalhos antigos saem sozinhos) |
 | **1.42.3** | **Arranque sem piscar**: a janela de cada programa só aparece quando já está desenhada (antes mostrava um quadro escuro e depois branco) |
 | **1.42.2** | **Atualizar sobre uma instalação antiga**: se o MyOffice estava instalado para todos os utilizadores, o instalador atualiza essa cópia em vez de criar outra (os atalhos antigos abriam a versão antiga); **Ficheiro › Acerca do MyOffice** mostra a versão e a pasta onde está instalado |
@@ -65,6 +109,7 @@ Todas as versões em [Releases](https://github.com/cadorio/myoffice/releases).
 
 ## Índice
 
+- [Porquê o MyOffice](#porquê-o-myoffice)
 - [Começar em 1 minuto](#começar-em-1-minuto)
 - [Novidades](#novidades)
 
@@ -368,6 +413,7 @@ Suporte, instalação, formação e o servidor de IA: contacte através de [Issu
 | --- | --- |
 | **Sistema** | Windows 10 (22H2) ou 11, 64 bits · macOS 12 ou mais recente (Apple Silicon ou Intel) · Linux 64 bits (Ubuntu 22.04+, Debian 12+, Fedora e outros com o AppImage) |
 | **Memória** | 4 GB no mínimo, 8 GB recomendados |
+| **Espaço em disco** | cerca de 300 MB depois de instalado (o instalador tem à volta de 120 MB) |
 | **Internet** | não é necessária para usar a aplicação |
 
 Cada versão traz três formatos. Escolha um:

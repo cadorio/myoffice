@@ -268,7 +268,9 @@ function createWindow(appId) {
       webviewTag: false,
       devTools: !app.isPackaged,
       // O corretor próprio (spell.js) funciona igual em todos os sistemas e sem Internet.
-      spellcheck: false
+      spellcheck: false,
+      // Guarda o código já compilado dos scripts: a partir da segunda vez, os programas abrem mais depressa.
+      v8CacheOptions: 'bypassHeatCheck'
     }
   });
   const entry = { win, appId, dirty: false, ready: false, queue: [] };
