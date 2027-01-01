@@ -369,6 +369,7 @@ Suporte, instalação, formação e o servidor de IA: contacte através de [Issu
 | --- | --- |
 | **Sistema** | Windows 10 (22H2) ou 11, 64 bits · macOS 12 ou mais recente (Apple Silicon ou Intel) · Linux 64 bits (Ubuntu 22.04+, Debian 12+, Fedora e outros com o AppImage) |
 | **Memória** | 4 GB no mínimo, 8 GB recomendados |
+| **Espaço em disco** | cerca de 300 MB depois de instalado (o instalador tem à volta de 120 MB) |
 | **Internet** | não é necessária para usar a aplicação |
 
 Cada versão traz três formatos. Escolha um:
