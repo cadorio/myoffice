@@ -2971,3 +2971,16 @@ body[data-current="calendar"] { --accent: #d9533a; --app-icon: url("../assets/ic
 .group-switch button .icon svg { width: 15px; height: 15px; }
 .group-switch button:hover { color: var(--ink); }
 .group-switch button.on { background: var(--panel); color: var(--accent-ink); box-shadow: 0 1px 2px rgba(20, 35, 28, .12); }
+
+/* ---------- Design 1.44: painel mais baixo e limpo ---------- */
+body[data-toolbar="top"] .inspector .ribbon-panel { height: 124px; padding-bottom: 2px; }
+body[data-toolbar="top"] .inspector .ribbon-panel:has(.draw-props) { height: 136px; }
+body[data-toolbar="top"] .inspector .ribbon-group { padding: 6px 14px 4px; gap: 4px; }
+body[data-toolbar="top"] .inspector .ribbon-rows { gap: 2px; }
+body[data-toolbar="top"] .inspector .tool { min-height: 30px; }
+body[data-toolbar="top"] .inspector .tool.big { height: 30px; }
+body[data-toolbar="top"] .inspector-head { padding-top: 6px; }
+body[data-toolbar="top"] .inspector .ribbon-tabs { padding-top: 6px; padding-bottom: 6px; }
+body[data-toolbar="top"] .inspector .ribbon-label { font-size: 9.5px; opacity: .85; }
+/* Separadores entre grupos mais leves. */
+body[data-toolbar="top"] .inspector .ribbon-group { border-right-color: color-mix(in srgb, var(--studio-line) 70%, transparent); }

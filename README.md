@@ -40,6 +40,7 @@ Gratuito e de código aberto. Somas SHA-256: [Windows](https://github.com/cadori
 
 | Versão | O que trouxe |
 | --- | --- |
+| **1.44** | **Mais limpo, mais rápido e mais pequeno**: painel de ferramentas mais baixo (mais espaço para o documento); os programas guardam o código já compilado e abrem mais depressa a partir da segunda vez; a aplicação instalada ocupa menos (−29% no pacote da aplicação, sem cópias duplicadas de bibliotecas) e os instaladores usam compressão máxima |
 | **1.43** | **Correio e Calendário num só programa**, como no Outlook: seletor no cabeçalho (Ctrl+1 / Ctrl+2), um atalho «MyOffice Correio e Calendário» (os atalhos antigos saem sozinhos) |
 | **1.42.3** | **Arranque sem piscar**: a janela de cada programa só aparece quando já está desenhada (antes mostrava um quadro escuro e depois branco) |
 | **1.42.2** | **Atualizar sobre uma instalação antiga**: se o MyOffice estava instalado para todos os utilizadores, o instalador atualiza essa cópia em vez de criar outra (os atalhos antigos abriam a versão antiga); **Ficheiro › Acerca do MyOffice** mostra a versão e a pasta onde está instalado |
