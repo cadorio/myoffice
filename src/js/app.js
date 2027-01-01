@@ -13,6 +13,9 @@
     return ['home', 'writer', 'sheets', 'slides', 'draw', 'notes', 'projects', 'image', 'pdf', 'db', 'stats', 'assistant', 'mail', 'calendar'].includes(id) ? id : null;
   })();
   MO.solo = SOLO;
+  // Programas que partilham uma janela: o Correio também mostra o Calendário.
+  const GROUP = { mail: ['mail', 'calendar'] };
+  const inWindow = (id) => !SOLO || id === SOLO || (GROUP[SOLO] || []).includes(id);
   // Edição Empresa (politicas.json com "edicao": "empresa"): nome e selo próprios.
   if (api && new URLSearchParams(location.search).get('edicao') === 'empresa') {
     MO.BRAND = { ...MO.BRAND, name: MO.BRAND.name + ' Empresa' };
@@ -43,7 +46,7 @@
       const state = MO.modules[current].noDocument ? '' : d.dirty ? ' • Por guardar' : d.path || d.name ? ' • Guardado' : '';
       $('#app-name').textContent = MO.modules[current].label;
       $('#doc-title').textContent = titleOf(current) + state;
-      document.title = `${titleOf(current)}${d.dirty ? ' •' : ''} — ${MO.BRAND.name}${SOLO ? ' ' + MO.modules[current].label : ''}`;
+      document.title = `${titleOf(current)}${d.dirty ? ' •' : ''} — ${MO.BRAND.name}${SOLO ? ' ' + (GROUP[SOLO] ? 'Correio e Calendário' : MO.modules[current].label) : ''}`;
     } else if (current === 'assistant') {
       $('#app-name').textContent = 'Assistente IA';
       $('#doc-title').textContent = 'Ajuda para trabalhar melhor';
@@ -53,6 +56,7 @@
       $('#doc-title').textContent = '';
       document.title = MO.BRAND.name;
     }
+    document.querySelectorAll('.group-switch [data-switch]').forEach((b) => { b.classList.toggle('on', b.dataset.switch === current); b.setAttribute('aria-selected', String(b.dataset.switch === current)); });
     document.querySelectorAll('.rail-btn').forEach((btn) => {
       const active = btn.dataset.view === current;
       btn.classList.toggle('active', active);
@@ -65,7 +69,7 @@
   MO.showView = (id) => show(id);
   function show(id) {
     // Outro programa abre na sua própria janela.
-    if (SOLO && id !== SOLO) {
+    if (!inWindow(id)) {
       api.openApp(id);
       return;
     }
@@ -105,7 +109,7 @@
     const ext = file.name.split('.').pop().toLowerCase();
     const id = Object.hasOwn(EXT_MODULE, ext) ? EXT_MODULE[ext] : null;
     if (!id) return MO.toast('Tipo de ficheiro não suportado.');
-    if (SOLO && id !== SOLO) {
+    if (!inWindow(id)) {
       // O ficheiro pertence a outro programa: abre na janela dele.
       if (file.path) api.openPath(file.path);
       return;
@@ -182,7 +186,7 @@
 
   // Inicia um documento a partir de um modelo real, pronto a editar.
   function createFromTemplate(id, template) {
-    if (SOLO && id !== SOLO) {
+    if (!inWindow(id)) {
       if (MO.modules[id]) api.openApp(id, template);
       return;
     }
@@ -489,7 +493,7 @@
 
   async function initRecovery() {
     // Cada janela recupera só o seu programa; o ecrã inicial e o Assistente não têm documentos.
-    const drafts = (await api.drafts.list()).filter((d) => !SOLO || d.module === SOLO);
+    const drafts = (await api.drafts.list()).filter((d) => inWindow(d.module));
     if (drafts.length) {
       const names = drafts.map((d) => `• ${d.name ? baseName(d.name) : MO.modules[d.module].defaultName + ' sem título'} (${MO.modules[d.module].label})`).join('\n');
       const res = await MO.dialog({
@@ -936,6 +940,18 @@
         });
         api.onContentRequest(() => (SOLO === 'writer' ? MO.modules.writer.assist.text() : SOLO === 'sheets' ? MO.modules.sheets.assist.table() : ''));
         document.body.dataset.solo = SOLO;
+        // Correio e Calendário: um seletor no cabeçalho para passar de um para o outro.
+        if (GROUP[SOLO]) {
+          const labels = { mail: ['mail', 'Correio'], calendar: ['calendar', 'Calendário'] };
+          const sw = h('div', { class: 'group-switch', role: 'tablist', 'aria-label': 'Correio e Calendário' },
+            GROUP[SOLO].map((id) => h('button', { type: 'button', role: 'tab', 'data-switch': id, title: labels[id][1] + (id === 'mail' ? ' (Ctrl+1)' : ' (Ctrl+2)'), onclick: () => show(id) }, MO.icon(labels[id][0]), h('span', null, labels[id][1]))));
+          $('#app-name').after(sw);
+          document.addEventListener('keydown', (e) => {
+            if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return;
+            const id = GROUP[SOLO][Number(e.key) - 1];
+            if (id && !document.querySelector('dialog[open]')) { e.preventDefault(); show(id); }
+          });
+        }
       }
       api.ready();
       initLicense();
