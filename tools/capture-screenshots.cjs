@@ -197,7 +197,6 @@ const { pathToFileURL } = require('node:url');
     MO.modules.calendar._debug.setCursor(day(0));
     MO.modules.calendar._debug.setView('week');
   });
-  await capture('calendar', 'calendario.png');
   // Correio: só funciona na aplicação instalada; para a foto, a ligação ao servidor é simulada
   // com mensagens de exemplo (a interface é a verdadeira).
   await page.evaluate(() => {
@@ -221,8 +220,19 @@ const { pathToFileURL } = require('node:url');
   await page.waitForSelector('.mail-row');
   await page.click('.mail-row[data-uid="4"]');
   await page.waitForSelector('.mail-subject');
+  // Na aplicação instalada, o Correio e o Calendário partilham a janela, com um seletor no
+  // cabeçalho; a versão web (usada para as fotos) não o tem, por isso é acrescentado aqui.
+  await page.evaluate(() => {
+    const { h } = MO;
+    const sw = h('div', { class: 'group-switch', role: 'tablist' }, [['mail', 'mail', 'Correio'], ['calendar', 'calendar', 'Calendário']].map(([id, icon, label]) => h('button', { type: 'button', 'data-switch': id }, MO.icon(icon), h('span', null, label))));
+    document.querySelector('#app-name').after(sw);
+    const mark = () => sw.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.switch === document.body.dataset.current));
+    new MutationObserver(mark).observe(document.body, { attributes: true, attributeFilter: ['data-current'] });
+  });
   await capture('mail', 'correio.png');
   await page.evaluate(() => { delete window.api; });
+  await capture('calendar', 'calendario.png');
+  await page.evaluate(() => document.querySelector('.group-switch').remove());
   await capture('assistant', 'assistente-ia.png');
   if (!(await page.locator('#view-assistant textarea[aria-label="Mensagem para o Assistente"]').count())) {
     throw new Error('A aplicação Assistente IA não foi inicializada.');

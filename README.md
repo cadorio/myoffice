@@ -299,9 +299,11 @@ Um editor de imagens simples, com o trabalho guardado num ficheiro `.moimg` que 
 
 Um só programa, como o Outlook: o seletor **Correio | Calendário** no cabeçalho (ou Ctrl+1 e Ctrl+2) passa de um para o outro na mesma janela.
 
+Nas fotos, o seletor está no topo, ao lado do nome: em cima o Correio, em baixo o Calendário, na mesma janela.
+
 #### Correio
 
-![MyOffice Correio](docs/screenshots/correio.png)
+![MyOffice Correio e Calendário — vista do Correio](docs/screenshots/correio.png)
 
 Correio eletrónico de qualquer fornecedor, sem passar por serviços de terceiros: o MyOffice liga diretamente ao servidor da sua conta.
 
@@ -313,7 +315,7 @@ Correio eletrónico de qualquer fornecedor, sem passar por serviços de terceiro
 
 #### Calendário
 
-![MyOffice Calendário](docs/screenshots/calendario.png)
+![MyOffice Correio e Calendário — vista do Calendário](docs/screenshots/calendario.png)
 
 - **Vistas** de dia, semana, mês e agenda (próximos 60 dias), com mini-calendário para saltar de data. Atalhos: ← → (anterior/seguinte), T (hoje), D, S, M, A (vistas).
 - **Eventos** com hora ou de dia inteiro, local, notas e **repetições** (todos os dias, dias úteis, semanas, meses ou anos, até uma data); numa repetição pode eliminar só uma ocorrência.
