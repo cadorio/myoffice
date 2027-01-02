@@ -1,0 +1,31 @@
+name: Algo não funciona
+description: Reporte um problema (um erro, algo que não abre, um ficheiro que não fica igual…).
+labels: ["problema"]
+body:
+  - type: input
+    id: versao
+    attributes:
+      label: Versão do MyOffice
+      description: Em Ficheiro › Acerca do MyOffice.
+      placeholder: "1.45.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: sistema
+    attributes:
+      label: Sistema
+      options: [Windows 10/11, macOS, Linux, Chromebook / Chrome, Android]
+    validations:
+      required: true
+  - type: input
+    id: programa
+    attributes:
+      label: Programa
+      placeholder: "Folhas"
+  - type: textarea
+    id: passos
+    attributes:
+      label: O que fez e o que aconteceu?
+      description: Passos para repetir o problema. Pode juntar imagens ou um vídeo curto (arraste para aqui). Não junte documentos com dados pessoais.
+    validations:
+      required: true

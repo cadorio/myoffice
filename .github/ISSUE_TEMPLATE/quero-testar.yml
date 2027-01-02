@@ -1,0 +1,41 @@
+name: Quero testar o MyOffice
+description: Inscreva-se como testador — usa o MyOffice durante umas semanas e diz-nos o que correu bem e mal.
+title: "Testador: "
+labels: ["testador"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Obrigado! Os testadores recebem as versões novas primeiro e ajudam a decidir o que melhorar.
+        Não escreva dados pessoais sensíveis (esta página é pública).
+  - type: dropdown
+    id: sistema
+    attributes:
+      label: Em que sistema vai usar?
+      multiple: true
+      options: [Windows 10/11, macOS (Apple Silicon), macOS (Intel), Linux, Chromebook / Chrome, Android]
+    validations:
+      required: true
+  - type: dropdown
+    id: perfil
+    attributes:
+      label: Para que vai usar?
+      multiple: true
+      options: [Estudos / tese, Escola (professor), Trabalho numa empresa, Casa e família, Administração pública, Outro]
+  - type: checkboxes
+    id: programas
+    attributes:
+      label: Que programas lhe interessam mais?
+      options:
+        - label: Texto
+        - label: Folhas
+        - label: Diapositivos
+        - label: PDF
+        - label: Estatística
+        - label: Bases de dados
+        - label: Correio e Calendário
+        - label: Notas, Projetos, Desenho ou Imagem
+  - type: textarea
+    id: hoje
+    attributes:
+      label: O que usa hoje para isto? (Word, Google Docs, LibreOffice, SPSS…)
