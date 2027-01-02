@@ -12,6 +12,11 @@ on:
       - 'tools/build-mobile.cjs'
       - 'package.json'
       - '.github/workflows/android.yml'
+  pull_request:
+    paths:
+      - 'mobile/**'
+      - 'tools/build-mobile.cjs'
+      - '.github/workflows/android.yml'
   workflow_dispatch:
 
 permissions:
