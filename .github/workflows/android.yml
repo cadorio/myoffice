@@ -1,0 +1,81 @@
+name: Android
+
+# Cria a app Android (APK) a partir da mesma interface da versão web, com o Capacitor.
+# Numa tag vX.Y.Z (ou v.X.Y.Z) junta o APK à release.
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+    paths:
+      - 'src/**'
+      - 'mobile/**'
+      - 'tools/build-mobile.cjs'
+      - 'package.json'
+      - '.github/workflows/android.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: myoffice-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    name: APK Android
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Dependências do Capacitor
+        working-directory: mobile
+        run: npm ci
+      - name: Preparar a interface e sincronizar o projeto Android
+        run: |
+          node tools/build-mobile.cjs
+          cd mobile && npx cap sync android
+      - name: Versão
+        id: v
+        run: |
+          v=$(node -p "require('./package.json').version")
+          code=$(node -p "const [a,b,c]=require('./package.json').version.split('.').map(Number);a*10000+b*100+c")
+          sed -i "s/versionCode [0-9]*/versionCode $code/; s/versionName \"[^\"]*\"/versionName \"$v\"/" mobile/android/app/build.gradle
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+      - name: Criar o APK
+        working-directory: mobile/android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk "../../MyOffice-${{ steps.v.outputs.version }}-android.apk"
+          cd ../.. && sha256sum MyOffice-*-android.apk > SHA256SUMS-android.txt && cat SHA256SUMS-android.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: MyOffice-Android
+          if-no-files-found: error
+          path: |
+            MyOffice-*-android.apk
+            SHA256SUMS-android.txt
+
+  release:
+    name: Juntar à release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: apk
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: MyOffice-Android
+      - uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
+        with:
+          files: |
+            MyOffice-*-android.apk
+            SHA256SUMS-android.txt

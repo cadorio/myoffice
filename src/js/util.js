@@ -172,7 +172,28 @@
     });
   };
 
+  // Na app Android (Capacitor) não há transferências: o ficheiro é gravado em Documentos/MyOffice
+  // e pode ser partilhado (Drive, e-mail, WhatsApp…).
+  MO.native = () => Boolean(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+  async function nativeSave(name, content) {
+    const { Filesystem, Share } = window.Capacitor.Plugins;
+    const safe = String(name).replace(/[\\/:*?"<>|\0-\x1f]/g, '_').slice(0, 150) || 'documento';
+    let data;
+    let encoding;
+    if (typeof content === 'string') { data = content; encoding = 'utf8'; }
+    else {
+      const bytes = content instanceof Blob ? new Uint8Array(await content.arrayBuffer()) : content instanceof Uint8Array ? content : new Uint8Array(content);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+      data = btoa(bin);
+    }
+    const res = await Filesystem.writeFile({ path: 'MyOffice/' + safe, data, directory: 'DOCUMENTS', recursive: true, ...(encoding ? { encoding } : {}) });
+    MO.toast(`Guardado em Documentos/MyOffice/${safe}`);
+    if (Share) Share.share({ title: safe, files: [res.uri], dialogTitle: 'Partilhar ' + safe }).catch(() => { /* o utilizador fechou */ });
+  }
+
   MO.download = function (name, content, mime) {
+    if (MO.native()) { nativeSave(name, content).catch((e) => MO.toast('Não foi possível guardar: ' + (e && e.message || e))); return; }
     const url = URL.createObjectURL(new Blob([content], { type: mime || 'application/octet-stream' }));
     const a = h('a', { href: url, download: name });
     document.body.append(a);

@@ -1,0 +1,10 @@
+{
+  "appId": "pt.myoffice.app",
+  "appName": "MyOffice",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  }
+}
