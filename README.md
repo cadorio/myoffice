@@ -83,6 +83,7 @@ Gratuito e de código aberto. Somas SHA-256: [Windows](https://github.com/cadori
 
 | Versão | O que trouxe |
 | --- | --- |
+| **1.45** | **Android**: o MyOffice para telemóveis e tablets Android (APK), com a interface adaptada a ecrãs pequenos — ferramentas numa faixa que desliza, Correio em ecrã inteiro, documentos que se ajustam à largura — e ficheiros gravados em Documentos/MyOffice, prontos a partilhar |
 | **1.44** | **Mais limpo, mais rápido e mais pequeno**: painel de ferramentas mais baixo (mais espaço para o documento); os programas guardam o código já compilado e abrem mais depressa a partir da segunda vez; a aplicação instalada ocupa menos (−29% no pacote da aplicação, sem cópias duplicadas de bibliotecas) e os instaladores usam compressão máxima |
 | **1.43** | **Correio e Calendário num só programa**, como no Outlook: seletor no cabeçalho (Ctrl+1 / Ctrl+2), um atalho «MyOffice Correio e Calendário» (os atalhos antigos saem sozinhos) |
 | **1.42.3** | **Arranque sem piscar**: a janela de cada programa só aparece quando já está desenhada (antes mostrava um quadro escuro e depois branco) |
@@ -437,6 +438,16 @@ Cada versão traz três formatos. Escolha um:
 3. **Na primeira vez:** como a aplicação ainda não tem certificado da Apple, o macOS bloqueia-a. Clique com o **botão direito** no MyOffice › **Abrir** › **Abrir**. Se o macOS não deixar, vá a Definições do Sistema › Privacidade e segurança › **Abrir mesmo assim**.
 4. Na primeira abertura, o MyOffice cria em `~/Applications/MyOffice` uma aplicação para cada programa (**MyOffice Texto**, **MyOffice Folhas**, …), cada uma com o seu ícone. Encontra-as no **Launchpad** e no **Spotlight**, e pode arrastá-las para a **Dock**. Se o MyOffice já estiver aberto, o programa abre-se na janela existente. Desde a versão 1.37.
 5. Também pode abrir cada programa pelo menu da Dock (botão direito no ícone do MyOffice).
+
+### Android
+
+1. No telemóvel ou tablet, descarregue o `MyOffice-…-android.apk` da [página de versões](https://github.com/cadorio/myoffice/releases/latest) (a partir da versão 1.45).
+2. Abra o ficheiro. O Android pede autorização para instalar apps desta origem (o MyOffice ainda não está na Play Store): **Definições › Permitir desta origem**, depois **Instalar**.
+3. Abra o **MyOffice**. Tem os mesmos programas: Texto, Folhas, Diapositivos, PDF, Notas, Calendário…
+
+- A interface adapta-se ao ecrã: as ferramentas ficam numa faixa em cima que desliza para o lado, e a lista de programas está no botão ⋮⋮⋮ do canto.
+- **Guardar** grava o ficheiro em **Documentos/MyOffice** e abre o menu de partilha (Drive, e-mail, WhatsApp…). **Abrir** usa o seletor de ficheiros do Android.
+- Requer Android 8 ou mais recente. O Correio ainda não liga a contas no Android (só no computador); o resto funciona sem Internet.
 
 ### Chromebook e Chrome (versão web)
 

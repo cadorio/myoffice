@@ -2984,3 +2984,60 @@ body[data-toolbar="top"] .inspector .ribbon-tabs { padding-top: 6px; padding-bot
 body[data-toolbar="top"] .inspector .ribbon-label { font-size: 9.5px; opacity: .85; }
 /* Separadores entre grupos mais leves. */
 body[data-toolbar="top"] .inspector .ribbon-group { border-right-color: color-mix(in srgb, var(--studio-line) 70%, transparent); }
+
+/* ---------- Telemóvel (Android) e ecrãs estreitos ---------- */
+@media (max-width: 760px) {
+  #rail { display: none !important; }
+  #doc-title, .palette-trigger-text, .palette-trigger kbd { display: none; }
+  .palette-trigger { padding: 0 10px; margin-right: 2px; }
+  .palette-trigger::before { content: "⌕"; font-size: 18px; line-height: 1; }
+  #topbar { padding: 0 8px; gap: 6px; }
+  .group-switch button span { display: none; }
+  .group-switch button { padding: 0 10px; }
+
+  /* Ferramentas sempre em cima, numa faixa que desliza para o lado. */
+  body .view.module, body[data-toolbar] .view.module { grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: auto minmax(0, 1fr); padding: 0 6px 6px !important; gap: 6px; }
+  body .ribbon.inspector { order: -1; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; max-height: none; }
+  body .inspector-head { display: none; }
+  body .inspector .ribbon-tabs { grid-column: 1; grid-row: 1; flex-wrap: nowrap; overflow-x: auto; padding: 6px 8px; border-bottom: 0; scrollbar-width: none; }
+  body .inspector .ribbon-panel { grid-column: 1; grid-row: 2; flex-direction: row !important; overflow-x: auto; overflow-y: hidden; height: 112px !important; padding: 0 2px 4px; border-top: 1px solid var(--studio-line); }
+  body .inspector .ribbon-group { flex: none; flex-direction: column-reverse; justify-content: flex-end; border-bottom: 0; border-right: 1px solid var(--studio-line); padding: 6px 10px 4px; max-width: 86vw; overflow-y: auto; }
+  body .inspector .ribbon-row { flex-wrap: nowrap; }
+  body .inspector .tool.big { width: auto; height: 32px; }
+  body .inspector .tool { min-width: 36px; min-height: 36px; }
+  .inspector-collapsed .ribbon.inspector > :not(.inspector-head) { display: grid; }
+
+  /* Texto: a página ocupa a largura do ecrã (o texto volta a correr). */
+  #view-writer .page { width: auto !important; max-width: 100%; min-height: 60vh; padding: 20px 16px !important; margin: 8px !important; box-sizing: border-box; }
+  .statusbar .zoom input[type="range"] { width: 70px; }
+  .status-text { font-size: 11px; }
+
+  /* Início */
+  .home { padding: 8px 14px 40px; }
+  .hero { padding: 24px 20px; min-height: 0; }
+  .hero-art { display: none; }
+
+  /* Correio: uma coluna; ao abrir uma mensagem, a leitura ocupa o ecrã. */
+  .mail-layout { grid-template-columns: minmax(0, 1fr) !important; }
+  .mail-side { display: none; }
+  .mail-read { display: none; }
+  .mail-layout.reading .mail-list-col { display: none; }
+  .mail-layout.reading .mail-read { display: block; }
+  .mail-back { display: inline-flex !important; }
+  .mail-actions .mail-action span { display: none; }
+
+  /* Calendário */
+  .cal-side { display: none; }
+  .cal-top { padding: 10px 12px 6px; }
+  .cal-heading { font-size: 17px; }
+  .cal-month { margin: 0 4px 6px; }
+  .cal-event { font-size: 10px; padding: 1px 3px; }
+  .cal-time { display: none; }
+  .cal-days-head, .cal-days-body { grid-template-columns: 38px repeat(var(--n), 1fr); }
+  .cal-days-body { grid-template-columns: 38px 1fr; }
+
+  /* Diálogos ocupam quase todo o ecrã. */
+  .mo-dialog, .mo-dialog.mail-dialog, .mo-dialog.mail-compose-dialog, .mo-dialog.cal-dialog { width: 96vw !important; max-height: 92vh; padding: 16px; }
+  .cal-form-row { grid-template-columns: 74px 1fr; }
+}
+.mail-back { display: none; }

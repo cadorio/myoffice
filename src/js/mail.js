@@ -230,6 +230,7 @@
   }
 
   function renderRead() {
+    root.classList.toggle('reading', Boolean(current));
     if (!current) {
       readEl.replaceChildren(h('div', { class: 'mail-read-empty' }, MO.icon('mail'), h('p', null, 'Escolha uma mensagem para a ler.')));
       return;
@@ -240,6 +241,7 @@
     const atts = m.attachments.filter((a) => !a.inline);
     readEl.replaceChildren(
       h('div', { class: 'mail-actions' },
+        h('button', { type: 'button', class: 'tool mail-action mail-back', title: 'Voltar à lista', onclick: () => { current = null; renderList(); renderRead(); } }, MO.icon('arrowLeftSmall'), h('span', null, 'Voltar')),
         B('reply', 'Responder', 'Responder ao remetente', () => reply(false)),
         B('replyAll', 'Responder a todos', 'Responder a todos os destinatários', () => reply(true)),
         B('forward', 'Reencaminhar', 'Reencaminhar a mensagem', forward),

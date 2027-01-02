@@ -1,0 +1,19 @@
+{
+  "name": "myoffice-mobile",
+  "private": true,
+  "version": "0.0.0",
+  "description": "MyOffice para Android (Capacitor): a mesma interface da versão web, numa app instalável.",
+  "scripts": {
+    "prepare-web": "node ../tools/build-mobile.cjs",
+    "sync": "npm run prepare-web && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.0",
+    "@capacitor/core": "9.2.0",
+    "@capacitor/filesystem": "9.0.0",
+    "@capacitor/share": "9.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.0"
+  }
+}
