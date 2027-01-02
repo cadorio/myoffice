@@ -51,7 +51,7 @@
 | Correio e calendário | **Sim** | Sim | Sim (Gmail) | Não |
 | Assistente sem Internet | **Sim** | Não | Não | Não |
 
-> **Versão beta.** As versões estão completas, mas ainda não foram usadas por muitas pessoas. Reporte o que encontrar em [Issues](https://github.com/cadorio/myoffice/issues).
+> **Procuramos testadores!** O MyOffice está completo, mas ainda foi usado por poucas pessoas. Se quiser experimentá-lo durante duas ou três semanas e dizer-nos o que falha, **[inscreva-se aqui](https://github.com/cadorio/myoffice/issues/new?template=quero-testar.yml)** (2 minutos). Encontrou um problema? [Reporte-o](https://github.com/cadorio/myoffice/issues/new?template=problema.yml). Tem uma ideia? [Sugira](https://github.com/cadorio/myoffice/issues/new?template=ideia.yml).
 
 ## ⬇ Descarregar
 

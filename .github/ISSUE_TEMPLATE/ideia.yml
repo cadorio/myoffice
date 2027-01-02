@@ -1,0 +1,14 @@
+name: Sugestão
+description: Uma ideia para tornar o MyOffice melhor.
+labels: ["sugestão"]
+body:
+  - type: textarea
+    id: ideia
+    attributes:
+      label: O que gostava que o MyOffice fizesse?
+    validations:
+      required: true
+  - type: textarea
+    id: porque
+    attributes:
+      label: Para quê? (o que isto lhe resolvia)
