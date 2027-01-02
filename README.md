@@ -8,6 +8,7 @@
   <a href="https://github.com/cadorio/myoffice/releases/download/v.1.42.1/MyOffice-Setup-1.42.1.exe"><b>⬇ Descarregar para Windows</b></a> &nbsp;·&nbsp;
   <a href="#-descarregar">macOS</a> &nbsp;·&nbsp;
   <a href="#-descarregar">Linux</a> &nbsp;·&nbsp;
+  <a href="#android">Android</a> &nbsp;·&nbsp;
   <a href="https://cadorio.github.io/myoffice/">Chromebook e web</a>
 </p>
 
@@ -61,6 +62,7 @@
 | **macOS** (Apple Silicon M1–M4) | [DMG](https://github.com/cadorio/myoffice/releases/download/v.1.42.1/MyOffice-1.42.1-mac-arm64.dmg) | [ZIP](https://github.com/cadorio/myoffice/releases/download/v.1.42.1/MyOffice-1.42.1-mac-arm64.zip) |
 | **macOS** (Intel) | [DMG](https://github.com/cadorio/myoffice/releases/download/v.1.42.1/MyOffice-1.42.1-mac-x64.dmg) | [ZIP](https://github.com/cadorio/myoffice/releases/download/v.1.42.1/MyOffice-1.42.1-mac-x64.zip) |
 | **Linux** (Ubuntu, Debian, Mint) | [Pacote .deb](https://github.com/cadorio/myoffice/releases/download/v.1.42.1/MyOffice-1.42.1-linux-amd64.deb) | [AppImage](https://github.com/cadorio/myoffice/releases/download/v.1.42.1/MyOffice-1.42.1-linux-x86_64.AppImage) (outras distribuições) |
+| **Android** (8 ou mais recente) | APK — disponível a partir da versão 1.45 na [página de versões](https://github.com/cadorio/myoffice/releases) | [como instalar](#android) |
 | **Chromebook** e **Google Chrome** | [Abrir e instalar a versão web](https://cadorio.github.io/myoffice/) | Funciona sem Internet depois de instalada · [como instalar](#chromebook-e-chrome-versão-web) |
 
 **Para empresas:** a [edição Empresa](#edição-empresa) (10 programas para o escritório e políticas centralizadas): [Windows .exe](https://github.com/cadorio/myoffice/releases/download/v.1.42.1/MyOffice-Empresa-Setup-1.42.1.exe) · [MSI](https://github.com/cadorio/myoffice/releases/download/v.1.42.1/MyOffice-Empresa-1.42.1-x64.msi) · [macOS Apple Silicon](https://github.com/cadorio/myoffice/releases/download/v.1.42.1/MyOffice-Empresa-1.42.1-mac-arm64.dmg) · [macOS Intel](https://github.com/cadorio/myoffice/releases/download/v.1.42.1/MyOffice-Empresa-1.42.1-mac-x64.dmg) · [Linux .deb](https://github.com/cadorio/myoffice/releases/download/v.1.42.1/MyOffice-Empresa-1.42.1-linux-amd64.deb) · [AppImage](https://github.com/cadorio/myoffice/releases/download/v.1.42.1/MyOffice-Empresa-1.42.1-linux-x86_64.AppImage)
@@ -69,7 +71,7 @@ Gratuito e de código aberto. Somas SHA-256: [Windows](https://github.com/cadori
 
 [Notas da versão](https://github.com/cadorio/myoffice/releases/tag/v.1.42.1) · [Versões anteriores](https://github.com/cadorio/myoffice/releases) · [Reportar um problema](https://github.com/cadorio/myoffice/issues)
 
-> Os instaladores acima são da **versão 1.42.1**. As novidades a partir da 1.43 (Correio e Calendário num só programa, arranque sem piscar, design mais limpo e aplicação mais pequena) entram na próxima versão publicada.
+> Os instaladores acima são da **versão 1.42.1**. As novidades a partir da 1.43 (Correio e Calendário num só programa, arranque sem piscar, design mais limpo, aplicação mais pequena e a app para Android) entram na próxima versão publicada.
 
 ## Começar em 1 minuto
 
@@ -614,7 +616,7 @@ Também aceitam colunas e linhas inteiras (`=SOMA(A:A)`, `=SOMA(2:2)`) e os nome
 - Coautoria em tempo real e armazenamento na nuvem.
 - No Correio: entrar com a conta Google ou Microsoft sem palavra-passe de aplicação (OAuth), contas Exchange/ActiveSync, rascunhos guardados no servidor, assinaturas e regras; as mensagens escrevem-se em texto simples.
 - No Calendário: sincronizar com o Google Calendar, Outlook ou iCloud (CalDAV) e enviar ou responder a convites; os lembretes só aparecem com o programa aberto.
-- As versões para macOS e Linux são novas e ainda não foram testadas em computadores reais; no macOS ainda não há certificado da Apple (é preciso abrir com o botão direito na 1.ª vez). A escolha dos programas no instalador só existe no Windows.
+- As versões para macOS, Linux e Android são novas e ainda não foram testadas em aparelhos reais (no Android o APK ainda não está na Play Store); no macOS ainda não há certificado da Apple (é preciso abrir com o botão direito na 1.ª vez). A escolha dos programas no instalador só existe no Windows.
 
 ## Perguntas frequentes
 
@@ -627,6 +629,8 @@ Também aceitam colunas e linhas inteiras (`=SOMA(A:A)`, `=SOMA(2:2)`) e os nome
 **Porque é que o Windows ou o macOS mostram um aviso ao instalar?** Os instaladores ainda não têm assinatura digital. Confirme o ficheiro com as somas SHA-256; no Windows escolha **Executar mesmo assim**, no macOS abra com o **botão direito › Abrir**.
 
 **Funciona em Mac e Linux?** Sim, desde a versão 1.29: DMG para Mac (Apple Silicon e Intel), .deb e AppImage para Linux. São versões novas, ainda pouco testadas.
+
+**Funciona no telemóvel?** No Android, sim: instale o APK ([como instalar](#android)); a interface adapta-se ao ecrã. No iPhone, ainda não há app; pode usar a [versão web](https://cadorio.github.io/myoffice/) no Safari.
 
 **Posso instalar só alguns programas?** Sim, o instalador `.exe` deixa escolher. Volte a executá-lo para mudar a escolha.
 
@@ -655,9 +659,10 @@ npm run train:ai   # reconstrói o índice do Assistente depois de alterar este 
 npm run notices    # atualiza os avisos de licença de terceiros
 node tools/vendor-pdf.js   # atualiza as bibliotecas de PDF em src/vendor
 node tools/vendor-db.js    # atualiza o SQLite e o leitor de Access em src/vendor
+node tools/build-mobile.cjs && cd mobile && npm ci && npx cap sync android   # prepara a app Android (requer Node 24; depois abra mobile/android no Android Studio ou corra ./gradlew assembleDebug)
 ```
 
-O workflow **Instaladores** do GitHub Actions corre os testes e cria os instaladores de Windows, macOS e Linux em cada alteração ao `main`. Uma tag `vX.Y.Z` (com `v` minúsculo) publica também uma release com todos os ficheiros e as somas SHA-256. Em cada pedido de alteração, o workflow de testes corre também o `npm audit` (falha com vulnerabilidades críticas) e o Dependabot propõe atualizações das dependências todas as semanas.
+O workflow **Android** cria o APK em cada alteração à interface e junta-o à release numa tag. O workflow **Instaladores** do GitHub Actions corre os testes e cria os instaladores de Windows, macOS e Linux em cada alteração ao `main`. Uma tag `vX.Y.Z` (com `v` minúsculo) publica também uma release com todos os ficheiros e as somas SHA-256. Em cada pedido de alteração, o workflow de testes corre também o `npm audit` (falha com vulnerabilidades críticas) e o Dependabot propõe atualizações das dependências todas as semanas.
 
 ### Estrutura
 
@@ -671,6 +676,8 @@ license.js         Chaves de licença e período experimental
 policies.js        Políticas da empresa (politicas.json ao lado do executável)
 electron-builder-empresa.cjs   Configuração dos instaladores da edição Empresa
 build/empresa/     politicas.json e programas.txt da edição Empresa
+mobile/            App Android (Capacitor): a interface de src/ numa app instalável
+docs/divulgacao.md Textos prontos para divulgar o MyOffice e recrutar testadores
 src/
   index.html       Interface
   ai-model.json    Índice do Assistente (gerado por npm run train:ai)
