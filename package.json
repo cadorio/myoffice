@@ -320,12 +320,12 @@
     "dictionary-fr": "3.0.0",
     "dictionary-it": "2.0.0",
     "dictionary-pt": "4.0.0",
-    "dictionary-pt-br": "2.0.1",
+    "dictionary-pt-br": "3.0.0",
     "hunspell-asm": "4.0.2",
-    "imapflow": "2.15.0",
+    "imapflow": "2.15.3",
     "mailparser": "3.15.17",
     "mysql2": "3.27.0",
-    "nodemailer": "10.6.7",
+    "nodemailer": "11.4.1",
     "pg": "8.23.1",
     "tedious": "20.6.0"
   }
